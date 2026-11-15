@@ -206,7 +206,7 @@ const MatiAdminMap = (() => {
 
     sites.forEach((site) => {
       const marker = L.marker([site.lat, site.lng], {
-        icon: createHeritagePhotoIcon(site, 40),
+        icon: createHeritagePhotoIcon(site),
       });
 
       marker.bindPopup(buildHeritageMapPopup(site), {

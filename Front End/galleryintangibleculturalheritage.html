@@ -23,8 +23,18 @@
       }
     </style>
     <link rel="stylesheet" href="css/gallery-page.css" />
+    <script>
+      // Disable browser scroll restoration to force scroll to top on navigation
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      // Force scroll to top immediately
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    </script>
   </head>
-  <body class="gal-page visitor-module antialiased overflow-x-hidden">
+  <body class="gal-page visitor-module antialiased overflow-x-hidden" style="scroll-behavior: auto;">
     <div id="header-placeholder" class="h-[90px] relative z-50"></div>
 
     <main class="gal-explorer" id="galExplorer">
@@ -32,7 +42,7 @@
     </main>
 
     <div
-      class="gal-lightbox"
+      class="gal-lightbox gal-lightbox--admin-media"
       id="galLightbox"
       role="dialog"
       aria-modal="true"
@@ -93,6 +103,7 @@
     <script src="js/utils/auth.js"></script>
     <script src="js/utils/auth-logout.js"></script>
     <script src="js/utils/visitor-auth.js"></script>
+    <script src="js/utils/heritage/heritage-points.js"></script>
     <script src="_backend/supabase-api.js"></script>
     <script src="js/utils/heritage/heritage-realtime.js"></script>
     <script src="js/pages/gallery-data.js"></script>
@@ -101,6 +112,22 @@
     <script src="js/pages/gallery-showcase.js"></script>
 
     <script>
+      // Force scroll to top on page load
+      window.addEventListener('load', () => {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      });
+
+      // Also scroll to top on history navigation (back/forward)
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }
+      });
+
       fetch("components/header.html")
         .then((res) => res.text())
         .then(async (data) => {

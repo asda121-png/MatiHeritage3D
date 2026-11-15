@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign in — Mati Heritage 3D</title>
+    <title>Login — Mati Heritage 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -25,7 +25,7 @@
             fetchpriority="high"
           />
           <div class="auth-editorial-overlay"></div>
-          <a class="auth-editorial-brand" href="/">
+          <a class="auth-editorial-brand" href="index.html">
             <img src="assets/logos/logo.png" alt="" width="46" height="46" />
             <span>
               <strong>Mati Heritage 3D</strong>
@@ -49,7 +49,7 @@
 
         <main class="auth-portal-form">
           <a
-            href="/"
+            href="index.html"
             class="auth-portal-back"
             aria-label="Back to visitor portal"
           >
@@ -80,16 +80,16 @@
               </div>
               <h1 class="auth-portal-header__welcome">Welcome back</h1>
               <p class="auth-portal-header__sub">
-                Sign in to explore heritage places and continue discovering
+                Login to explore heritage places and continue discovering
                 Mati.
               </p>
             </header>
 
             <nav class="auth-portal-switch" aria-label="Account access">
-              <a class="is-active" href="login" aria-current="page"
-                >Sign in</a
+              <a class="is-active" href="login.html" aria-current="page"
+                >Login</a
               >
-              <a href="userregistration">Register account</a>
+              <a href="userregistration.html">Register account</a>
             </nav>
 
             <div
@@ -252,7 +252,7 @@
             </form>
 
             <p class="auth-portal-foot">
-              <a href="forgot-password">Forgot Password?</a>
+              <a href="forgot-password.html">Forgot Password?</a>
             </p>
           </div>
         </main>
@@ -306,7 +306,7 @@
 
         if (params.get("reset") === "success") {
           showAlert(
-            "Password updated. Sign in with your new password.",
+            "Password updated. Login with your new password.",
             "success",
           );
         }

@@ -88,6 +88,14 @@
         --hard-light: #b54545;
       }
 
+      .hidden {
+        display: none !important;
+      }
+
+      .game-hidden {
+        display: none !important;
+      }
+
       .site-header {
         font-family: "Source Sans 3", sans-serif;
       }
@@ -765,13 +773,20 @@
         border: 1px solid rgba(107, 68, 35, 0.2);
         border-radius: 2px;
       }
-      .stat-chip span:first-child {
-        color: rgba(107, 68, 35, 0.65) !important;
+      .stat-chip__label {
+        font-family: "Quicksand", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: rgba(107, 68, 35, 0.65);
+        margin-bottom: 0.2rem;
       }
-      .stat-chip #score-val,
-      .stat-chip #round-val,
-      .stat-chip #best-val {
-        color: var(--ink) !important;
+      .stat-chip__value {
+        font-family: "Quicksand", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1;
       }
 
       #timer-ring {
@@ -1253,20 +1268,21 @@
         background: transparent;
       }
 
-      .tf-game .stat-chip span:first-child {
-        color: #777168 !important;
+      .tf-game .stat-chip__label {
         font-family: "Quicksand", sans-serif;
         font-size: 0.9rem;
+        font-weight: 700;
         letter-spacing: 0.05em;
+        color: #777168;
+        margin-bottom: 0.2rem;
       }
 
-      .tf-game .stat-chip #score-val,
-      .tf-game .stat-chip #round-val,
-      .tf-game .stat-chip #best-val {
-        color: #252a2d !important;
+      .tf-game .stat-chip__value {
         font-family: "Quicksand", sans-serif;
         font-size: 2rem;
-        line-height: 1.1;
+        font-weight: 700;
+        color: #252a2d;
+        line-height: 1;
       }
 
       .tf-game .stat-chip #score-val {
@@ -1288,6 +1304,14 @@
         margin: 0;
       }
 
+      .tf-game .stat-chip__label {
+        font-size: 0.9rem;
+      }
+
+      .tf-game .stat-chip__value {
+        font-size: 2rem;
+      }
+
       .tf-game .tf-timer svg {
         display: none;
       }
@@ -1299,10 +1323,10 @@
         font-family: "Quicksand", sans-serif;
         font-size: 2rem;
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1;
       }
 
-      .tf-game .tf-timer__label {
+      .tf-game .stat-chip__label {
         color: #777168;
         font-family: "Quicksand", sans-serif;
         font-size: 0.9rem;
@@ -1311,7 +1335,17 @@
       }
 
       .tf-game #timer-sec.is-urgent {
-        color: #b94a48;
+        color: #ff3333 !important;
+        animation: timer-pulse 0.6s ease-in-out infinite alternate;
+      }
+
+      .tf-game #timer-sec.is-urgent.font-display {
+        color: #ff3333 !important;
+      }
+
+      @keyframes timer-pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.08); }
       }
 
       .tf-game #fact-plaque {
@@ -1326,7 +1360,7 @@
       }
 
       .tf-game .scroll-roll__body {
-        min-height: 8rem;
+        min-height: 9rem;
         padding: 1.5rem 0 0.75rem;
         border: 0;
         background: transparent;
@@ -1349,6 +1383,11 @@
         font-style: normal;
         font-weight: 700;
         line-height: 1.2;
+        min-height: 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
       }
 
       .tf-game .grid.grid-cols-2 {
@@ -1398,47 +1437,134 @@
         margin: 1.5rem auto 0;
         padding: 1.5rem 0;
         border: 0;
-        border-top: 1px solid #dcd8ce;
         color: #383b38;
       }
 
-      #results-screen .hero-scroll {
-        filter: none;
+      .results-card {
+        position: relative;
+        z-index: 20;
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+        padding: clamp(1rem, 2.5vw, 1.75rem) 0;
+        text-align: center;
       }
 
-      #results-screen .hero-scroll__roller,
-      #results-screen .scroll-flourish {
-        display: none;
-      }
-
-      #results-screen .hero-scroll__paper {
-        padding: 0;
-        clip-path: none;
-        background: transparent;
-        box-shadow: none;
-      }
-
-      #results-screen .hero-scroll__paper::before,
-      #results-screen .hero-scroll__paper::after {
-        display: none;
-      }
-
-      #results-screen h2 {
-        color: #252a2d;
+      .results-card h2 {
         font-family: "Source Sans 3", "Quicksand", sans-serif;
         font-size: 2.25rem;
         font-weight: 700;
+        letter-spacing: 0;
+        color: #252a2d;
+        margin: 0.5rem 0;
       }
 
-      #results-screen #final-score {
+      .results-card__score {
+        font-family: "Quicksand", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 900;
         color: #17684d;
-        font-family: "Quicksand", sans-serif;
+        margin: 1rem 0;
       }
 
-      #results-screen #result-msg {
+      .results-card__message {
         color: #625e56;
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+      }
+
+      #result-detail {
+        color: #625e56;
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+        opacity: 0.8;
+      }
+
+      .results-card__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 1.25rem;
+        border-radius: 999px;
+        border: 1px solid #252a27;
+        background: #fff;
+        color: #252a27;
         font-family: "Quicksand", sans-serif;
-        font-style: normal;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-decoration: none;
+        transition: background-color 140ms ease;
+      }
+
+      .results-card__link:hover {
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
+      }
+
+      .tf-results-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .tf-start-again,
+      .results-card__link {
+        padding: 0.55rem 1.25rem;
+        font-size: 1.15rem;
+        min-height: 3rem;
+      }
+
+      .tf-start-again {
+        border: 1px solid #252a27;
+        border-radius: 999px;
+        background: #252a27;
+        color: #fff;
+        font-family: "Quicksand", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .tf-start-again:hover {
+        background: #17684d;
+      }
+
+      .tf-start-again,
+      .results-card__link {
+        width: 100%;
+        max-width: 20rem;
+        margin: 0 auto;
+        margin-left: 0;
+        margin-right: 0;
+        align-self: center;
+      }
+
+      @media (min-width: 480px) {
+        .tf-results-actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+
+        .tf-start-again,
+        .results-card__link {
+          flex: 1 1 10rem;
+          width: auto;
+          max-width: none;
+          margin: 0;
+        }
+      }
+
+      @media (min-width: 640px) {
+        .tf-results-actions {
+          max-width: 400px;
+          margin: 0 auto;
+        }
       }
 
       #results-screen .results-actions .enter-btn {
@@ -1601,6 +1727,21 @@
           padding: 1rem 0.85rem;
         }
 
+        .tf-game .scroll-roll__body {
+          min-height: 10rem;
+          padding: 1.25rem 0 0.75rem;
+        }
+
+        .tf-game #fact-text {
+          font-size: clamp(1.5rem, 5vw, 2rem);
+          line-height: 1.3;
+          min-height: 4.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+
         .tf-game .grid.grid-cols-3 {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 0.5rem;
@@ -1609,14 +1750,22 @@
         .tf-game .stat-chip {
           min-width: 0;
           padding: 0.6rem 0.25rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
         }
 
-        .tf-game .stat-chip span {
+        .tf-game .stat-chip__label {
           font-size: 0.9rem;
+          margin-bottom: 0.25rem;
         }
 
-        .tf-game .stat-chip strong {
-          font-size: 1.25rem;
+        .tf-game .stat-chip__value {
+          font-size: 2rem;
+        }
+
+        .tf-game #timer-sec {
+          font-size: 2rem;
         }
 
         .tf-game .grid.grid-cols-2 {
@@ -1776,71 +1925,26 @@
 
             <div class="grid grid-cols-3 gap-3 mb-6">
               <div class="stat-chip text-center py-3">
-                <span
-                  class="block text-xs font-display font-bold tracking-wider uppercase"
-                  >Score</span
-                >
-                <span
-                  id="score-val"
-                  class="font-display text-2xl sm:text-3xl font-bold"
-                  >0</span
-                >
+                <span class="stat-chip__label block text-xs font-display font-bold tracking-wider uppercase">Score</span>
+                <span id="score-val" class="stat-chip__value font-display text-2xl sm:text-3xl font-bold">0</span>
               </div>
               <div class="stat-chip text-center py-3">
-                <span
-                  class="block text-xs font-display font-bold tracking-wider uppercase"
-                  >Question</span
-                >
-                <span
-                  id="round-val"
-                  class="font-display text-xl sm:text-2xl font-bold"
-                  >1 / 5</span
-                >
+                <span class="stat-chip__label block text-xs font-display font-bold tracking-wider uppercase">Question</span>
+                <span id="round-val" class="stat-chip__value font-display text-xl sm:text-2xl font-bold">1 / 5</span>
               </div>
               <div class="stat-chip text-center py-3">
-                <span
-                  class="block text-xs font-display font-bold tracking-wider uppercase"
-                  >Best</span
-                >
-                <span
-                  id="best-val"
-                  class="font-display text-2xl sm:text-3xl font-bold"
-                  >0</span
-                >
+                <span class="stat-chip__label block text-xs font-display font-bold tracking-wider uppercase">Best</span>
+                <span id="best-val" class="stat-chip__value font-display text-2xl sm:text-3xl font-bold">0</span>
               </div>
               <div class="stat-chip text-center py-3">
-                <span class="tf-timer__label block uppercase">Time</span>
+                <span class="stat-chip__label block text-xs font-display font-bold tracking-wider uppercase">Time</span>
                 <div class="tf-timer">
                   <div class="timer-medallion absolute inset-0 rounded-full"></div>
-                  <svg
-                    class="relative w-full h-full -rotate-90 p-2"
-                    viewBox="0 0 100 100"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="42"
-                      fill="none"
-                      stroke="rgba(107,68,35,0.12)"
-                      stroke-width="4"
-                    />
-                    <circle
-                      id="timer-ring"
-                      cx="50"
-                      cy="50"
-                      r="42"
-                      fill="none"
-                      stroke="#6b4423"
-                      stroke-width="4"
-                      stroke-linecap="round"
-                    />
+                  <svg class="relative w-full h-full -rotate-90 p-2" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(107,68,35,0.12)" stroke-width="4" />
+                    <circle id="timer-ring" cx="50" cy="50" r="42" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round" />
                   </svg>
-                  <span
-                    id="timer-sec"
-                    class="absolute inset-0 grid place-items-center font-display text-2xl sm:text-3xl font-bold text-[var(--ink)]"
-                    >10</span
-                  >
+                  <span id="timer-sec" class="absolute inset-0 grid place-items-center font-display text-2xl sm:text-3xl font-bold text-[var(--ink)]">10</span>
                   <div class="sand-particles" aria-hidden="true"></div>
                 </div>
               </div>
@@ -1864,7 +1968,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div id="answer-buttons" class="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 id="true-btn"
@@ -1913,58 +2017,21 @@
       </section>
 
       <!-- RESULTS -->
-      <section id="results-screen" class="hidden w-full max-w-md">
-        <div class="hero-scroll flex flex-col">
-          <div class="hero-scroll__roller shrink-0" aria-hidden="true"></div>
-          <div class="hero-scroll__paper text-center p-6 sm:p-8">
-            <div class="scroll-flourish mb-3" aria-hidden="true">
-              <span class="scroll-flourish__gem"></span>
-            </div>
-            <p
-              class="text-[0.55rem] font-display font-bold tracking-[0.2em] uppercase text-[#6b4423] mb-1"
-            >
-              Scroll Sealed
-            </p>
-            <h2
-              class="font-display text-2xl sm:text-3xl font-bold text-[var(--ink)] mb-1"
-              id="results-title"
-            >
-              Sprint Complete
-            </h2>
-            <div
-              id="final-score"
-              class="font-display text-5xl sm:text-6xl font-bold text-[var(--terracotta)] mb-2"
-            >
-              0
-            </div>
-            <p
-              id="result-msg"
-              class="text-sm sm:text-base text-[#6b4423] leading-relaxed mb-6 italic"
-            >
-              Keep exploring Mati's rich heritage!
-            </p>
-            <div
-              id="score-breakdown"
-              class="grid gap-2 mb-6 text-left text-sm text-[var(--ink)]"
-            ></div>
-            <div
-              class="results-actions flex flex-col sm:flex-row gap-2.5 justify-center"
-            >
-              <button
-                type="button"
-                onclick="location.reload()"
-                class="enter-btn start-btn px-8 py-3 font-display text-xs font-bold tracking-widest"
-              >
-                Play Again
-              </button>
-              <a
-                href="game"
-                class="inline-flex items-center justify-center px-8 py-3 rounded-sm text-xs font-semibold tracking-wider uppercase text-[#6b4423] border border-[rgba(107,68,35,0.35)] bg-[rgba(255,252,245,0.4)] hover:border-[var(--terracotta)] transition-all"
-                >Back to Games</a
-              >
-            </div>
-          </div>
-          <div class="hero-scroll__roller shrink-0" aria-hidden="true"></div>
+      <section id="results-screen" class="results-card game-hidden hidden">
+        <span class="intro-card__badge">Final score</span>
+        <h2 id="results-title">Sprint Complete</h2>
+        <div id="final-score" class="results-card__score">0</div>
+        <p id="result-msg" class="results-card__message"></p>
+        <p id="result-detail" class="results-card__message text-sm mb-8 opacity-80 hidden"></p>
+        <div class="tf-results-actions">
+          <button
+            type="button"
+            onclick="location.reload()"
+            class="start-btn tf-start-again"
+          >
+            Play again
+          </button>
+          <a href="game.html" class="results-card__link">Back to Games</a>
         </div>
       </section>
 
@@ -2004,7 +2071,7 @@
                 <th scope="row">Medium</th>
                 <td>8</td>
                 <td>8 seconds</td>
-                <td>18.75</td>
+                <td>19</td>
                 <td>A balanced game</td>
               </tr>
               <tr>
@@ -2129,7 +2196,7 @@
 
       const diffSettings = {
         easy: { baseTime: 10000, rounds: 5, points: 20, label: "Easy" },
-        medium: { baseTime: 8000, rounds: 8, points: 18.75, label: "Medium" },
+        medium: { baseTime: 8000, rounds: 8, points: 19, label: "Medium" },
         hard: { baseTime: 7000, rounds: 10, points: 20, label: "Hard" },
       };
 
@@ -2151,6 +2218,58 @@
       let lastFactIndex = -1;
       let clueResults = [];
       const TIMER_RING_LEN = 264;
+
+      // Audio context for timer tick sound
+      let studioAudioCtx = null;
+      function getStudioAudioCtx() {
+        if (!studioAudioCtx) {
+          const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return null;
+          try {
+            studioAudioCtx = new AudioContext();
+          } catch (_) {
+            return null;
+          }
+        }
+        if (studioAudioCtx.state === "suspended") studioAudioCtx.resume();
+        return studioAudioCtx;
+      }
+
+      function getSfxVolume() {
+        const stored = Number.parseFloat(localStorage.getItem("sfxVol"));
+        return Number.isFinite(stored)
+          ? Math.min(Math.max(stored, 0), 1)
+          : 0.8;
+      }
+
+      function playTick() {
+        const vol = getSfxVolume();
+        if (vol <= 0) return;
+
+        try {
+          const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playTick())
+              .catch(() => {});
+            return;
+          }
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(vol * 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (_) {}
+      }
 
       const bgMusic = document.getElementById("bg-music");
       let musicVol = parseFloat(localStorage.getItem("bgMusicVol") || "0.2");
@@ -2235,7 +2354,7 @@
         try {
           if (typeof MatiHeritageGameContent !== "undefined") {
             heritageSession = await MatiHeritageGameContent.createSession();
-            const generated = heritageSession.trueFalse(count);
+            const generated = heritageSession.trueFalse(count, difficulty);
             if (generated.length) {
               facts = generated;
               factQueue = [...generated];
@@ -2317,20 +2436,32 @@
         const updateTimer = () => {
           timeLeft = Math.max(0, timerDeadline - Date.now());
           syncTimerUI();
-          if ((timeLeft / maxTime) * 100 <= 25) {
+          const secondsLeft = Math.ceil(timeLeft / 1000);
+          // Show urgent styling when 5 seconds or less remain (same as tick sound)
+          const isLow = secondsLeft <= 5;
+          if (isLow) {
             ring?.classList.add("is-urgent");
             secEl?.classList.add("is-urgent");
+          } else {
+            ring?.classList.remove("is-urgent");
+            secEl?.classList.remove("is-urgent");
+          }
+          // Play tick sound when 5 seconds or less remain
+          if (secondsLeft <= 5 && secondsLeft > 0) {
+            playTick();
           }
           if (timeLeft <= 0) {
             clearInterval(timerInterval);
             timeLeft = 0;
             syncTimerUI();
+            ring?.classList.remove("is-urgent");
+            secEl?.classList.remove("is-urgent");
             handleAnswer(!currentFact.a);
           }
         };
         updateTimer();
         timerVisibilityHandler = updateTimer;
-        timerInterval = setInterval(updateTimer, 100);
+        timerInterval = setInterval(updateTimer, 250);
         document.addEventListener("visibilitychange", timerVisibilityHandler);
       }
 
@@ -2355,6 +2486,11 @@
           timerVisibilityHandler = null;
         }
         timerDeadline = null;
+        // Remove timer warning class
+        const ring = document.getElementById("timer-ring");
+        const secEl = document.getElementById("timer-sec");
+        ring?.classList.remove("is-urgent");
+        secEl?.classList.remove("is-urgent");
         const isCorrect = ans === currentFact.a;
         if (isCorrect) {
           correctCount++;
@@ -2380,13 +2516,8 @@
         nextFact();
       }
 
-      function renderScoreBreakdown(rows) {
-        document.getElementById("score-breakdown").innerHTML = rows
-          .map(
-            (row) =>
-              `<div class="flex justify-between px-3 py-2 rounded-sm bg-[rgba(107,68,35,0.06)] border border-[rgba(107,68,35,0.15)]"><span class="text-[#6b4423] italic">${row.label}</span><span class="font-semibold font-display">${row.value}</span></div>`,
-          )
-          .join("");
+      function formatResultDetail(correct, total, score) {
+        return `${correct}/${total} correct · ${score} score earned`;
       }
 
       function finishRun(isSuccess, reason, endedEarly = false) {
@@ -2400,9 +2531,14 @@
           timerVisibilityHandler = null;
         }
         timerDeadline = null;
+        // Remove timer warning class
+        const ring = document.getElementById("timer-ring");
+        const secEl = document.getElementById("timer-sec");
+        ring?.classList.remove("is-urgent");
+        secEl?.classList.remove("is-urgent");
         document.body.classList.remove("is-game-mode");
         document.getElementById("start-btn").disabled = false;
-        document.getElementById("start-btn").textContent = "Play again";
+        document.getElementById("start-btn").textContent = "Start Sprint";
         document.querySelectorAll(".speed-chip").forEach((button) => {
           button.disabled = false;
         });
@@ -2415,27 +2551,31 @@
           localStorage.setItem("tfSprintBest", String(bestScore));
         }
 
-        const heritagePoints = currentScore;
-        if (typeof MatiHeritagePoints !== "undefined") {
-          void MatiHeritagePoints.add(heritagePoints);
-        } else {
-          let total = parseInt(
-            localStorage.getItem("totalHeritagePoints") || "0",
-            10,
-          );
-          total += heritagePoints;
-          localStorage.setItem("totalHeritagePoints", String(total));
-          const ptsEl = document.getElementById("header-total-points");
-          if (ptsEl) ptsEl.textContent = total;
+        if (!endedEarly) {
+          const heritagePoints = currentScore;
+          if (typeof MatiHeritagePoints !== "undefined") {
+            void MatiHeritagePoints.add(heritagePoints);
+          } else {
+            let total = parseInt(
+              localStorage.getItem("totalHeritagePoints") || "0",
+              10,
+            );
+            total += heritagePoints;
+            localStorage.setItem("totalHeritagePoints", String(total));
+            const ptsEl = document.getElementById("header-total-points");
+            if (ptsEl) ptsEl.textContent = total;
+          }
         }
 
         const partialComplete =
           !isSuccess && correctCount > 0 && correctCount < totalRounds;
-        document.getElementById("game-screen").classList.add("hidden");
+        // Hide only the question area, keep HUD visible
+        document.getElementById("fact-plaque").classList.add("hidden");
+        document.getElementById("answer-buttons").classList.add("hidden");
         const resultsEl = document.getElementById("results-screen");
         resultsEl.classList.remove("hidden");
-        resultsEl.classList.toggle("ring-2", isRecord);
-        resultsEl.classList.toggle("ring-[var(--gold)]", isRecord);
+        resultsEl.classList.remove("game-hidden");
+        resultsEl.classList.add("panel-enter");
 
         document.getElementById("results-title").textContent = endedEarly
           ? "Sprint Ended"
@@ -2453,17 +2593,23 @@
         document.getElementById("final-score").textContent =
           currentScore.toLocaleString();
         document.getElementById("result-msg").textContent = endedEarly
-          ? `${reason} Your score has been saved.`
+          ? `${reason} No heritage points were awarded.`
           : isRecord
             ? `Personal best! ${reason}`
             : reason;
 
-        renderScoreBreakdown([
-          { label: "Difficulty", value: diffSettings[difficulty].label },
-          { label: "Correct", value: `${correctCount} / ${totalRounds}` },
-          { label: "Score Earned", value: currentScore.toLocaleString() },
-          { label: "All-Time Best", value: bestScore.toLocaleString() },
-        ]);
+        const resultDetailEl = document.getElementById("result-detail");
+        if (!endedEarly) {
+          resultDetailEl.textContent = formatResultDetail(
+            correctCount,
+            totalRounds,
+            currentScore.toLocaleString(),
+          );
+          resultDetailEl.classList.remove("hidden");
+        } else {
+          resultDetailEl.textContent = "";
+          resultDetailEl.classList.add("hidden");
+        }
 
         document.getElementById("best-val").textContent = bestScore;
       }
@@ -2489,7 +2635,15 @@
           gameScreen.removeAttribute("inert");
           gameScreen.setAttribute("aria-hidden", "false");
           document.getElementById("game-screen").classList.remove("hidden");
-          document.getElementById("results-screen").classList.add("hidden");
+          const resultsScreen = document.getElementById("results-screen");
+          resultsScreen.classList.add("hidden");
+          resultsScreen.classList.add("game-hidden");
+          resultsScreen.classList.remove("panel-enter");
+          // Show question area again
+          document.getElementById("fact-plaque").classList.remove("hidden");
+          document.getElementById("answer-buttons").classList.remove("hidden");
+          // Reset result detail visibility
+          document.getElementById("result-detail").classList.remove("hidden");
           currentScore = 0;
           correctCount = 0;
           clueResults = [];

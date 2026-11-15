@@ -29,53 +29,39 @@
 }
 
 .heritage-photo-marker {
-  position: relative;
-  width: 40px;
-  height: 50px;
-  border-radius: 50% 50% 50% 0;
-  background: #e2e8f0;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.3),
-    0 4px 12px rgba(0, 0, 0, 0.2);
-  transform: rotate(-45deg);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.heritage-photo-marker::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 14px;
-  height: 14px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+  display: block;
+  width: 30px;
+  height: 36px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.3));
+  transform-origin: 50% 100%;
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .heritage-photo-marker.built {
-  background: var(--forest);
+  color: var(--forest);
 }
 
 .heritage-photo-marker.natural {
-  background: var(--sky);
+  color: var(--sky);
+}
+
+.heritage-photo-marker path {
+  fill: currentColor;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
 
 .heritage-marker-wrap:hover .heritage-photo-marker {
-  transform: rotate(-45deg) scale(1.15);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.4),
-    0 8px 24px rgba(0, 0, 0, 0.3);
+  transform: scale(1.08);
+  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.38));
   z-index: 1000;
 }
 
-.heritage-photo-marker.is-active {
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.5),
-    0 8px 28px rgba(0, 0, 0, 0.4);
+.heritage-marker-wrap.is-selected .heritage-photo-marker {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 3px 5px rgba(15, 23, 42, 0.4));
 }
 
 .map-popup-photo {

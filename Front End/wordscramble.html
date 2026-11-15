@@ -375,30 +375,6 @@
           0 6px 12px rgba(0, 0, 0, 0.15);
       }
 
-      /* Timer bar fill gradients with heritage colors */
-      .timer-fill {
-        background: linear-gradient(
-          90deg,
-          var(--sky-light) 0%,
-          var(--forest-light) 100%
-        );
-        box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
-      }
-
-      .timer-fill.warning {
-        background: linear-gradient(
-          90deg,
-          var(--amber-light) 0%,
-          var(--amber) 100%
-        );
-        box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
-      }
-
-      .timer-fill.danger {
-        background: linear-gradient(90deg, var(--amber-dark) 0%, #b45309 100%);
-        box-shadow: 0 0 8px rgba(217, 119, 6, 0.2);
-      }
-
       /* Button gradients with heritage colors */
       .btn-primary {
         background: linear-gradient(
@@ -496,17 +472,6 @@
 
       .word-input:focus {
         border-color: var(--sky-light);
-      }
-
-      /* Timer bar border */
-      .timer-bar {
-        border-color: rgba(56, 189, 248, 0.3);
-        background: rgba(241, 245, 249, 0.8);
-      }
-
-      /* Timer fill initial width */
-      .timer-fill {
-        width: 100%;
       }
 
       /* Intro screen - fit within viewport above footer */
@@ -757,25 +722,28 @@
 
       /* Game screen shuffle button */
       #shuffle-btn {
-        background: #fbbf24;
-        border: none;
-        color: #ffffff;
-        font-size: 1.25rem;
-        padding: 1rem 3rem;
-        border-radius: 0.75rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
+        background: #fffefa;
+        border: 1px solid #d2cec4;
+        color: #252a27;
+        font-size: 1.15rem;
+        padding: 0.55rem 1.25rem;
+        border-radius: 999px;
+        box-shadow: none;
+        transition: background-color 140ms ease;
         cursor: pointer;
+        pointer-events: auto;
+        position: relative;
+        z-index: 999;
       }
 
       #shuffle-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        background: #f59e0b;
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       #shuffle-btn:active {
-        transform: translateY(-1px);
+        transform: none;
       }
 
       /* Game screen back button */
@@ -1022,6 +990,7 @@
       .scramble-start-btn,
       #submit-btn,
       #shuffle-btn,
+      #skip-btn,
       #play-again-btn,
       #back-btn {
         min-height: 3rem;
@@ -1038,6 +1007,18 @@
         text-transform: none;
         cursor: pointer;
         transition: background-color 140ms ease;
+      }
+
+      #back-btn {
+        background: #fff;
+        color: #252a27;
+        border: 1px solid #252a27;
+      }
+
+      #back-btn:hover {
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       .scramble-start-btn {
@@ -1074,13 +1055,26 @@
       }
 
       #intro-screen #start-btn:hover:not(:disabled),
-      .scramble-controls #game-back-btn:hover:not(:disabled),
       #submit-btn:hover:not(:disabled),
-      #shuffle-btn:hover:not(:disabled),
+      #skip-btn:hover:not(:disabled),
       #play-again-btn:hover:not(:disabled) {
         transform: none;
         background: #126b4b;
         box-shadow: none;
+      }
+
+      .scramble-controls #game-back-btn:hover:not(:disabled),
+      .scramble-game #shuffle-btn:hover:not(:disabled),
+      .scramble-game #skip-btn:hover:not(:disabled) {
+        transform: none;
+        background: #f0f7f2;
+        box-shadow: none;
+      }
+
+      #back-btn:hover {
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       #intro-screen #start-btn:active {
@@ -1090,7 +1084,7 @@
       .scramble-start-btn:disabled,
       .scramble-difficulties .diff-btn:disabled,
       #submit-btn:disabled,
-      #shuffle-btn:disabled {
+      #skip-btn:disabled {
         cursor: not-allowed;
         opacity: 0.6;
       }
@@ -1164,23 +1158,19 @@
         color: #17684d;
       }
 
-      .scramble-game .timer-bar {
-        margin: 1rem 0 0;
-        border-color: #e4e0d7;
-        background: #ebe8e1;
+      .scramble-game #timer.is-low {
+        color: #ff3333 !important;
+        animation: timer-pulse 0.6s ease-in-out infinite alternate;
+      }
+
+      @keyframes timer-pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.08); }
       }
 
       .scramble-game .timer-fill {
         background: #17684d;
         box-shadow: none;
-      }
-
-      .scramble-game .timer-fill.warning {
-        background: #c58a27;
-      }
-
-      .scramble-game .timer-fill.danger {
-        background: #b94a48;
       }
 
       .scramble-game > .text-center {
@@ -1254,13 +1244,21 @@
         justify-content: center;
         gap: 0.75rem;
         margin-bottom: 0;
+        pointer-events: auto;
+        position: relative;
+        z-index: 999;
       }
 
       .scramble-game #game-back-btn,
-      .scramble-game #shuffle-btn {
+      .scramble-game #shuffle-btn,
+      .scramble-game #skip-btn {
         border-color: #ded9ce;
         background: #fffefa;
         color: #393d3b;
+        pointer-events: auto;
+        cursor: pointer;
+        position: relative;
+        z-index: 999;
       }
 
       .scramble-game #game-back-btn {
@@ -1273,6 +1271,38 @@
         font: 700 1.15rem "Quicksand", sans-serif;
         letter-spacing: 0;
         text-transform: none;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+
+      .scramble-game #shuffle-btn {
+        min-height: 3rem;
+        padding: 0.55rem 1.25rem;
+        border: 1px solid #d2cec4;
+        border-radius: 999px;
+        background: #fffefa;
+        color: #252a27;
+        font: 700 1.15rem "Quicksand", sans-serif;
+        letter-spacing: 0;
+        text-transform: none;
+        pointer-events: auto;
+        cursor: pointer;
+        z-index: 999;
+        position: relative;
+      }
+
+      .scramble-game #skip-btn {
+        min-height: 3rem;
+        padding: 0.55rem 1.25rem;
+        border: 1px solid #d2cec4;
+        border-radius: 999px;
+        background: #fffefa;
+        color: #252a27;
+        font: 700 1.15rem "Quicksand", sans-serif;
+        letter-spacing: 0;
+        text-transform: none;
+        pointer-events: auto;
+        cursor: pointer;
       }
 
       .scramble-round-actions {
@@ -1286,8 +1316,11 @@
       }
 
       .scramble-game #game-back-btn:hover:not(:disabled),
-      .scramble-game #shuffle-btn:hover:not(:disabled) {
+      .scramble-game #shuffle-btn:hover:not(:disabled),
+      .scramble-game #skip-btn:hover:not(:disabled) {
         background: #f0f7f2;
+        pointer-events: auto;
+        cursor: pointer;
       }
 
       #results-screen.scramble-results {
@@ -1295,11 +1328,24 @@
         margin: 1.5rem 0 0;
         padding: 1.5rem 0;
         border: 0;
-        border-top: 1px solid #e4e0d7;
-        border-bottom: 1px solid #e4e0d7;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
+        text-align: center;
+      }
+
+      .scramble-results .intro-card__badge {
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #777168;
+        font-family: "Quicksand", sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.05em;
       }
 
       .scramble-results .game-over-heading {
@@ -1313,15 +1359,75 @@
         font-weight: 800;
       }
 
-      .scramble-results .hud-ribbon {
-        border: 0;
-        background: transparent;
-        box-shadow: none;
+      .scramble-results .results-card__score {
+        font-family: "Quicksand", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: #252a2d;
+        margin: 1rem 0;
       }
 
-      .scramble-results .hud-ribbon span:nth-child(2) {
-        color: #17684d;
+      .scramble-results .results-card__msg {
+        color: #383b38;
+        font-size: 1.125rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+      }
+
+      .scramble-results .results-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .scramble-results .results-actions .puzzle-new,
+      .scramble-results .results-actions #back-btn {
+        width: 100%;
+        max-width: 20rem;
+        margin: 0 auto;
+        margin-left: 0;
+        margin-right: 0;
+        align-self: center;
+      }
+
+      @media (min-width: 480px) {
+        .scramble-results .results-actions {
+          flex-direction: row;
+          justify-content: center;
+          gap: 0.75rem;
+        }
+
+        .scramble-results .results-actions .puzzle-new,
+        .scramble-results .results-actions #back-btn {
+          width: 12rem;
+          max-width: none;
+          margin: 0;
+        }
+      }
+
+      .scramble-results .puzzle-new {
+        min-height: 3rem;
+        padding: 0.55rem 1.25rem;
+        border: 1px solid #252a27;
+        border-radius: 999px;
+        background: #252a27;
+        color: #fff;
         font-family: "Quicksand", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .scramble-results .puzzle-new:hover {
+        background: #126b4b;
+      }
+
+      .scramble-results #back-btn:hover {
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       .scramble-help {
@@ -1509,6 +1615,13 @@
           font-size: 0.95rem;
         }
 
+        .scramble-game__actions > button:last-child {
+          grid-column: 1 / -1;
+          justify-self: center;
+          width: 100%;
+          max-width: 200px;
+        }
+
         .scramble-round-actions {
           grid-column: 1 / -1;
           display: grid;
@@ -1608,15 +1721,6 @@
           </div>
         </div>
 
-        <div
-          class="w-full h-2 rounded-full border timer-bar overflow-hidden mb-8"
-        >
-          <div
-            class="timer-fill h-full rounded-full transition-all duration-100 ease-linear"
-            id="timer-fill"
-          ></div>
-        </div>
-
         <div class="text-center mb-4">
           <div id="score-popup-container" class="min-h-[3rem] mb-2"></div>
           <p>Unscramble this word:</p>
@@ -1651,13 +1755,14 @@
         </div>
 
         <div class="scramble-game__actions">
+          <button id="skip-btn" type="button">Skip</button>
+          <button id="shuffle-btn" type="button">Shuffle</button>
           <button
             id="submit-btn"
             class="font-rajdhani font-bold uppercase tracking-wider"
           >
             Submit
           </button>
-          <button id="shuffle-btn" type="button">Shuffle</button>
         </div>
       </div>
 
@@ -1667,53 +1772,31 @@
         class="game-panel scramble-results relative z-10 p-10 rounded-[1.25rem] border-2 max-w-3xl mx-auto mt-16 mb-16 shadow-[0_0_40px_rgba(56,189,248,0.15),0_20px_60px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] hidden"
       >
         <div class="text-center">
+          <span class="intro-card__badge">Final score</span>
           <h2
             class="font-fredoka text-5xl md:text-6xl font-bold mb-4 px-8 py-3 rounded-lg game-over-heading"
           >
             Game Over!
           </h2>
 
-          <div class="grid grid-cols-2 gap-6 max-w-md mx-auto mb-8">
-            <div
-              class="hud-ribbon flex flex-col items-center gap-1 px-4 py-2 rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
-            >
-              <span
-                class="text-[0.65rem] font-semibold uppercase tracking-widest text-slate-500"
-                >Final Score</span
-              >
-              <span
-                class="font-orbitron text-[1.35rem] font-bold text-sky-600"
-                id="final-score"
-                >0</span
-              >
-            </div>
-            <div
-              class="hud-ribbon flex flex-col items-center gap-1 px-4 py-2 rounded-lg shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
-            >
-              <span
-                class="text-[0.65rem] font-semibold uppercase tracking-widest text-slate-500"
-                >Words Solved</span
-              >
-              <span
-                class="font-orbitron text-[1.35rem] font-bold text-sky-600"
-                id="words-solved"
-                >0</span
-              >
-            </div>
-          </div>
+          <div class="results-card__score" id="final-score">0</div>
+          <p class="results-card__msg" id="result-msg">
+            You have successfully completed the word scramble.
+          </p>
 
-          <div class="flex justify-center gap-4">
+          <div class="results-actions">
             <button
               id="play-again-btn"
-              class="px-8 py-3.5 rounded-lg border-2 font-rajdhani font-bold uppercase tracking-wider transition-all hover:-translate-y-0.5 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_0_20px_rgba(56,189,248,0.2)] hover:shadow-[0_6px_16px_rgba(0,0,0,0.15),0_0_30px_rgba(56,189,248,0.3)] active:translate-y-0"
+              class="puzzle-new"
+              type="button"
             >
               Play Again
             </button>
             <button
               id="back-btn"
-              class="px-8 py-3.5 rounded-lg border-2 border-slate-300 bg-slate-100 text-slate-600 font-rajdhani font-bold uppercase tracking-wider transition-all hover:border-slate-400 hover:text-slate-800 hover:-translate-y-0.5 shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+              type="button"
             >
-              Back to Menu
+              Back to Games
             </button>
           </div>
         </div>
@@ -1834,6 +1917,7 @@
         const startBtn = document.getElementById("start-btn");
         const submitBtn = document.getElementById("submit-btn");
         const shuffleBtn = document.getElementById("shuffle-btn");
+        const skipBtn = document.getElementById("skip-btn");
         const gameBackBtn = document.getElementById("game-back-btn");
         const playAgainBtn = document.getElementById("play-again-btn");
         const backBtn = document.getElementById("back-btn");
@@ -1841,12 +1925,63 @@
         const scrambledWordEl = document.getElementById("scrambled-word");
         const scoreEl = document.getElementById("score");
         const timerEl = document.getElementById("timer");
-        const timerFill = document.getElementById("timer-fill");
         const currentWordEl = document.getElementById("current-word");
         const totalWordsEl = document.getElementById("total-words");
         const diffBtns = document.querySelectorAll(".diff-btn");
         const bgMusic = document.getElementById("bg-music");
         let lastValidAnswer = "";
+
+        // Audio context for timer tick sound
+        let studioAudioCtx = null;
+        function getStudioAudioCtx() {
+          if (!studioAudioCtx) {
+            const AudioContext =
+              window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return null;
+            try {
+              studioAudioCtx = new AudioContext();
+            } catch (_) {
+              return null;
+            }
+          }
+          if (studioAudioCtx.state === "suspended") studioAudioCtx.resume();
+          return studioAudioCtx;
+        }
+
+        function getSfxVolume() {
+          const stored = Number.parseFloat(localStorage.getItem("sfxVol"));
+          return Number.isFinite(stored)
+            ? Math.min(Math.max(stored, 0), 1)
+            : 0.8;
+        }
+
+        function playTick() {
+          const vol = getSfxVolume();
+          if (vol <= 0) return;
+
+          try {
+            const ctx = getStudioAudioCtx();
+            if (!ctx) return;
+            if (ctx.state === "suspended") {
+              ctx.resume()
+                .then(() => playTick())
+                .catch(() => {});
+              return;
+            }
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+            gain.gain.setValueAtTime(vol * 0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } catch (_) {}
+        }
 
         function playBackgroundMusic() {
           const storedVolume = Number.parseFloat(
@@ -1918,6 +2053,8 @@
           }
           gameState.gameActive = false;
           gameState.deadlineAt = null;
+          // Remove timer warning class
+          timerEl?.classList.remove("is-low");
           gameScreen.classList.remove("hidden");
           gameScreen.classList.add("is-preview");
           gameScreen.setAttribute("aria-hidden", "true");
@@ -1930,7 +2067,12 @@
           });
           submitBtn.disabled = true;
           shuffleBtn.disabled = true;
+          skipBtn.disabled = true;
           wordInput.disabled = true;
+          // Show game content again
+          document.getElementById("scrambled-word").closest(".text-center").classList.remove("hidden");
+          document.querySelector("#game-screen .flex.justify-center.mb-6").classList.remove("hidden");
+          document.querySelector(".scramble-game__actions").classList.remove("hidden");
         }
 
         // Select difficulty
@@ -1956,15 +2098,32 @@
           startGame();
         });
 
-        // Allow the player to end the round early and see their current score.
+        // Allow the player to end the round early without earning points.
         gameBackBtn.addEventListener("click", () => {
-          endGame();
+          endGame(true);
         });
+
+        // Skip the current word without scoring it.
+        function skipWord() {
+          if (!gameState.gameActive) return;
+          gameState.currentWordIndex++;
+          loadWord();
+          submitBtn.disabled = false;
+          shuffleBtn.disabled = false;
+          skipBtn.disabled = false;
+          wordInput.disabled = false;
+          wordInput.focus();
+        }
+        skipBtn.addEventListener("click", skipWord);
 
         playAgainBtn.addEventListener("click", () => {
           const difficulty = gameState.lastRoundDifficulty;
           gameState.difficulty = difficulty;
           resultsScreen.classList.add("hidden");
+          // Show game content again
+          document.getElementById("scrambled-word").closest(".text-center").classList.remove("hidden");
+          document.querySelector("#game-screen .flex.justify-center.mb-6").classList.remove("hidden");
+          document.querySelector(".scramble-game__actions").classList.remove("hidden");
           diffBtns.forEach((button) => {
             const isSelected = button.dataset.difficulty === difficulty;
             button.classList.toggle("is-active", isSelected);
@@ -1973,8 +2132,7 @@
           startGame();
         });
         backBtn.addEventListener("click", () => {
-          resultsScreen.classList.add("hidden");
-          resetToPreview();
+          window.location.href = "game.html";
         });
 
         async function prepareWordDeck() {
@@ -2003,6 +2161,7 @@
 
               if (generated && generated.length) {
                 // Filter out invalid words (empty, too short, or containing special characters)
+                // Note: heritage-game-content.js already applies vowel filtering
                 const validWords = generated.filter((word) => {
                   if (!word || typeof word !== "string") return false;
                   const cleaned = word.trim().toUpperCase();
@@ -2155,8 +2314,8 @@
           currentWordEl.textContent = "1";
           totalWordsEl.textContent = gameState.words.length;
           timerEl.textContent = gameState.timeLeft;
-          timerFill.style.width = "100%";
-          timerFill.classList.remove("warning", "danger");
+          // Remove timer warning class
+          timerEl?.classList.remove("is-low");
 
           // Keep the title and difficulty controls visible while the round is active.
           gameState.gameActive = true;
@@ -2164,6 +2323,10 @@
           gameScreen.removeAttribute("inert");
           gameScreen.setAttribute("aria-hidden", "false");
           resultsScreen.classList.add("hidden");
+          // Show game content again
+          document.getElementById("scrambled-word").closest(".text-center").classList.remove("hidden");
+          document.querySelector("#game-screen .flex.justify-center.mb-6").classList.remove("hidden");
+          document.querySelector(".scramble-game__actions").classList.remove("hidden");
           startBtn.textContent = "New Word";
           startBtn.disabled = false;
           gameBackBtn.hidden = false;
@@ -2172,11 +2335,12 @@
           loadWord();
           submitBtn.disabled = false;
           shuffleBtn.disabled = false;
+          skipBtn.disabled = false;
           wordInput.disabled = false;
+          wordInput.focus();
 
           // Start timer
           startTimer();
-          wordInput.focus();
         }
 
         function loadWord() {
@@ -2383,19 +2547,16 @@
             );
             timerEl.textContent = gameState.timeLeft;
 
-            const percentage = (gameState.timeLeft / gameState.maxTime) * 100;
-            timerFill.style.width = `${percentage}%`;
+            // Add warning class when time is low (5 seconds or less)
+            const isLow = gameState.timeLeft <= 5;
+            timerEl.classList.toggle("is-low", isLow);
 
-            // Update timer color
-            if (percentage <= 20) {
-              timerFill.classList.add("danger");
-              timerFill.classList.remove("warning");
-            } else if (percentage <= 40) {
-              timerFill.classList.add("warning");
-              timerFill.classList.remove("danger");
+            if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+              playTick();
             }
 
             if (gameState.timeLeft <= 0) {
+              timerEl.classList.remove("is-low");
               endGame();
             }
           };
@@ -2408,6 +2569,7 @@
 
         // Shuffle button - reshuffle current word
         shuffleBtn.addEventListener("click", () => {
+          if (!gameState.gameActive) return;
           const answerValue = wordInput.value;
           gameState.scrambledWord = scrambleWord(gameState.currentWord);
           displayScrambledWord();
@@ -2467,9 +2629,10 @@
                   ? 150
                   : 200;
             const previousScore = gameState.score;
-            gameState.score =
+            gameState.score = Math.round(
               ((gameState.wordsSolved + 1) / gameState.words.length) *
-              maxScore;
+                maxScore,
+            );
             const points = gameState.score - previousScore;
             gameState.wordsSolved++;
             scoreEl.textContent = formatScore(gameState.score);
@@ -2497,6 +2660,7 @@
             });
             submitBtn.disabled = true;
             shuffleBtn.disabled = true;
+            skipBtn.disabled = true;
             wordInput.disabled = true;
             gameBackBtn.hidden = true;
 
@@ -2508,6 +2672,7 @@
               loadWord();
               submitBtn.disabled = false;
               shuffleBtn.disabled = false;
+              skipBtn.disabled = false;
               wordInput.disabled = false;
               wordInput.focus();
             }, 2000);
@@ -2536,7 +2701,7 @@
         }
 
         // End game
-        function endGame() {
+        function endGame(endedEarly = false) {
           if (!gameState.gameActive) return;
           gameState.gameActive = false;
           window.MatiGameSessionLock.release();
@@ -2549,8 +2714,11 @@
             gameState.timerVisibilityHandler = null;
           }
           gameState.deadlineAt = null;
+          // Remove timer warning class
+          timerEl?.classList.remove("is-low");
           submitBtn.disabled = true;
           shuffleBtn.disabled = true;
+          skipBtn.disabled = true;
           wordInput.disabled = true;
 
           // Update results
@@ -2565,31 +2733,42 @@
           gameState.score = totalEarned;
           document.getElementById("final-score").textContent =
             formatScore(totalEarned);
-          document.getElementById("words-solved").textContent =
-            gameState.wordsSolved;
+
+          // Update result message
+          const resultMsg = document.getElementById("result-msg");
+          if (endedEarly) {
+            resultMsg.textContent = `You ended the game after ${gameState.wordsSolved} of ${gameState.words.length} words. No heritage points were awarded.`;
+          } else if (gameState.wordsSolved === gameState.words.length) {
+            resultMsg.textContent = `Great job! You solved all ${gameState.words.length} words. Your earned score has been saved.`;
+          } else {
+            resultMsg.textContent = `You solved ${gameState.wordsSolved} of ${gameState.words.length} words. Your earned score has been saved.`;
+          }
 
           // Add heritage points
-          if (typeof MatiHeritagePoints !== "undefined") {
-            void MatiHeritagePoints.add(totalEarned);
-          } else {
-            let totalHeritagePoints = parseInt(
-              localStorage.getItem("totalHeritagePoints") || "0",
-              10,
-            );
-            totalHeritagePoints += totalEarned;
-            localStorage.setItem(
-              "totalHeritagePoints",
-              String(totalHeritagePoints),
-            );
-            const pointsEl = document.getElementById("header-total-points");
-            if (pointsEl) pointsEl.textContent = totalHeritagePoints;
+          if (!endedEarly) {
+            if (typeof MatiHeritagePoints !== "undefined") {
+              void MatiHeritagePoints.add(totalEarned);
+            } else {
+              let totalHeritagePoints = parseInt(
+                localStorage.getItem("totalHeritagePoints") || "0",
+                10,
+              );
+              totalHeritagePoints += totalEarned;
+              localStorage.setItem(
+                "totalHeritagePoints",
+                String(totalHeritagePoints),
+              );
+              const pointsEl = document.getElementById("header-total-points");
+              if (pointsEl) pointsEl.textContent = totalHeritagePoints;
+            }
           }
 
           // Switch to results screen
-          gameScreen.classList.add("hidden");
-          gameScreen.classList.add("is-preview");
-          gameScreen.setAttribute("aria-hidden", "true");
-          gameScreen.setAttribute("inert", "");
+          // Hide only the game content, keep HUD stats visible
+          document.getElementById("scrambled-word").closest(".text-center").classList.add("hidden");
+          document.querySelector("#game-screen .flex.justify-center.mb-6").classList.add("hidden");
+          document.querySelector(".scramble-game__actions").classList.add("hidden");
+          gameScreen.classList.remove("is-preview");
           resultsScreen.classList.remove("hidden");
           startBtn.disabled = false;
           startBtn.textContent = "New Word";

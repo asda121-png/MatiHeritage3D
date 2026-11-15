@@ -68,8 +68,8 @@ const HERITAGE_MAP_SITES = [
     name: "MFGR Park & Baywalk",
     category: "built",
     barangay: "central",
-    lat: 6.95,
-    lng: 126.217,
+    lat: 6.9501027,
+    lng: 126.2168461,
     geofenceRadiusMeters: 150,
     official: true,
     desc: "Mayor Francisco G. Rabat Park and Baywalk is a scenic waterfront destination overlooking Pujada Bay, named in honor of the late mayor who contributed significantly to Mati's development. The features a beautifully landscaped park area with walking paths, benches, and viewing areas where visitors can enjoy panoramic views of the bay, especially during sunset. The baywalk provides a leisurely promenade along the shoreline, making it a popular spot for exercise, relaxation, and community gatherings. This recreational space exemplifies the city's commitment to providing public amenities that enhance quality of life while showcasing the natural beauty of Mati's coastal environment.",
@@ -105,8 +105,8 @@ const HERITAGE_MAP_SITES = [
     name: "Provincial Capitol Old Mansion",
     category: "built",
     barangay: "central",
-    lat: 6.948308,
-    lng: 126.2262,
+    lat: 6.9488077,
+    lng: 126.22639,
     official: false,
     desc: "The Provincial Capitol Old Mansion is a historic structure linked to the governance history of Davao Oriental. This heritage building represents an earlier era of provincial administration and stands as an architectural reminder of the region's political evolution. The mansion's historical significance lies in its connection to the early governance structures that shaped Davao Oriental before the construction of the modern capitol complex. As a preserved heritage structure, it offers insights into the architectural styles and administrative practices of the past, contributing to the understanding of the province's institutional development.",
     image:
@@ -264,7 +264,7 @@ function heritageBarangayLabel(id) {
   return HERITAGE_BARANGAY_NAMES[id] || id;
 }
 
-function createHeritagePhotoIcon(site, size = 40) {
+function createHeritagePhotoIcon(site, size = 36) {
   const siteName = String(site.name || "Heritage site")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -274,11 +274,11 @@ function createHeritagePhotoIcon(site, size = 40) {
 
   return L.divIcon({
     className: "heritage-marker-wrap",
-    html: `<div class="heritage-photo-marker ${site.category}" style="width:${size}px;height:${size * 1.25}px" title="${siteName}"></div>
+    html: `<svg class="heritage-photo-marker ${site.category}" style="width:${size}px;height:${size * 1.2}px" viewBox="0 0 24 30" role="img" aria-label="${siteName}"><path d="M12 29s-9.5-9.1-9.5-17A9.5 9.5 0 1 1 21.5 12C21.5 19.9 12 29 12 29Z"></path><circle cx="12" cy="12" r="3.25" fill="#fff"></circle></svg>
           <span class="heritage-marker-label">${siteName}</span>`,
-    iconSize: [size, size * 1.25],
-    iconAnchor: [size / 2, size * 1.25],
-    popupAnchor: [0, -size * 1.25],
+    iconSize: [size, size * 1.2],
+    iconAnchor: [size / 2, size * 1.2],
+    popupAnchor: [0, -size * 1.2],
   });
 }
 
@@ -331,19 +331,10 @@ function adminSiteToMapSite(site) {
 
 function mergeMapSite(base, admin) {
   if (!isMapCategory(admin.category) && admin.category) return null;
-  const isOldMansion = base.id === "old-mansion";
   const lat =
-    isOldMansion
-      ? base.lat
-      : admin.lat != null && admin.lat !== ""
-        ? Number(admin.lat)
-        : base.lat;
+    admin.lat != null && admin.lat !== "" ? Number(admin.lat) : base.lat;
   const lng =
-    isOldMansion
-      ? base.lng
-      : admin.lng != null && admin.lng !== ""
-        ? Number(admin.lng)
-        : base.lng;
+    admin.lng != null && admin.lng !== "" ? Number(admin.lng) : base.lng;
   return {
     ...base,
     name: admin.name || base.name,

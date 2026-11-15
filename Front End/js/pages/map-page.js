@@ -127,6 +127,12 @@
       siteList = sites;
       render();
       renderSitesByBarangay();
+      if (
+        typeof MatiBarangayDistribution !== "undefined" &&
+        typeof MatiBarangayDistribution.render === "function"
+      ) {
+        void MatiBarangayDistribution.render();
+      }
       if (siteList.length && !activeSiteId) {
         selectSite(siteList[0], false);
       }

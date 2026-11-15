@@ -102,16 +102,38 @@ const MatiHeritageData = (() => {
     return replacements[src] || src;
   }
 
+  function isSiteMapAsset(src) {
+    const value = String(src || "").toLowerCase();
+    return (
+      value.includes("/map/") ||
+      value.includes("/maps/") ||
+      value.includes("heritage-maps") ||
+      /map[._-]/.test(value)
+    );
+  }
+
   function siteToMapMarker(site, category = site.category || "built") {
     const staticMatch =
       typeof HERITAGE_MAP_SITES !== "undefined"
         ? HERITAGE_MAP_SITES.find((row) => row.id === site.id)
         : null;
 
-    const lat = Number(staticMatch?.lat ?? site.lat);
-    const lng = Number(staticMatch?.lng ?? site.lng);
+    const hasSiteLatitude =
+      site.lat !== null &&
+      site.lat !== undefined &&
+      String(site.lat).trim() !== "";
+    const hasSiteLongitude =
+      site.lng !== null &&
+      site.lng !== undefined &&
+      String(site.lng).trim() !== "";
+    const lat = Number(hasSiteLatitude ? site.lat : staticMatch?.lat);
+    const lng = Number(hasSiteLongitude ? site.lng : staticMatch?.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
 
+    const coverImage = isSiteMapAsset(site.cover) ? "" : site.cover || "";
+    const staticImage = isSiteMapAsset(staticMatch?.image)
+      ? ""
+      : staticMatch?.image || "";
     return {
       id: site.id,
       name: site.name,
@@ -128,7 +150,7 @@ const MatiHeritageData = (() => {
         site.description ||
         staticMatch?.desc ||
         site.name,
-      image: site.cover || staticMatch?.image || "",
+      image: coverImage || staticImage,
     };
   }
 
@@ -314,12 +336,15 @@ const MatiHeritageData = (() => {
     localSite.desc = remoteSite.description || localSite.desc;
     if (remoteSite.lat != null) localSite.lat = Number(remoteSite.lat);
     if (remoteSite.lng != null) localSite.lng = Number(remoteSite.lng);
-    if (remoteSite.cover) {
+    const coverImage = isSiteMapAsset(remoteSite.cover)
+      ? ""
+      : remoteSite.cover;
+    if (coverImage) {
       localSite.photos = localSite.photos?.length
         ? localSite.photos
-        : [remoteSite.cover];
-      if (!localSite.photos.includes(remoteSite.cover)) {
-        localSite.photos = [remoteSite.cover, ...localSite.photos];
+        : [coverImage];
+      if (!localSite.photos.includes(coverImage)) {
+        localSite.photos = [coverImage, ...localSite.photos];
       }
     }
     if (remoteSite.modelSrc) localSite.modelSrc = remoteSite.modelSrc;

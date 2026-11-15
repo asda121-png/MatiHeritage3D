@@ -235,7 +235,9 @@
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 0.65rem;
-        margin-bottom: 1.25rem;
+        margin: 0;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e4e0d7;
       }
 
       @media (min-width: 640px) {
@@ -590,8 +592,8 @@
       .heritage-reveal__stat {
         padding: 0.65rem 0.5rem;
         border-radius: 0.65rem;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(82, 183, 136, 0.2);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(82, 183, 136, 0.35);
         text-align: center;
       }
 
@@ -601,7 +603,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--nat-muted);
+        color: var(--nat-leaf-pale);
         margin-bottom: 0.15rem;
       }
 
@@ -610,6 +612,7 @@
         font-size: 1rem;
         font-weight: 800;
         color: var(--nat-cream);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
       }
 
       .heritage-reveal__continue {
@@ -686,18 +689,23 @@
       }
 
       .results-card__eyebrow {
-        font-size: 0.62rem;
-        font-weight: 800;
-        letter-spacing: 0.2em;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
         text-transform: uppercase;
-        color: var(--nat-moss);
-        margin-bottom: 0.35rem;
+        color: var(--nat-forest);
+        margin-bottom: 0.5rem;
+      }
+
+      .results-card.is-win .results-card__eyebrow {
+        color: var(--nat-earth);
       }
 
       .results-card__title {
-        font-family: var(--font-display);
-        font-size: 2rem;
-        font-weight: 900;
+        font-family: "Source Sans 3", "Quicksand", sans-serif;
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: 0;
         margin-bottom: 0.5rem;
         color: var(--nat-forest);
       }
@@ -710,32 +718,46 @@
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        margin-bottom: 0.75rem;
+        margin: 1rem 0;
       }
 
       .results-card__msg {
         color: var(--nat-muted);
-        font-size: 1rem;
+        font-size: 1.125rem;
         line-height: 1.6;
-        margin-bottom: 1.75rem;
+        margin-bottom: 2rem;
       }
 
       .results-breakdown {
-        padding: 1.15rem;
-        margin-bottom: 1.75rem;
+        padding: 1rem;
+        margin-bottom: 2rem;
         text-align: left;
         background: rgba(255, 255, 255, 0.65);
         border: 1px solid rgba(64, 145, 108, 0.2);
         border-radius: 0.85rem;
+        max-width: 32rem;
+        margin-left: auto;
+        margin-right: auto;
       }
 
       .score-row {
         display: flex;
         justify-content: space-between;
-        padding: 0.5rem 0;
+        align-items: center;
+        padding: 0.4rem 0;
         border-bottom: 1px solid rgba(64, 145, 108, 0.12);
-        font-size: 0.88rem;
+        font-size: 1rem;
         color: var(--nat-muted);
+        gap: 1rem;
+      }
+
+      .score-row span:first-child {
+        flex-shrink: 0;
+      }
+
+      .score-row span:last-child {
+        text-align: right;
+        flex-shrink: 0;
       }
 
       .score-row--total {
@@ -743,20 +765,40 @@
         color: var(--nat-moss);
         border-top: 1px solid rgba(64, 145, 108, 0.25);
         border-bottom: none;
-        padding-top: 0.75rem;
+        padding-top: 0.65rem;
         margin-top: 0.25rem;
+        font-size: 1.125rem;
       }
 
       .results-actions {
         display: flex;
         flex-direction: column;
-        gap: 0.65rem;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .results-actions .puzzle-new,
+      .results-actions .btn-ghost {
+        width: 100%;
+        max-width: 20rem;
+        margin: 0 auto;
+        margin-left: 0;
+        margin-right: 0;
+        align-self: center;
       }
 
       @media (min-width: 480px) {
         .results-actions {
           flex-direction: row;
           justify-content: center;
+          gap: 0.75rem;
+        }
+
+        .results-actions .puzzle-new,
+        .results-actions .btn-ghost {
+          width: 12rem;
+          max-width: none;
+          margin: 0;
         }
       }
 
@@ -764,22 +806,25 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 1rem 2rem;
+        min-height: 3rem;
+        padding: 0.55rem 1.25rem;
+        border: 1px solid #252a27;
         border-radius: 999px;
-        border: 2px solid rgba(64, 145, 108, 0.35);
-        color: var(--nat-forest);
-        font-family: var(--font-display);
-        font-size: 0.82rem;
+        background: #fff;
+        color: #252a27;
+        font-family: "Quicksand", sans-serif;
+        font-size: 1.15rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        letter-spacing: 0;
+        text-transform: none;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: background-color 140ms ease;
       }
 
       .btn-ghost:hover {
-        border-color: var(--nat-leaf);
-        background: rgba(82, 183, 136, 0.1);
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       #elapsed-display {
@@ -903,7 +948,7 @@
         border-radius: 999px;
         background: #252a27;
         color: #fff;
-        font: inherit;
+        font-family: "Quicksand", sans-serif;
         font-size: 1.15rem;
         font-weight: 700;
         cursor: pointer;
@@ -958,6 +1003,7 @@
 
       .puzzle-stat__label {
         color: #777168;
+        font-family: "Quicksand", sans-serif;
         font-size: 0.9rem;
         font-weight: 700;
         letter-spacing: 0.05em;
@@ -966,9 +1012,10 @@
 
       .puzzle-stat__value {
         color: #252a2d;
+        font-family: "Quicksand", sans-serif;
         font-size: 2rem;
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1;
       }
 
       .puzzle-stat__value--score {
@@ -979,6 +1026,7 @@
         grid-column: 1 / -1;
         height: 0.35rem;
         background: #e8e5de;
+        display: none;
       }
 
       .timer-bar-fill {
@@ -1199,6 +1247,7 @@
         border-radius: 0;
         background: transparent;
         box-shadow: none;
+        text-align: center;
       }
 
       .results-card__title,
@@ -1206,32 +1255,18 @@
         color: #252a27;
       }
 
-      .results-breakdown {
-        background: transparent;
+      .results-card .intro-card__badge {
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
         border-radius: 0;
-      }
-
-      .results-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem;
-      }
-
-      .results-actions .puzzle-new,
-      .results-actions .btn-ghost {
-        min-height: 2.8rem;
-        margin: 0;
-        padding: 0.5rem 1.25rem;
-        border: 1px solid #252a27;
-        border-radius: 999px;
-        background: #252a27;
-        color: #fff;
+        background: transparent;
+        color: #777168;
         font-family: "Quicksand", sans-serif;
         font-size: 1rem;
-        font-weight: 700;
-        text-decoration: none;
-        text-transform: none;
+        letter-spacing: 0.05em;
       }
 
       .now-playing {
@@ -1330,14 +1365,15 @@
         .game-hud {
           gap: 0.5rem;
           padding: 0.65rem 0;
+          border-bottom: 1px solid #e4e0d7;
         }
 
         .puzzle-stat__label {
-          font-size: 0.76rem;
+          font-size: 0.9rem;
         }
 
         .puzzle-stat__value {
-          font-size: 1.55rem;
+          font-size: 2rem;
         }
 
         .game-main {
@@ -1371,6 +1407,12 @@
 
         .puzzle-heading h1 {
           font-size: clamp(2rem, 8.5vw, 2.6rem);
+        }
+
+        .results-actions .puzzle-new,
+        .results-actions .btn-ghost {
+          width: 100%;
+          max-width: 20rem;
         }
       }
     </style>
@@ -1468,9 +1510,6 @@
           </div>
           <span id="elapsed-display" class="hidden">00:00 elapsed</span>
           <span id="difficulty-badge" class="hidden">EASY</span>
-          <div class="timer-bar-track">
-            <div id="timer-bar" class="timer-bar-fill" style="width: 100%"></div>
-          </div>
         </div>
 
         <div class="game-main" id="game-main">
@@ -1566,22 +1605,21 @@
 
       <!-- RESULTS -->
       <section id="results-screen" class="hidden results-card">
-        <p class="results-card__eyebrow">Round Complete</p>
+        <span class="intro-card__badge">Final score</span>
         <h2 class="results-card__title" id="victory-title">Puzzle Solved</h2>
         <div class="results-card__score" id="final-score">0</div>
         <p class="results-card__msg" id="result-msg">
           You have successfully restored a Mati heritage photograph.
         </p>
-        <div id="score-breakdown" class="results-breakdown"></div>
         <div class="results-actions">
           <button
             onclick="location.reload()"
             class="puzzle-new"
             type="button"
           >
-            Play Again
+            Play again
           </button>
-          <a href="game" class="btn-ghost">Back to Games</a>
+          <a href="game.html" class="btn-ghost">Back to Games</a>
         </div>
       </section>
     </main>
@@ -1879,6 +1917,33 @@
         src.stop(time + 0.07);
       }
 
+      function playTick() {
+        const vol = getSfxVolume();
+        if (vol <= 0) return;
+        try {
+          const ctx = getCuratorAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playTick())
+              .catch(() => {});
+            return;
+          }
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(vol * 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (_) {}
+      }
+
       /** Heritage gallery UI — wooden frame, parchment, kalimba; unique to Slide Puzzle */
       function playCuratorSound(variant = "click") {
         if (variant === "click") return;
@@ -1886,6 +1951,12 @@
         if (vol <= 0) return;
         try {
           const ctx = getCuratorAudioCtx();
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playCuratorSound(variant))
+              .catch(() => {});
+            return;
+          }
           const now = ctx.currentTime;
           const master = ctx.createGain();
           master.connect(ctx.destination);
@@ -2273,18 +2344,14 @@
         }
       }
 
-      function bindPuzzleMusicStart() {
-        const unlockCtx = () => getCuratorAudioCtx();
-        document.addEventListener("click", unlockCtx, {
-          once: true,
-          capture: true,
-        });
-        document.addEventListener("keydown", unlockCtx, { once: true });
-      }
-
       function showHeritageReveal() {
         gameActive = false;
         clearInterval(timerInterval);
+        if (timerVisibilityHandler) {
+          document.removeEventListener("visibilitychange", timerVisibilityHandler);
+          timerVisibilityHandler = null;
+        }
+        timerDeadline = null;
         document.getElementById("end-game-btn").hidden = true;
 
         pendingWinScore = config[difficulty].basePoints;
@@ -2324,11 +2391,17 @@
         timerDeadline = Date.now() + totalTime * 1000;
         updateTimerUI();
         const updateTimer = () => {
+          if (!gameActive) return;
           timeLeft = Math.max(
             0,
             Math.ceil((timerDeadline - Date.now()) / 1000),
           );
           elapsedSeconds = totalTime - timeLeft;
+          // Play tick sound and update UI together when 5 seconds or less remain
+          const isCritical = timeLeft <= 5;
+          if (isCritical && timeLeft > 0) {
+            playTick();
+          }
           updateTimerUI();
           updateLiveScore();
           if (timeLeft <= 0) endGame(false);
@@ -2341,24 +2414,11 @@
 
       function updateTimerUI() {
         const timerEl = document.getElementById("timer-display");
-        const barEl = document.getElementById("timer-bar");
         timerEl.textContent = formatTime(timeLeft);
         document.getElementById("elapsed-display").textContent =
           `${formatTime(elapsedSeconds)} elapsed`;
-        barEl.style.width = `${(timeLeft / totalTime) * 100}%`;
-        const critical = timeLeft <= 30;
+        const critical = timeLeft <= 5;
         timerEl.classList.toggle("timer-critical", critical);
-        barEl.classList.toggle("critical", critical);
-      }
-
-      function renderScoreBreakdown(data) {
-        document.getElementById("score-breakdown").innerHTML = data
-          .map((row, i) => {
-            const isLast = i === data.length - 1;
-            const cls = isLast ? "score-row score-row--total" : "score-row";
-            return `<div class="${cls}"><span>${row.label}</span><span>${row.value}</span></div>`;
-          })
-          .join("");
       }
 
       function endGame(win, endedEarly = false) {
@@ -2374,11 +2434,16 @@
 
         setMusicMode("intro");
 
-        document.getElementById("game-screen").classList.add("hidden");
+        // Hide only the puzzle area and help, keep HUD visible
+        document.getElementById("game-main").classList.add("hidden");
+        document.getElementById("heritage-reveal").classList.add("hidden");
         document.querySelector(".puzzle-help").classList.add("hidden");
         const resultsEl = document.getElementById("results-screen");
         resultsEl.classList.remove("hidden");
         resultsEl.classList.toggle("is-win", win);
+
+        const eyebrowEl = document.getElementById("results-eyebrow");
+        if (eyebrowEl) eyebrowEl.textContent = win ? "Round Complete" : "Round Over";
 
         const cfg = config[difficulty];
         const siteName = currentSite?.name || "heritage site";
@@ -2392,12 +2457,6 @@
             totalEarned.toLocaleString();
           document.getElementById("result-msg").textContent =
             `You restored ${siteName} in ${formatTime(elapsedSeconds)} with ${moves} moves.`;
-
-          renderScoreBreakdown([
-            { label: "Heritage Site", value: siteName },
-            { label: "Difficulty", value: cfg.label },
-            { label: "Score Earned", value: totalEarned.toLocaleString() },
-          ]);
 
           if (typeof MatiHeritagePoints !== "undefined") {
             void MatiHeritagePoints.add(totalEarned);
@@ -2423,13 +2482,6 @@
             endedEarly
               ? `You ended the puzzle with ${moves} moves in ${formatTime(elapsedSeconds)}. No score was earned this round.`
               : `Time ran out before ${siteName} could be restored. Try again!`;
-          renderScoreBreakdown([
-            { label: "Heritage Site", value: siteName },
-            { label: "Difficulty", value: cfg.label },
-            { label: "Moves Made", value: moves.toString() },
-            { label: "Time Elapsed", value: formatTime(elapsedSeconds) },
-            { label: "Score Earned", value: "0" },
-          ]);
         }
       }
 
@@ -2454,6 +2506,8 @@
         document.getElementById("results-screen").classList.add("hidden");
         document.querySelector(".puzzle-help").classList.remove("hidden");
         document.getElementById("puzzle-image-error").classList.add("hidden");
+        // Show puzzle area again
+        document.getElementById("game-main").classList.remove("hidden");
 
         try {
           await prepareSlideSites();
@@ -2479,7 +2533,12 @@
         if (!(await window.MatiGameSessionLock.acquire("Slide Puzzle"))) return;
         document.getElementById("puzzle-start-overlay").classList.add("hidden");
         document.getElementById("game-screen").classList.remove("is-preview");
-        getCuratorAudioCtx();
+        const audioCtx = getCuratorAudioCtx();
+        if (audioCtx && audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        // Small delay to ensure audio context is fully ready
+        await new Promise(resolve => setTimeout(resolve, 100));
         startPuzzleMusic();
         setMusicMode("game");
         gameActive = true;

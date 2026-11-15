@@ -284,13 +284,13 @@ const MatiGameAuthGate = (() => {
             <header class="auth-portal-header">
               <p class="auth-portal-header__welcome">Continue to Games</p>
               <p class="auth-portal-header__subtitle">
-                Sign in to explore heritage places and continue discovering Mati.
+                Login to explore heritage places and continue discovering Mati.
               </p>
             </header>
 
             <div class="auth-portal-actions">
               <a href="#" class="auth-portal-btn auth-portal-btn--primary" data-gate-login>
-                <span class="auth-portal-btn__label">Sign in</span>
+                <span class="auth-portal-btn__label">Login</span>
               </a>
               <a href="#" class="auth-portal-btn auth-portal-btn--outline" data-gate-register>
                 <span class="auth-portal-btn__label">Register account</span>

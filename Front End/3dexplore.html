@@ -65,6 +65,12 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         background: #ebe8df;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      body.loaded {
+        opacity: 1;
       }
 
       ::selection {
@@ -1535,7 +1541,7 @@
         --poster-color: #f0ebe3;
       }
 
-      .explore3d-model::part(default-progress-bar) {
+      model-viewer::part(default-progress-bar) {
         display: none;
       }
 
@@ -3025,56 +3031,6 @@
         flex-shrink: 0;
       }
 
-      .heritage-photo-marker {
-        position: relative;
-        width: 40px;
-        height: 50px;
-        border-radius: 50% 50% 50% 0;
-        background: #e2e8f0;
-        box-shadow:
-          0 2px 8px rgba(0, 0, 0, 0.3),
-          0 4px 12px rgba(0, 0, 0, 0.2);
-        transform: rotate(-45deg);
-        transition:
-          transform 0.2s ease,
-          box-shadow 0.2s ease;
-      }
-
-      .heritage-photo-marker::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 14px;
-        height: 14px;
-        background: #fff;
-        border-radius: 50%;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-      }
-
-      .heritage-marker-wrap:hover .heritage-photo-marker {
-        transform: rotate(-45deg) scale(1.15);
-        box-shadow:
-          0 4px 16px rgba(0, 0, 0, 0.4),
-          0 8px 24px rgba(0, 0, 0, 0.3);
-        z-index: 1000;
-      }
-
-      .heritage-photo-marker.built {
-        background: var(--forest);
-      }
-
-      .heritage-photo-marker.natural {
-        background: var(--sky);
-      }
-
-      .heritage-photo-marker.is-active {
-        box-shadow:
-          0 4px 16px rgba(0, 0, 0, 0.5),
-          0 8px 28px rgba(0, 0, 0, 0.4);
-      }
-
       .map-popup-photo {
         width: 100%;
         height: 96px;
@@ -3792,11 +3748,11 @@
         background:
           radial-gradient(
             ellipse 52% 65% at 76% 48%,
-            rgba(255, 255, 255, 0.48) 0%,
-            rgba(255, 255, 255, 0.08) 48%,
+            rgba(148, 163, 184, 0.18) 0%,
+            rgba(148, 163, 184, 0.04) 48%,
             transparent 75%
           ),
-          linear-gradient(115deg, #aebdcb 0%, #d3bda5 52%, #b99470 100%);
+          linear-gradient(115deg, #17212c 0%, #263340 52%, #393129 100%);
       }
 
       .explore3d-stage-layout::before {
@@ -3864,10 +3820,10 @@
         background:
           radial-gradient(
             ellipse 48% 18% at 50% 88%,
-            rgba(39, 46, 53, 0.22),
+            rgba(0, 0, 0, 0.36),
             transparent 72%
           ),
-          linear-gradient(135deg, rgba(194, 207, 218, 0.84), rgba(183, 145, 105, 0.58));
+          linear-gradient(135deg, #202c38, #3a3027);
         box-shadow:
           0 28px 70px rgba(52, 48, 42, 0.2),
           inset 0 1px 0 rgba(255, 255, 255, 0.45);
@@ -3956,13 +3912,13 @@
         background:
           radial-gradient(
             ellipse 48% 18% at 50% 88%,
-            rgba(39, 46, 53, 0.2),
+            rgba(0, 0, 0, 0.4),
             transparent 72%
           ),
-          linear-gradient(135deg, #e2eaf1, #d0b18c);
+          linear-gradient(135deg, #202c38, #3a3027);
         box-shadow:
-          0 28px 70px rgba(52, 48, 42, 0.18),
-          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+          0 28px 70px rgba(10, 15, 20, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
 
       .heritage-site-story__model-viewer model-viewer {
@@ -3990,11 +3946,11 @@
         background:
           radial-gradient(
             ellipse 55% 65% at 70% 48%,
-            rgba(255, 255, 255, 0.48) 0%,
-            rgba(255, 255, 255, 0.08) 48%,
+            rgba(148, 163, 184, 0.18) 0%,
+            rgba(148, 163, 184, 0.04) 48%,
             transparent 76%
           ),
-          linear-gradient(115deg, #aebdcb 0%, #d3bda5 52%, #b99470 100%);
+          linear-gradient(115deg, #17212c 0%, #263340 52%, #393129 100%);
       }
 
       .heritage-fullscreen__top,
@@ -4009,11 +3965,11 @@
         background:
           radial-gradient(
             ellipse 44% 17% at 50% 88%,
-            rgba(39, 46, 53, 0.2),
+            rgba(0, 0, 0, 0.4),
             transparent 72%
           ),
-          linear-gradient(135deg, rgba(194, 207, 218, 0.84), rgba(183, 145, 105, 0.58));
-        background-color: #b9a78f;
+          linear-gradient(135deg, #202c38, #3a3027);
+        background-color: #27313b;
       }
 
       .heritage-fullscreen__model {
@@ -4114,13 +4070,12 @@
                   id="heritage-site-story-model"
                   alt=""
                   camera-controls
-                  auto-rotate
                   rotation-per-second="14deg"
                   touch-action="pan-y"
                   camera-orbit="0deg 82deg 52%"
-                  max-camera-orbit="auto 100deg auto"
+                  max-camera-orbit="auto 90deg auto"
                   shadow-intensity="1"
-                  exposure="0.82"
+                  exposure="0.65"
                   environment-image="neutral"
                   loading="eager"
                   reveal="auto"
@@ -4347,7 +4302,7 @@
               ></div>
               <a
                 class="heritage-site-story__map-link"
-                href="map"
+                href="map.html"
                 id="heritage-site-story-map-link"
               >
                 Explore on map
@@ -4451,14 +4406,13 @@
                   id="heritage-model"
                   class="experience-3d-model"
                   alt="Heritage 3D model"
-                  auto-rotate
                   rotation-per-second="14deg"
                   camera-controls
                   touch-action="pan-y"
                   camera-orbit="0deg 82deg 52%"
-                  max-camera-orbit="auto 100deg auto"
+                  max-camera-orbit="auto 90deg auto"
                   shadow-intensity="1"
-                  exposure="0.82"
+                  exposure="0.65"
                   environment-image="neutral"
                   loading="eager"
                   reveal="auto"
@@ -4496,9 +4450,9 @@
                   type="button"
                   class="auto-rotate-btn viewer-control-button"
                   id="auto-rotate-btn"
-                  aria-label="Pause auto-rotation"
-                  aria-pressed="true"
-                  data-tooltip="Pause auto-rotation"
+                  aria-label="Start auto-rotation"
+                  aria-pressed="false"
+                  data-tooltip="Start auto-rotation"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -4725,7 +4679,7 @@
     </div>
 
     <div
-      class="gal-lightbox"
+      class="gal-lightbox gal-lightbox--admin-media"
       id="galLightbox"
       role="dialog"
       aria-modal="true"
@@ -4814,9 +4768,9 @@
               type="button"
               class="auto-rotate-btn fullscreen-auto-rotate-btn viewer-control-button"
               id="fullscreen-auto-rotate-btn"
-              aria-label="Pause auto-rotation"
-              aria-pressed="true"
-              data-tooltip="Pause auto-rotation"
+              aria-label="Start auto-rotation"
+              aria-pressed="false"
+              data-tooltip="Start auto-rotation"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -4976,14 +4930,13 @@
           id="fullscreen-model"
           class="heritage-fullscreen__model"
           alt="Heritage 3D model"
-          auto-rotate
           rotation-per-second="14deg"
           camera-controls
           touch-action="pan-y"
           camera-orbit="auto 72deg 88%"
-          max-camera-orbit="auto 100deg auto"
+          max-camera-orbit="auto 90deg auto"
           shadow-intensity="1"
-          exposure="0.82"
+          exposure="0.65"
           environment-image="neutral"
           loading="eager"
           reveal="auto"
@@ -5012,10 +4965,6 @@
     <script src="js/utils/heritage/heritage-pylon-model.js"></script>
     <script src="js/utils/heritage/heritage-geofence.js"></script>
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
-    <script src="_backend/supabase-client.js"></script>
-    <script src="_backend/supabase-api.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="_backend/supabase-config.js"></script>
     <script src="_backend/supabase-client.js"></script>
     <script src="_backend/supabase-api.js"></script>
     <script src="_backend/supabase-auth.js"></script>
@@ -5147,8 +5096,8 @@
           barangay: "Central",
           barangayKey: "central",
           category: "built",
-          lat: 6.950356,
-          lng: 126.216866,
+          lat: 6.9501027,
+          lng: 126.2168461,
           official: true,
           image:
             "assets/data/Built Heritage/MFGR Park and Baywalk/Map/map_baywalk.jpg",
@@ -5161,8 +5110,8 @@
             "Central",
             "Sites/Park",
             "Government Property",
-            "(Latitude) 126° 12' 58.1796'' E",
-            "(Longitude) 6° 56' 59.4708'' N",
+            "126.2168461",
+            "6.9501027",
           ),
           facts: [],
         },
@@ -5336,8 +5285,8 @@
           barangay: "Central",
           barangayKey: "central",
           category: "built",
-          lat: 6.948308,
-          lng: 126.2262,
+          lat: 6.9488077,
+          lng: 126.22639,
           official: false,
           image:
             "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/Old/Capitol Old Mansion.jpg",
@@ -5352,8 +5301,8 @@
             "Central",
             "Government Structure/Capitol Building",
             "Government Property",
-            "126.2262",
-            "6.948308",
+            "126.22639",
+            "6.9488077",
           ),
           facts: [],
         },
@@ -5448,7 +5397,7 @@
               lat: Number.isFinite(lat) ? lat : marker.lat,
               lng: Number.isFinite(lng) ? lng : marker.lng,
               desc: site.description || marker.desc,
-              image: site.cover || marker.image,
+              image: marker.image || "",
               barangay: marker.barangay || site.location || "",
             };
           })
@@ -5468,8 +5417,6 @@
                   .filter((item) => item.type === "photo")
                   .map((item) => item.src);
                 mediaBySiteId.set(mapSite.id, photoMedia);
-              } else if (mapSite.cover) {
-                mediaBySiteId.set(mapSite.id, [mapSite.cover]);
               }
             } catch (error) {
               console.warn(
@@ -5634,7 +5581,7 @@
       let heritageStoryModelSite = null;
       let heritageStoryModelSource = "";
       let heritageStoryModelResolveToken = 0;
-      let heritageStoryModelAutoRotate = true;
+      let heritageStoryModelAutoRotate = false;
       const heritageStoryModelObjectUrls = new Set();
       const viewerHint = document.getElementById("viewer-hint");
       const modelLoadingOverlay = document.getElementById(
@@ -5835,7 +5782,7 @@
               fullscreenLoadingProgress
             ) {
               fullscreenLoadingProgress.textContent =
-                `${Math.round(totalProgress * 100)}%`;
+                `${Math.round(totalProgress * 90)}%`;
             }
           };
           const finish = () => {
@@ -6182,13 +6129,14 @@
       }
 
       function getSiteMap(site) {
-        return site?.map || null;
+        return null;
       }
 
       function getSiteMarkerImage(site) {
         if (!site) return "";
         const photos = getSitePhotos(site);
-        return photos[0] || site.image || site.map || "";
+        const image = site.image && site.image !== site.map ? site.image : "";
+        return photos[0] || image || "";
       }
 
       function renderPhotoGallery(site) {
@@ -6411,7 +6359,7 @@
 
           const handleProgress = (event) => {
             if (event.detail && event.detail.totalProgress !== undefined) {
-              const progress = Math.round(event.detail.totalProgress * 100);
+              const progress = Math.round(event.detail.totalProgress * 90);
               if (modelLoadingPercentage) {
                 modelLoadingPercentage.textContent = `${progress}%`;
               }
@@ -6587,7 +6535,7 @@
       });
 
       // Auto-rotate toggle
-      let autoRotateEnabled = true;
+      let autoRotateEnabled = false;
 
       function updateAutoRotateButton(button, enabled) {
         if (!button) return;
@@ -7285,7 +7233,7 @@
         const totalProgress = event.detail?.totalProgress;
         if (Number.isFinite(totalProgress) && heritageStoryModelProgress) {
           heritageStoryModelProgress.textContent =
-            `${Math.round(totalProgress * 100)}%`;
+            `${Math.round(totalProgress * 90)}%`;
         }
       });
 
@@ -7669,6 +7617,13 @@
       }
 
       (async function bootExplore() {
+        const fallbackSite =
+          getActiveSite() ||
+          HERITAGE_3D_SITES.find((site) => site.id === "pylon");
+        if (fallbackSite && shouldShowHeritageStory) {
+          renderHeritageSiteStory(fallbackSite);
+        }
+
         if (typeof MatiHeritageData !== "undefined") {
           if (
             typeof MatiAdminStore !== "undefined" &&
@@ -7717,9 +7672,11 @@
         }
       })();
 
-      fetch("components/header.html")
-        .then((res) => res.text())
-        .then(async (data) => {
+      // Load header first
+      async function loadHeader() {
+        try {
+          const res = await fetch("components/header.html");
+          const data = await res.text();
           const doc = new DOMParser().parseFromString(data, "text/html");
           const header = doc.querySelector("header");
           document.getElementById("header-placeholder").replaceWith(header);
@@ -7784,48 +7741,55 @@
             MatiAuthLogout.bind({ redirect: "index.html" });
             document.body.dataset.logoutBound = "1";
           }
-        })
-        .catch((err) => console.error("Error loading header:", err));
-
-      // Load footer after header and content are ready
-      loadFooter();
-
-      async function loadFooter() {
-        await fetch("components/footer.html")
-          .then((res) => res.text())
-          .then((data) => {
-            const doc = new DOMParser().parseFromString(data, "text/html");
-            const footer = doc.querySelector("footer");
-            const placeholderEl = document.getElementById("footer-placeholder");
-            if (footer && placeholderEl) placeholderEl.replaceWith(footer);
-
-            const footerStyle = doc.querySelector("style");
-            if (footerStyle)
-              document.head.appendChild(footerStyle.cloneNode(true));
-
-            const scriptText = Array.from(doc.scripts).find(
-              (s) => !s.src,
-            )?.textContent;
-            if (scriptText) {
-              const s = document.createElement("script");
-              s.textContent = scriptText;
-              document.body.appendChild(s);
-            }
-
-            document
-              .querySelectorAll('.site-footer__link[data-nav="3d"]')
-              .forEach((link) => {
-                link.href = "3dexplore.html";
-              });
-
-            if (typeof window.initSiteFooter === "function") {
-              window.initSiteFooter("3d");
-            }
-          })
-          .catch((err) => console.error("Error loading footer:", err));
+        } catch (err) {
+          console.error("Error loading header:", err);
+        }
       }
+
+      // Load footer last
+      async function loadFooter() {
+        try {
+          const res = await fetch("components/footer.html");
+          const data = await res.text();
+          const doc = new DOMParser().parseFromString(data, "text/html");
+          const footer = doc.querySelector("footer");
+          const placeholderEl = document.getElementById("footer-placeholder");
+          if (footer && placeholderEl) placeholderEl.replaceWith(footer);
+
+          const footerStyle = doc.querySelector("style");
+          if (footerStyle)
+            document.head.appendChild(footerStyle.cloneNode(true));
+
+          const scriptText = Array.from(doc.scripts).find(
+            (s) => !s.src,
+          )?.textContent;
+          if (scriptText) {
+            const s = document.createElement("script");
+            s.textContent = scriptText;
+            document.body.appendChild(s);
+          }
+
+          document
+            .querySelectorAll('.site-footer__link[data-nav="3d"]')
+            .forEach((link) => {
+              link.href = "3dexplore.html";
+            });
+
+          if (typeof window.initSiteFooter === "function") {
+            window.initSiteFooter("3d");
+          }
+
+          // Show page after everything is loaded
+          document.body.classList.add("loaded");
+        } catch (err) {
+          console.error("Error loading footer:", err);
+          // Still show page even if footer fails
+          document.body.classList.add("loaded");
+        }
+      }
+
+      // Load in order: header -> content (already loaded) -> footer
+      loadHeader().then(() => loadFooter());
     </script>
-  </body>
-</html>
   </body>
 </html>

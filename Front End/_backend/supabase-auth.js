@@ -204,6 +204,7 @@ const MatiSupabaseAuth = (() => {
         return { ok: false, message: friendlyAuthError(error) };
       }
 
+      await revokeOtherSessions();
       await storePasswordDigest(password);
 
       return {
@@ -226,6 +227,7 @@ const MatiSupabaseAuth = (() => {
       return { ok: false, message: "Invalid email/username or password." };
     }
 
+    await revokeOtherSessions();
     await storePasswordDigest(password);
 
     const { data: profile } = await sb
@@ -250,6 +252,20 @@ const MatiSupabaseAuth = (() => {
     const sb = client();
     if (!sb) return;
     await sb.auth.signOut();
+  }
+
+  /**
+   * Enforce one active session per account: when a user signs in on a new
+   * device, every other device's session is revoked server-side.
+   */
+  async function revokeOtherSessions() {
+    const sb = client();
+    if (!sb?.auth?.signOut) return;
+    try {
+      await sb.auth.signOut({ scope: "others" });
+    } catch (error) {
+      console.warn("Could not revoke other sessions:", error);
+    }
   }
 
   async function getSession() {
@@ -506,6 +522,8 @@ const MatiSupabaseAuth = (() => {
     const { data, error } = await sb.auth.getSession();
     if (error || !data?.session?.user) return null;
 
+    await revokeOtherSessions();
+
     const appUser = await getSession();
     return {
       user: appUser,
@@ -617,7 +635,7 @@ const MatiSupabaseAuth = (() => {
         await sb.auth.signOut();
         return {
           ok: true,
-          message: "Password confirmed. You can sign in with your password.",
+          message: "Password confirmed. You can login with your password.",
         };
       }
       return { ok: false, message: error.message };
@@ -628,7 +646,7 @@ const MatiSupabaseAuth = (() => {
     await sb.auth.signOut();
     return {
       ok: true,
-      message: "Password updated. You can sign in with your new password.",
+      message: "Password updated. You can login with your new password.",
     };
   }
 
@@ -658,7 +676,7 @@ const MatiSupabaseAuth = (() => {
         await sb.auth.signOut();
         return {
           ok: true,
-          message: "Password confirmed. You can sign in with your password.",
+          message: "Password confirmed. You can login with your password.",
         };
       }
       return { ok: false, message: error.message };

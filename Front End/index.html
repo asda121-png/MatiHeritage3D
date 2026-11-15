@@ -457,8 +457,31 @@
         margin-bottom: 0;
       }
 
+      .hero-cinematic-copy .hero-actions a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 12.5rem;
+        height: 3.5rem;
+        padding: 1rem 2rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        line-height: 1.25rem;
+        letter-spacing: 0.025em;
+      }
+
+      .hero-cinematic-copy .hero-actions a svg {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+      }
+
       .hero-cinematic-copy .btn-primary {
         border-radius: 999px;
+        transition:
+          background-color 0.25s ease,
+          box-shadow 0.25s ease;
         background: linear-gradient(
           135deg,
           #059669 0%,
@@ -470,15 +493,28 @@
           inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
 
+      .hero-cinematic-copy .btn-primary::after {
+        display: none;
+      }
+
+      .hero-cinematic-copy .btn-primary:hover {
+        transform: none;
+      }
+
       .hero-cinematic-copy .btn-outline {
         border-radius: 999px;
         border: 1.5px solid rgba(255, 255, 255, 0.35);
         color: #ffffff;
         background: rgba(255, 255, 255, 0.06);
         backdrop-filter: blur(12px);
+        transition:
+          background-color 0.25s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
       }
 
       .hero-cinematic-copy .btn-outline:hover {
+        transform: none;
         background: rgba(255, 255, 255, 0.12);
         border-color: rgba(255, 255, 255, 0.55);
         color: #ffffff;
@@ -4450,34 +4486,6 @@
                 for explorers, students, and heritage lovers worldwide.
               </p>
 
-              <div class="hero-actions">
-                <a
-                  href="map"
-                  class="btn-primary inline-flex items-center gap-2 font-bold px-8 py-4 text-sm tracking-wide"
-                >
-                  Start Exploring
-                  <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M13 7l5 5m0 0l-5 5m5-5H6"
-                    />
-                  </svg>
-                </a>
-                <a
-                  href="3dexplore"
-                  class="btn-outline inline-flex items-center font-bold px-8 py-4 text-sm tracking-wide"
-                >
-                  View Heritage Sites
-                </a>
-              </div>
-
               <div class="hero-dock">
                 <div
                   class="hero-dock-stats"
@@ -4596,19 +4604,6 @@
             </div>
           </div>
         </div>
-
-        <div class="scroll-hint scroll-hint--cinematic" aria-hidden="true">
-          <span>Scroll to explore</span>
-          <svg
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M10 4v12M10 16l-4-4M10 16l4-4" />
-          </svg>
-        </div>
       </section>
 
       <!-- Marquee -->
@@ -4653,7 +4648,7 @@
                   Pylon Monument, Subangan Museum, Gabaldon buildings, and other
                   historical structures preserved in 3D and photographs.
                 </p>
-                <a href="3dexplore" class="heritage-link">
+                <a href="3dexplore.html" class="heritage-link">
                   Explore sites
                   <span aria-hidden="true">→</span>
                 </a>
@@ -4681,7 +4676,7 @@
                   Sambuokan Festival, Pujada Festival, and the works of Dioscoro
                   Vicentino — celebrating Mati's living cultural identity.
                 </p>
-                <a href="gallery" class="heritage-link">
+                <a href="gallery.html" class="heritage-link">
                   View gallery
                   <span aria-hidden="true">→</span>
                 </a>
@@ -4709,7 +4704,7 @@
                   Dahican Shoreline, Pujada Bay, Sleeping Dinosaur, Oak Island,
                   and Mati's protected natural treasures.
                 </p>
-                <a href="gallery" class="heritage-link">
+                <a href="gallery.html" class="heritage-link">
                   Discover nature
                   <span aria-hidden="true">→</span>
                 </a>
@@ -4864,7 +4859,7 @@
                   crafted from recycled San Miguel Beer bottles and a steel halo
                   with a crowning luminaire.
                 </p>
-                <a href="3dexplore" class="heritage-media-link">
+                <a href="3dexplore.html" class="heritage-media-link">
                   Explore Built Heritage
                   <span aria-hidden="true">→</span>
                 </a>
@@ -4948,7 +4943,7 @@
                   cultural performances, and community activities that highlight
                   the unique identity and spirit of the Matinians.
                 </p>
-                <a href="gallery" class="heritage-media-link">
+                <a href="gallery.html" class="heritage-media-link">
                   View Cultural Heritage
                   <span aria-hidden="true">→</span>
                 </a>
@@ -5031,7 +5026,7 @@
                   Pujada Bay, holding profound historical and spiritual
                   significance as a protected heritage landscape.
                 </p>
-                <a href="3dexplore" class="heritage-media-link">
+                <a href="3dexplore.html" class="heritage-media-link">
                   View Natural Heritage
                   <span aria-hidden="true">→</span>
                 </a>
@@ -5071,7 +5066,7 @@
             Explore the locations of Mati City's cultural and natural heritage
             through our interactive location map.
           </p>
-          <a href="map" class="map-promo-btn">
+          <a href="map.html" class="map-promo-btn">
             Open Map
             <svg
               width="20"
@@ -5929,7 +5924,7 @@
                 // Manual progress tracking instead of ModelViewerLoading
                 portalPylonModel.addEventListener("progress", (event) => {
                   if (loadingPercent) {
-                    const progress = event.detail.totalProgress;
+                    const progress = Math.min(event.detail.totalProgress, 0.9);
                     const percentage = Math.round(progress * 100);
                     loadingPercent.textContent = percentage + "%";
                   }

@@ -59,9 +59,10 @@
       return;
     }
 
-    // Track loading progress
+    // Track loading progress — reserve the last 10% for decode/render,
+    // so 100% only shows once the model is actually ready.
     viewer.addEventListener("progress", (event) => {
-      setProgress(event.detail.totalProgress);
+      setProgress(Math.min(event.detail.totalProgress ?? 0, 0.9));
     });
 
     // Handle successful load
@@ -111,7 +112,7 @@
     // Track loading progress if percentage element exists
     if (progressPercent) {
       viewer.addEventListener("progress", (event) => {
-        setProgress(event.detail.totalProgress);
+        setProgress(Math.min(event.detail.totalProgress ?? 0, 0.9));
       });
     }
 

@@ -127,10 +127,11 @@ body {
     calc(100% - var(--map-content-gutter) * 2),
     var(--map-content-width)
   );
-  height: calc(
-    100svh / var(--visitor-ui-scale, 1) - var(--header-h, 5.625rem)
+  height: min(
+    calc(100svh / var(--visitor-ui-scale, 1) - var(--header-h, 5.625rem)),
+    46rem
   );
-  min-height: 36rem;
+  min-height: 32rem;
   margin: clamp(1.5rem, 3vw, 2.5rem) auto;
   overflow: hidden;
   border-radius: 1.25rem;
@@ -490,13 +491,13 @@ body {
 .map-barangay__count {
   flex: 0 0 auto;
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 3rem;
+  height: 3rem;
   place-items: center;
   border-radius: 50%;
-  background: #e8eadf;
-  color: #50745c;
-  font-size: 1rem;
+  background: #047857;
+  color: #ffffff;
+  font-size: 1.45rem;
   font-weight: 700;
 }
 
@@ -637,5 +638,138 @@ body {
 
   .map-barangay-list--single .map-barangay__sites {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Sites by barangay — two-column layout (list left, distribution map right) */
+.map-barangays__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(26rem, 48vw, 36rem);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.map-barangays__main {
+  min-width: 0;
+}
+
+.map-barangays__side {
+  position: sticky;
+  top: 6.5rem;
+  align-self: start;
+  min-width: 0;
+}
+
+.map-barangays__main .map-barangay-list {
+  grid-template-columns: 1fr;
+}
+
+/* Barangay distribution choropleth (standalone SVG map) */
+.barangay-distribution {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.barangay-distribution__map-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.barangay-distribution__map {
+  width: 100%;
+}
+
+.barangay-distribution__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.barangay-distribution__feature {
+  cursor: pointer;
+}
+
+.barangay-distribution__polygon {
+  transition: fill-opacity 0.15s ease, stroke-width 0.15s ease;
+}
+
+.barangay-distribution__feature:hover .barangay-distribution__polygon,
+.barangay-distribution__feature.is-selected .barangay-distribution__polygon {
+  stroke-width: 2.6;
+}
+
+.barangay-distribution__label,
+.barangay-distribution__count {
+  pointer-events: none;
+  font-family: "Source Sans 3", sans-serif;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.barangay-distribution__label[fill="#ffffff"],
+.barangay-distribution__count[fill="#ffffff"] {
+  stroke: rgba(6, 60, 45, 0.6);
+}
+
+.barangay-distribution__count {
+  font-family: Georgia, "Cormorant Garamond", serif;
+}
+
+.barangay-distribution__tooltip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgba(4, 120, 87, 0.3);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  color: #1e293b;
+  font-family: "Source Sans 3", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.barangay-distribution__tooltip[hidden] {
+  display: none;
+}
+
+.barangay-distribution__tooltip strong {
+  color: #047857;
+  font-size: 1.05rem;
+}
+
+.barangay-distribution__tooltip span {
+  font-weight: 700;
+}
+
+.barangay-distribution__tooltip em {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-style: normal;
+}
+
+.barangay-distribution__empty {
+  margin: 0;
+  padding: 3rem 1rem;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+@media (max-width: 64rem) {
+  .map-barangays__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-barangays__side {
+    position: static;
   }
 }

@@ -22,53 +22,63 @@
 
     try {
       audioContext ||= new AudioContext();
+
+      const schedule = () => {
+        const now = audioContext.currentTime;
+        const master = audioContext.createGain();
+        master.gain.value = volume * 0.42;
+        master.connect(audioContext.destination);
+
+        const thump = audioContext.createOscillator();
+        const thumpGain = audioContext.createGain();
+        thump.type = "sine";
+        thump.frequency.setValueAtTime(155, now);
+        thump.frequency.exponentialRampToValueAtTime(72, now + 0.07);
+        thumpGain.gain.setValueAtTime(0.38, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        thump.connect(thumpGain);
+        thumpGain.connect(master);
+        thump.start(now);
+        thump.stop(now + 0.1);
+
+        const brass = audioContext.createOscillator();
+        const brassGain = audioContext.createGain();
+        brass.type = "triangle";
+        brass.frequency.setValueAtTime(660, now);
+        brass.frequency.exponentialRampToValueAtTime(660 * 1.18, now + 0.045);
+        brassGain.gain.setValueAtTime(0, now);
+        brassGain.gain.linearRampToValueAtTime(0.18, now + 0.008);
+        brassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        brass.connect(brassGain);
+        brassGain.connect(master);
+        brass.start(now);
+        brass.stop(now + 0.24);
+
+        const chime = audioContext.createOscillator();
+        const chimeGain = audioContext.createGain();
+        chime.type = "sine";
+        chime.frequency.setValueAtTime(988, now + 0.02);
+        chimeGain.gain.setValueAtTime(0, now + 0.02);
+        chimeGain.gain.linearRampToValueAtTime(0.1, now + 0.03);
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        chime.connect(chimeGain);
+        chimeGain.connect(master);
+        chime.start(now + 0.02);
+        chime.stop(now + 0.38);
+      };
+
+      // Mobile browsers keep the context suspended until a user gesture;
+      // schedule only after resume() resolves or the click is silent.
       if (audioContext.state === "suspended") {
-        audioContext.resume().catch((error) => {
-          console.warn("Game click sound audio could not resume.", error);
-        });
+        audioContext
+          .resume()
+          .then(schedule)
+          .catch((error) => {
+            console.warn("Game click sound audio could not resume.", error);
+          });
+      } else {
+        schedule();
       }
-
-      const now = audioContext.currentTime;
-      const master = audioContext.createGain();
-      master.gain.value = volume * 0.42;
-      master.connect(audioContext.destination);
-
-      const thump = audioContext.createOscillator();
-      const thumpGain = audioContext.createGain();
-      thump.type = "sine";
-      thump.frequency.setValueAtTime(155, now);
-      thump.frequency.exponentialRampToValueAtTime(72, now + 0.07);
-      thumpGain.gain.setValueAtTime(0.38, now);
-      thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      thump.connect(thumpGain);
-      thumpGain.connect(master);
-      thump.start(now);
-      thump.stop(now + 0.1);
-
-      const brass = audioContext.createOscillator();
-      const brassGain = audioContext.createGain();
-      brass.type = "triangle";
-      brass.frequency.setValueAtTime(660, now);
-      brass.frequency.exponentialRampToValueAtTime(660 * 1.18, now + 0.045);
-      brassGain.gain.setValueAtTime(0, now);
-      brassGain.gain.linearRampToValueAtTime(0.18, now + 0.008);
-      brassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      brass.connect(brassGain);
-      brassGain.connect(master);
-      brass.start(now);
-      brass.stop(now + 0.24);
-
-      const chime = audioContext.createOscillator();
-      const chimeGain = audioContext.createGain();
-      chime.type = "sine";
-      chime.frequency.setValueAtTime(988, now + 0.02);
-      chimeGain.gain.setValueAtTime(0, now + 0.02);
-      chimeGain.gain.linearRampToValueAtTime(0.1, now + 0.03);
-      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      chime.connect(chimeGain);
-      chimeGain.connect(master);
-      chime.start(now + 0.02);
-      chime.stop(now + 0.38);
     } catch (error) {
       console.error("Game click sound could not be played.", error);
     }

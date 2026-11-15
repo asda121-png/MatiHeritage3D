@@ -41,10 +41,12 @@
     const brandLink = document.querySelector(".site-brand");
     if (brandLink) brandLink.href = "index.html";
 
-    document.querySelectorAll(".site-nav__link").forEach((link) => {
-      const key = link.getAttribute("data-nav");
-      if (key && NAV_ROUTES[key]) link.href = NAV_ROUTES[key];
-    });
+    document
+      .querySelectorAll(".site-nav__link, .site-mobile-nav__link")
+      .forEach((link) => {
+        const key = link.getAttribute("data-nav");
+        if (key && NAV_ROUTES[key]) link.href = NAV_ROUTES[key];
+      });
 
     document
       .querySelectorAll(".site-nav__link, .site-mobile-nav__link")

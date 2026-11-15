@@ -336,7 +336,7 @@
                   id="heritage-stats-heading"
                   class="dashboard-section__title"
                 >
-                  Heritage Collections
+                  Heritage Categories
                 </h2>
                 <div
                   id="dashboard-heritage-cards"
@@ -506,8 +506,8 @@
                       Multimedia by Collection
                     </h2>
                     <p class="section-header__description">
-                      Photos, videos, audio, and 3D assets recorded per heritage
-                      category
+                      Photographs, videos, audio recordings, and 3D Models
+                      recorded per heritage category
                     </p>
                   </div>
                 </div>
@@ -1367,8 +1367,8 @@
           touch-action="pan-y"
           camera-orbit="auto 72deg 88%"
           max-camera-orbit="auto 100deg auto"
-          shadow-intensity="1.25"
-          exposure="1.1"
+          shadow-intensity="1"
+          exposure="0.65"
           environment-image="neutral"
           loading="eager"
           reveal="auto"
@@ -1383,9 +1383,6 @@
           hidden
         />
       </div>
-      <p class="heritage-fullscreen__hint" id="fullscreen-hint">
-        Drag to rotate · Scroll to zoom
-      </p>
     </div>
 
     <!-- Site editor modal -->
@@ -1401,6 +1398,9 @@
         <div class="admin-modal__head">
           <div>
             <h2 id="site-modal-title">Manage Site</h2>
+            <p class="admin-modal__description">
+              Update the site details, location, and media in one place.
+            </p>
           </div>
           <button
             type="button"
@@ -1422,34 +1422,48 @@
               aria-live="polite"
             ></div>
 
-            <div class="admin-form-section admin-form-section--card">
-              <div class="admin-field">
-                <label class="admin-label" id="site-name-label" for="site-name"
-                  >Heritage name</label
-                >
-                <input
-                  id="site-name"
-                  class="admin-input"
-                  placeholder="Heritage name"
-                  required
-                />
+            <section
+              class="admin-form-section admin-form-section--card admin-site-section"
+              aria-labelledby="site-information-heading"
+            >
+              <h3
+                class="admin-site-section__title"
+                id="site-information-heading"
+              >
+                Site information
+              </h3>
+              <div class="admin-site-fields admin-site-fields--two">
+                <div class="admin-field">
+                  <label
+                    class="admin-label"
+                    id="site-name-label"
+                    for="site-name"
+                    >Heritage name</label
+                  >
+                  <input
+                    id="site-name"
+                    class="admin-input"
+                    placeholder="Heritage name"
+                    required
+                  />
+                </div>
+                <div class="admin-field" id="site-category-built-wrap" hidden>
+                  <span class="admin-label">Category</span>
+                  <p class="admin-readonly-value">Built Heritage</p>
+                </div>
+                <div class="admin-field" id="site-category-select-wrap">
+                  <label class="admin-label" for="site-category-select"
+                    >Classification</label
+                  >
+                  <input
+                    id="site-category-select"
+                    class="admin-input"
+                    placeholder="Enter classification"
+                  />
+                </div>
+                <input type="hidden" id="site-category" value="built" />
               </div>
-              <div class="admin-field" id="site-category-built-wrap" hidden>
-                <span class="admin-label">Category</span>
-                <p class="admin-readonly-value">Built Heritage</p>
-              </div>
-              <div class="admin-field" id="site-category-select-wrap">
-                <label class="admin-label" for="site-category-select"
-                  >Classification</label
-                >
-                <input
-                  id="site-category-select"
-                  class="admin-input"
-                  placeholder="Enter classification"
-                />
-              </div>
-              <input type="hidden" id="site-category" value="built" />
-              <div class="admin-split admin-split--2">
+              <div class="admin-site-fields admin-site-fields--two">
                 <div class="admin-field" id="site-heritage-type-field" hidden>
                   <label class="admin-label" for="site-heritage-type"
                     >Heritage type</label
@@ -1473,6 +1487,15 @@
                   />
                 </div>
               </div>
+            </section>
+
+            <section
+              class="admin-form-section admin-form-section--card admin-site-section"
+              aria-labelledby="site-location-heading"
+            >
+              <h3 class="admin-site-section__title" id="site-location-heading">
+                Location
+              </h3>
               <div class="admin-field">
                 <label
                   class="admin-label"
@@ -1488,7 +1511,7 @@
                 />
               </div>
               <div
-                class="admin-split admin-split--2"
+                class="admin-site-fields admin-site-fields--two"
                 id="site-coordinates-wrap"
               >
                 <div class="admin-field" id="site-lat-field">
@@ -1524,6 +1547,18 @@
                   ></p>
                 </div>
               </div>
+            </section>
+
+            <section
+              class="admin-form-section admin-form-section--card admin-site-section"
+              aria-labelledby="site-description-heading"
+            >
+              <h3
+                class="admin-site-section__title"
+                id="site-description-heading"
+              >
+                History and significance
+              </h3>
               <div class="admin-field admin-field--desc">
                 <label class="admin-label" for="site-desc">Description</label>
                 <textarea
@@ -1534,14 +1569,26 @@
                   required
                 ></textarea>
               </div>
-            </div>
+            </section>
 
-            <div
+            <section
               class="admin-form-section admin-form-section--card"
               id="site-media-section"
+              aria-labelledby="site-media-heading"
             >
               <div class="admin-form-section__row">
-                <h3 class="admin-form-section__title">Media files</h3>
+                <div>
+                  <h3
+                    class="admin-form-section__title"
+                    id="site-media-heading"
+                  >
+                    Media library
+                  </h3>
+                  <p class="admin-site-media__description">
+                    Preview and manage this site’s photographs, video, audio,
+                    maps, and 3D assets.
+                  </p>
+                </div>
                 <div
                   id="site-media-actions-built"
                   class="admin-media-actions"
@@ -1553,13 +1600,6 @@
                     data-add-media-type="map"
                   >
                     + Site map
-                  </button>
-                  <button
-                    type="button"
-                    class="admin-btn admin-btn--ghost admin-btn--sm"
-                    data-add-media-type="photo"
-                  >
-                    + Photographs
                   </button>
                   <button
                     type="button"
@@ -1587,10 +1627,17 @@
                   Remove site
                 </button>
               </div>
-            </div>
+            </section>
           </div>
 
           <div class="admin-modal__actions">
+            <button
+              type="button"
+              class="admin-btn admin-btn--ghost"
+              data-close-modal
+            >
+              Cancel
+            </button>
             <button
               type="submit"
               id="btn-save-site"
@@ -1601,6 +1648,98 @@
           </div>
         </form>
       </div>
+    </div>
+
+    <!-- Site media browser modal -->
+    <div
+      id="site-media-browser-modal"
+      class="admin-modal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="site-media-browser-title"
+    >
+      <div
+        class="admin-modal__dialog admin-modal__dialog--wide admin-media-browser"
+      >
+        <div class="admin-modal__head">
+          <div>
+            <h2 id="site-media-browser-title">Photographs</h2>
+            <p class="admin-modal__description" id="site-media-browser-description"></p>
+          </div>
+          <button
+            type="button"
+            class="admin-modal__close"
+            data-close-modal
+            aria-label="Close media folder"
+          >
+            &times;
+          </button>
+        </div>
+        <div
+          class="admin-media-browser__body"
+          id="site-media-browser-content"
+        ></div>
+        <div class="admin-modal__actions admin-media-browser__actions">
+          <button
+            type="button"
+            class="admin-btn admin-btn--ghost"
+            data-close-modal
+          >
+            Back to site
+          </button>
+          <button
+            type="button"
+            class="admin-btn admin-btn--primary"
+            id="btn-add-site-media"
+          >
+            Add photographs
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="admin-media-viewer"
+      class="admin-media-viewer"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-media-viewer-title"
+    >
+      <button
+        type="button"
+        class="admin-media-viewer__close gal-lightbox-close"
+        data-close-admin-media-viewer
+        aria-label="Close media viewer"
+      >
+        &times;
+      </button>
+      <button
+        type="button"
+        class="admin-media-viewer__nav admin-media-viewer__nav--prev gal-lightbox-nav prev"
+        data-admin-media-viewer-nav="prev"
+        aria-label="Previous media"
+      >
+        <span aria-hidden="true">&lsaquo;</span>
+        <span class="gal-lightbox-nav__label">Previous</span>
+      </button>
+      <div class="admin-media-viewer__content">
+        <div class="admin-media-viewer__stage" id="admin-media-viewer-stage"></div>
+        <div class="admin-media-viewer__caption">
+          <h2 id="admin-media-viewer-title"></h2>
+          <p id="admin-media-viewer-meta"></p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="admin-media-viewer__nav admin-media-viewer__nav--next gal-lightbox-nav next"
+        data-admin-media-viewer-nav="next"
+        aria-label="Next media"
+      >
+        <span class="gal-lightbox-nav__label">Next</span>
+        <span aria-hidden="true">&rsaquo;</span>
+      </button>
     </div>
 
     <!-- Multimedia editor modal -->
@@ -1768,39 +1907,31 @@
                 </div>
             </div>
             <div id="media-upload-drop-area" class="admin-media-upload" hidden>
-              <span class="admin-media-upload__icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"
-                  />
+              <div class="admin-media-upload__drop-zone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" />
                 </svg>
-              </span>
-              <p id="media-upload-instruction" class="admin-media-upload__title">
-                Choose photographs or drag them here
-              </p>
-              <button
-                type="button"
-                id="btn-choose-media-files"
-                class="admin-btn admin-btn--ghost admin-btn--sm"
-              >
-                Choose photographs
-              </button>
-              <p id="media-upload-format" class="admin-media-upload__format">
-                Image files
-              </p>
-              <p
-                id="media-selected-files"
-                class="admin-media-upload__selection"
-                aria-live="polite"
-                hidden
-              ></p>
+                <p id="media-upload-instruction" class="admin-media-upload__title">
+                  Drag & drop files here or
+                </p>
+                <button
+                  type="button"
+                  id="btn-choose-media-files"
+                  class="admin-btn admin-btn--ghost admin-btn--sm"
+                >
+                  Browse Files
+                </button>
+                <p id="media-upload-format" class="admin-media-upload__format">
+                  Image files
+                </p>
+              </div>
+              <div id="media-selected-files-container" class="admin-media-upload__files" hidden>
+                <div class="admin-media-upload__files-header">
+                  <span>Selected files</span>
+                  <span id="media-selected-files-count">0</span>
+                </div>
+                <div id="media-selected-files-list" class="admin-media-upload__files-list"></div>
+              </div>
             </div>
             <input
               type="file"
@@ -1809,6 +1940,7 @@
               accept=".glb,model/gltf-binary"
               aria-describedby="media-file-hint"
               hidden
+              multiple
             />
             <p id="media-file-hint" class="admin-hint"></p>
             <div

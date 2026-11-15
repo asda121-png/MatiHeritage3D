@@ -94,7 +94,7 @@
             <h2 id="map-selection-title">Choose a location</h2>
             <a
               id="map-selection-link"
-              href="3dexplore"
+              href="3dexplore.html"
               aria-disabled="true"
               tabindex="-1"
             >
@@ -130,14 +130,32 @@
         id="sites-by-barangay"
         aria-labelledby="map-barangays-title"
       >
-        <div class="map-barangays__inner">
-          <div class="map-barangays__intro">
-            <h2 id="map-barangays-title">Sites by barangay</h2>
-            <p>
-              Explore Mati's heritage sites, organized by barangay.
-            </p>
+        <div class="map-barangays__inner map-barangays__layout">
+          <div class="map-barangays__main">
+            <div class="map-barangays__intro">
+              <h2 id="map-barangays-title">Sites by barangay</h2>
+              <p>
+                Explore Mati's heritage sites, organized by barangay.
+              </p>
+            </div>
+            <div class="map-barangay-list" id="map-barangay-list"></div>
           </div>
-          <div class="map-barangay-list" id="map-barangay-list"></div>
+
+          <div class="map-barangays__side">
+            <div class="barangay-distribution">
+              <div class="barangay-distribution__map-wrap">
+                <div
+                  id="barangay-distribution-map"
+                  class="barangay-distribution__map"
+                ></div>
+                <div
+                  id="barangay-distribution-tooltip"
+                  class="barangay-distribution__tooltip"
+                  hidden
+                ></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -160,8 +178,10 @@
     <script src="js/utils/visitor-auth.js"></script>
     <script src="js/utils/auth-logout.js"></script>
     <script src="assets/data/mati-city-boundary.js"></script>
+    <script src="assets/data/mati-barangays.js"></script>
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
     <script src="js/utils/heritage/heritage-data.js"></script>
+    <script src="js/utils/heritage/heritage-barangay-map.js"></script>
     <script src="js/pages/map-page.js"></script>
     <script>
       async function loadSharedComponent(url, selector, placeholderId, init) {

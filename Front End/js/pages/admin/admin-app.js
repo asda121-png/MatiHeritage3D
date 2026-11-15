@@ -5,7 +5,12 @@
 
   let currentView = "dashboard";
   let currentCategory = "built";
+  let catalogLoadState = "loading";
+  let catalogLoadError = "";
   let editingSiteId = null;
+  let siteMediaViewerItems = [];
+  let siteMediaViewerIndex = 0;
+  let siteMediaViewerOpener = null;
   let mapPickSession = false;
   let mediaModalPresetType = null;
   let toastTimer = null;
@@ -58,6 +63,7 @@
         transition: all 0.25s ease;
       }
       .admin-model-card--empty {
+        position: relative;
         background: #f8fafc;
         border: 2px dashed #e2e8f0;
         cursor: pointer;
@@ -114,6 +120,11 @@
         width: 2.5rem;
         height: 2.5rem;
       }
+      .admin-model-card__thumb--button {
+        padding: 0;
+        border: 0;
+        cursor: zoom-in;
+      }
       .admin-model-card__meta {
         flex-grow: 1;
       }
@@ -121,11 +132,6 @@
         font-size: 0.8rem;
         color: #64748b;
         margin-top: 0.25rem;
-      }
-      .admin-model-card__actions {
-        margin-top: 0.75rem;
-        display: flex;
-        gap: 0.5rem;
       }
 
       /* Drag & Drop States */
@@ -179,6 +185,10 @@
         bottom: 1.5rem;
         left: 1.5rem;
         right: 1.5rem;
+        margin: 0;
+        pointer-events: none;
+        font-weight: 600;
+        color: #065f46;
         opacity: 0;
         transition: opacity 0.3s ease, transform 0.3s ease;
       }
@@ -1003,7 +1013,6 @@
     const modal = $("#model-viewer-modal");
     const fullscreenModel = $("#fullscreen-model");
     const fullscreenPhoto = $("#fullscreen-photo");
-    const fullscreenHint = $("#fullscreen-hint");
     const fullscreenLoading = $("#fullscreen-loading");
     if (!modal || !fullscreenModel) return;
 
@@ -1026,11 +1035,6 @@
     fullscreenModel.setAttribute("hidden", "");
     fullscreenPhoto.hidden = true;
     fullscreenPhoto.setAttribute("hidden", "");
-
-    if (fullscreenHint) {
-      fullscreenHint.textContent = "Drag to rotate · Scroll to zoom";
-      fullscreenHint.hidden = false;
-    }
 
     const sameSrc = fullscreenModel.getAttribute("src") === src;
     if (sameSrc && fullscreenModel.loaded) {
@@ -1084,7 +1088,7 @@
         const totalProgress = event.detail?.totalProgress;
         if (Number.isFinite(totalProgress) && fullscreenLoadingPercent) {
           fullscreenLoadingPercent.textContent = `${Math.round(
-            totalProgress * 100,
+            totalProgress * 90,
           )}%`;
         }
       });
@@ -1306,7 +1310,25 @@
   }
 
   function renderMediaListItem(m, options = {}) {
-    const { showEdit = true } = options;
+    const { showEdit = true, viewerIndex } = options;
+    const title =
+      m.title || formatMediaSrc(m.src) || TYPE_LABELS[m.type] || "Media file";
+    const previewClass =
+      m.type === "video"
+        ? " admin-media-list__preview--video"
+        : m.type === "audio"
+          ? " admin-media-list__preview--audio"
+          : " admin-media-list__preview--photo";
+    const previewSrc = adminMediaUrl(m.src);
+    const preview = m.src
+      ? m.type === "photo"
+        ? `<img class="admin-media-list__image" src="${escapeAttr(previewSrc)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async" />`
+        : m.type === "video"
+          ? `<video class="admin-media-list__player" src="${escapeAttr(previewSrc)}" controls preload="metadata" playsinline aria-label="Preview ${escapeAttr(title)}"></video>`
+          : m.type === "audio"
+            ? `<audio class="admin-media-list__player" src="${escapeAttr(previewSrc)}" controls preload="metadata" aria-label="Preview ${escapeAttr(title)}"></audio>`
+            : ""
+      : "";
     const editBtn =
       showEdit && !m.linked
         ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`
@@ -1314,14 +1336,106 @@
     const removeBtn = !m.linked
       ? `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`
       : "";
+    const actionsMenu =
+      editBtn || removeBtn
+        ? `<div class="admin-media-list__menu">
+            <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
+            </button>
+            <div class="admin-media-list__menu-panel" hidden>
+              ${editBtn}${removeBtn}
+            </div>
+          </div>`
+        : "";
+    const viewerAttributes =
+      viewerIndex == null
+        ? ""
+        : `data-admin-viewer-index="${viewerIndex}"`;
     return `
-      <li>
-        <div>
-          <div class="admin-media-list__title">${escapeHtml(m.title)}</div>
-          <div class="admin-media-list__meta">${TYPE_LABELS[m.type] || m.type}${m.linked ? "" : ` · ${escapeHtml(formatMediaSrc(m.src))}`}</div>
+      <li class="admin-media-list__item admin-media-list__item--${escapeAttr(m.type)}">
+        ${preview ? `<div class="admin-media-list__preview${previewClass}" ${viewerAttributes}>${preview}</div>` : ""}
+        ${actionsMenu}
+        <div class="admin-media-list__content">
+          ${
+            viewerIndex == null
+              ? `<div class="admin-media-list__title">${escapeHtml(title)}</div>`
+              : `<button type="button" class="admin-media-list__view-title admin-media-list__title" data-admin-viewer-index="${viewerIndex}" aria-label="View ${escapeAttr(title)}">${escapeHtml(title)}</button>`
+          }
+          ${m.caption ? `<p class="admin-media-list__caption">${escapeHtml(m.caption)}</p>` : ""}
         </div>
-        <div class="admin-media-list__actions">${editBtn}${removeBtn}</div>
       </li>`;
+  }
+
+  function adminMediaUrl(src) {
+    const value = String(src || "").trim();
+    if (/^(?:https?:\/\/|data:|blob:)/i.test(value)) return value;
+    const assetPath = value.replace(/^\/?data\//i, (prefix) =>
+      prefix.startsWith("/") ? "/assets/data/" : "assets/data/",
+    );
+    const normalizedPath = assetPath.replace(/^\/+/, "");
+    const replacements = {
+      "assets/data/Natural Heritage/Oak Island/Photographs/Oak island.JPG":
+        "assets/data/Natural Heritage/Oak Island/Photographs/Oak-Island.jpg",
+      "assets/data/Natural Heritage/Pujada Island/Photographs/Pujada Isalnd.JPG":
+        "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+    };
+    return encodeURI(replacements[normalizedPath] || assetPath);
+  }
+
+  function renderMediaGroup({
+    type,
+    title,
+    count,
+    items = [],
+    content,
+    emptyContent = "",
+    addLabel = "Add",
+    actions,
+  }) {
+    if (["photo", "video", "audio"].includes(type)) {
+      const folderDescription =
+        count === 0
+          ? "This folder is empty"
+          : `${count} ${count === 1 ? "item" : "items"} · Open to preview and manage`;
+      return `
+        <section class="admin-media-group admin-media-group--${escapeAttr(type)}">
+          <button type="button" class="admin-media-folder" data-open-media-folder="${escapeAttr(type)}" aria-label="Open ${escapeAttr(title)} folder, ${count} items">
+            <span class="admin-media-folder__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M3.8 10h16.4" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </span>
+            <span class="admin-media-folder__details">
+              <span class="admin-media-folder__title">${escapeHtml(title)}</span>
+              <span class="admin-media-folder__meta">${folderDescription}</span>
+            </span>
+            <span class="admin-media-folder__count">${count}</span>
+            <span class="admin-media-folder__open">Open folder <span aria-hidden="true">→</span></span>
+          </button>
+        </section>`;
+    }
+
+    const body =
+      content ??
+      (items.length
+        ? `<ul class="admin-media-list admin-media-list--gallery admin-media-list--gallery-${escapeAttr(type)}">${items.map((item) => renderMediaListItem(item)).join("")}</ul>`
+        : emptyContent);
+    return `
+      <section class="admin-media-group admin-media-group--${escapeAttr(type)}">
+        <div class="admin-media-group__head">
+          <div class="admin-media-group__heading">
+            <h4 class="admin-media-group__title">
+              <span>${escapeHtml(title)}</span>
+              <span class="admin-media-group__count">${count}</span>
+            </h4>
+            ${actions ?? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="${escapeAttr(type)}">${escapeHtml(addLabel)}</button>`}
+          </div>
+        </div>
+        <div class="admin-media-group__content">
+          ${body}
+        </div>
+      </section>`;
   }
 
   function renderMapCard(site) {
@@ -1337,9 +1451,9 @@
 
       return `
         <div class="admin-model-card admin-model-card--filled">
-          <div class="admin-model-card__thumb">
+          <button type="button" class="admin-model-card__thumb admin-model-card__thumb--button" data-view-map="${escapeAttr(site.id)}" aria-label="View site map">
             <img src="${escapeAttr(site.cover)}" alt="Site map" style="width:100%;height:100%;object-fit:cover;" />
-          </div>
+          </button>
           <div class="admin-model-card__meta">
             <h5 class="admin-model-card__title">Site Map Uploaded</h5>
             <p class="admin-model-card__filename">${escapeHtml(filename)}</p>
@@ -1359,15 +1473,12 @@
         <p class="admin-model-card__desc"> Drag & Drop your site map or click to browse your files.</p>
         <p class="admin-model-card__desc"> Supports image files.</p>
         <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" tabindex="-1">
-          <svg class="admin-model-card__drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em; display: none;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <p class="admin-model-card__drop-label">Drop your site map here</p>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           Upload Site Map
         </button>
+        <p class="admin-model-card__drop-label">Drop your site map here</p>
       </div>
     `;
   }
@@ -1387,10 +1498,6 @@
           <div class="admin-model-card__meta">
             <h5 class="admin-model-card__title">3D Model Uploaded</h5>
             <p class="admin-model-card__filename">${escapeHtml(filename)}</p>
-            <div class="admin-model-card__actions">
-              <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-view-model="${escapeAttr(site.id)}">Preview</button>
-              <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-manage-model="${escapeAttr(site.id)}">Manage</button>
-            </div>
           </div>
         </div>
       `;
@@ -1405,15 +1512,12 @@
         <p class="admin-model-card__desc"> Drag & Drop your 3D Model or click to browse your files.</p>
         <p class="admin-model-card__desc"> Supports .glb file format.</p>
         <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" tabindex="-1">
-          <svg class="admin-model-card__drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em; display: none;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <p class="admin-model-card__drop-label">Drop your 3D model here</p>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           Upload 3D Model
         </button>
+        <p class="admin-model-card__drop-label">Drop your 3D model here</p>
       </div>
     `;
   }
@@ -1430,15 +1534,12 @@
         <p class="admin-model-card__desc"> Drag & Drop your photographs or click to browse your files.</p>
         <p class="admin-model-card__desc"> Supports image files.</p>
         <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" tabindex="-1">
-          <svg class="admin-model-card__drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em; display: none;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <p class="admin-model-card__drop-label">Drop your photographs here</p>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:0.4em;">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           Upload Photographs
         </button>
+        <p class="admin-model-card__drop-label">Drop your photographs here</p>
       </div>
     `;
   }
@@ -1459,6 +1560,7 @@
           </svg>
           Upload Videos
         </button>
+        <p class="admin-model-card__drop-label">Drop your videos here</p>
       </div>
     `;
   }
@@ -1475,6 +1577,7 @@
         <p class="admin-model-card__desc">Drag & Drop your audio recordings or click to browse your files.</p>
         <p class="admin-model-card__desc">Supports MP3, WAV, OGG, or M4A files.</p>
         <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" tabindex="-1">Upload Audio Recordings</button>
+        <p class="admin-model-card__drop-label">Drop your audio recordings here</p>
       </div>
     `;
   }
@@ -1482,128 +1585,45 @@
   function renderNaturalSiteMediaList(site, media, container) {
     const photos = media.filter((item) => item.type === "photo");
     const videos = media.filter((item) => item.type === "video");
-    const photoContent = photos.length
-      ? `<ul class="admin-media-list">${photos.map((item) => renderMediaListItem(item)).join("")}</ul>`
-      : renderPhotoCard(site);
-    const videoContent = videos.length
-      ? `<ul class="admin-media-list">${videos.map((item) => renderMediaListItem(item)).join("")}</ul>`
-      : renderVideoCard();
-
     container.innerHTML = `
       <div class="admin-media-groups">
-        <section class="admin-media-group">
-          <div class="admin-media-group__head"><h4 class="admin-media-group__title admin-media-group__title--photo">Photographs <span class="admin-media-group__count">${photos.length}</span></h4><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="photo">+ Add</button></div>
-          ${photoContent}
-        </section>
-        <section class="admin-media-group">
-          <div class="admin-media-group__head"><h4 class="admin-media-group__title admin-media-group__title--video">Videos <span class="admin-media-group__count">${videos.length}</span></h4><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="video">+ Add</button></div>
-          ${videoContent}
-        </section>
+        ${renderMediaGroup({ type: "photo", title: "Photographs", count: photos.length, items: photos, emptyContent: renderPhotoCard(site), addLabel: "Add photos" })}
+        ${renderMediaGroup({ type: "video", title: "Videos", count: videos.length, items: videos, emptyContent: renderVideoCard(), addLabel: "Add video" })}
       </div>`;
     bindModelCardDragDrop(container);
   }
 
   function renderIntangibleSiteMediaList(media, container) {
-    const groups = [
-      ["Photographs", "photo", renderPhotoCard({})],
-      ["Videos", "video", renderVideoCard()],
-      ["Audio Recordings", "audio", renderAudioCard()],
-    ];
-    container.innerHTML = `<div class="admin-media-groups">${groups
-      .map(([title, type, empty]) => {
-        const items = media.filter((item) => item.type === type);
-        return `<section class="admin-media-group">
-          <div class="admin-media-group__head"><h4 class="admin-media-group__title admin-media-group__title--${type === "audio" ? "video" : type}">${title} <span class="admin-media-group__count">${items.length}</span></h4><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="${type}">+ Add</button></div>
-          ${items.length ? `<ul class="admin-media-list">${items.map((item) => renderMediaListItem(item)).join("")}</ul>` : empty}
-        </section>`;
-      })
-      .join("")}</div>`;
+    const photos = media.filter((item) => item.type === "photo");
+    const videos = media.filter((item) => item.type === "video");
+    const audio = media.filter((item) => item.type === "audio");
+    container.innerHTML = `
+      <div class="admin-media-groups">
+        ${renderMediaGroup({ type: "photo", title: "Photographs", count: photos.length, items: photos, emptyContent: renderPhotoCard({}), addLabel: "Add photos" })}
+        ${renderMediaGroup({ type: "video", title: "Videos", count: videos.length, items: videos, emptyContent: renderVideoCard(), addLabel: "Add video" })}
+        ${renderMediaGroup({ type: "audio", title: "Audio recordings", count: audio.length, items: audio, emptyContent: renderAudioCard(), addLabel: "Add audio" })}
+      </div>`;
     bindModelCardDragDrop(container);
-  }
-
-  function renderBuiltSitePhotoPile(site, photos) {
-    const PILE_PRINT_FILTERS = [
-      "none",
-      "sepia(0.35)",
-      "grayscale(1)",
-      "saturate(1.2)",
-    ];
-
-    const getPilePhotos = () => {
-      const fromMedia = photos.map((item) => item.src);
-      const cover = site.cover;
-      const isCoverMap =
-        cover &&
-        (cover.toLowerCase().includes("/map/") ||
-          /map[._-]/.test(cover.toLowerCase()));
-      const photoSources = [
-        ...new Set(isCoverMap ? fromMedia : [cover, ...fromMedia]),
-      ].filter(Boolean);
-      while (photoSources.length > 0 && photoSources.length < 4) {
-        photoSources.push(photoSources[0]);
-      }
-      return photoSources.slice(0, 4);
-    };
-
-    const pilePhotos = getPilePhotos();
-    if (!pilePhotos.length) {
-      return `<p class="admin-media-group__empty">No photographs uploaded yet.</p>`;
-    }
-
-    const prints = pilePhotos
-      .map(
-        (src, index) => `
-      <span class="gal-print gal-print--${index + 1}" style="--print-i: ${index}" data-print="${index}">
-        <img src="${escapeHtml(src)}" alt="" loading="lazy" style="filter: ${PILE_PRINT_FILTERS[index]}" />
-      </span>`,
-      )
-      .join("");
-
-    return `<div class="admin-media-pile">
-              <div class="gal-pile-stack">${prints}</div>
-            </div>`;
   }
 
   function renderBuiltSiteMediaList(site, media, container) {
     const photos = media.filter((m) => m.type === "photo");
     const mapContent = renderMapCard(site);
 
-    const photoList = photos.length
-      ? renderBuiltSitePhotoPile(site, photos)
-      : renderPhotoCard(site);
-
-    const modelContent = renderModelCard(site);
     const hasMap = builtSiteHasMap(site);
-    const hasPhotos = photos.length > 0;
+    const modelSrc = getSiteModelSource(site);
+    const mapActions = hasMap
+      ? `<div class="admin-media-group__actions"><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-view-map="${escapeAttr(site.id)}">View map</button><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="map">Replace map</button></div>`
+      : undefined;
+    const modelActions = modelSrc
+      ? `<div class="admin-media-group__actions"><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-view-model="${escapeAttr(site.id)}">Preview</button><button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="model3d">Manage model</button></div>`
+      : undefined;
 
     container.innerHTML = `
       <div class="admin-media-groups">
-        <section class="admin-media-group">
-          <div class="admin-media-group__head">
-            <h4 class="admin-media-group__title admin-media-group__title--map">Site map</h4>
-            <div class="admin-media-group__actions">
-              ${hasMap ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-view-map="${escapeAttr(site.id)}">View Map</button>` : ""}
-              ${hasMap ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="map">Manage</button>` : ""}
-            </div>
-          </div>
-          ${mapContent}
-        </section>
-        <section class="admin-media-group">
-          <div class="admin-media-group__head">
-            <h4 class="admin-media-group__title admin-media-group__title--photo">Photographs</h4>
-            <div class="admin-media-group__actions">
-              ${hasPhotos ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-view-photos="${escapeAttr(site.id)}">View Photographs</button>` : ""}
-              ${hasPhotos ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-add-media-type="photo">Manage</button>` : ""}
-            </div>
-          </div>
-          ${photoList}
-        </section>
-        <section class="admin-media-group">
-          <div class="admin-media-group__head">
-            <h4 class="admin-media-group__title admin-media-group__title--model">3D model</h4>
-          </div>
-          ${modelContent}
-        </section>
+        ${renderMediaGroup({ type: "map", title: "Site map", count: hasMap ? 1 : 0, content: mapContent, addLabel: "Add map", actions: mapActions })}
+        ${renderMediaGroup({ type: "photo", title: "Photographs", count: photos.length, items: photos, emptyContent: renderPhotoCard(site), addLabel: "Add photos" })}
+        ${renderMediaGroup({ type: "model3d", title: "3D model", count: modelSrc ? 1 : 0, content: renderModelCard(site), addLabel: "Add model", actions: modelActions })}
       </div>`;
     bindModelCardDragDrop(container);
   }
@@ -1716,7 +1736,9 @@
     const chooseMediaFilesButton = $("#btn-choose-media-files");
     const mediaUploadInstruction = $("#media-upload-instruction");
     const mediaUploadFormat = $("#media-upload-format");
-    const selectedFilesSummary = $("#media-selected-files");
+    const selectedFilesContainer = $("#media-selected-files-container");
+    const selectedFilesCount = $("#media-selected-files-count");
+    const selectedFilesList = $("#media-selected-files-list");
     const mediaUploadConfig = {
       photo: {
         noun: "photographs",
@@ -1754,17 +1776,101 @@
     if (mediaUploadFormat && mediaUploadConfig) {
       mediaUploadFormat.textContent = mediaUploadConfig.format;
     }
-    if (selectedFilesSummary) {
-      selectedFilesSummary.hidden = selectedFiles.length === 0;
-      selectedFilesSummary.textContent =
-        selectedFiles.length === 1
-          ? selectedFiles[0].name
-          : selectedFiles.length > 1
-            ? `${selectedFiles.length} ${mediaUploadConfig?.noun || "files"} selected: ${selectedFiles
-                .slice(0, 3)
-                .map((file) => file.name)
-                .join(", ")}${selectedFiles.length > 3 ? `, and ${selectedFiles.length - 3} more` : ""}`
-            : "";
+    if (selectedFilesContainer) {
+      selectedFilesContainer.hidden = selectedFiles.length === 0;
+    }
+    if (selectedFilesCount) {
+      selectedFilesCount.textContent = selectedFiles.length;
+    }
+    if (selectedFilesList) {
+      selectedFilesList.innerHTML = selectedFiles
+        .map((file, index) => {
+          const icon =
+            activeType === "video"
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>'
+              : activeType === "audio"
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+          return `
+            <div class="admin-media-upload__file-row" data-file-index="${index}">
+              <span class="admin-media-upload__file-icon">${icon}</span>
+              <button type="button" class="admin-media-upload__file-name" data-preview-file="${index}" title="Click to preview ${file.name}">${file.name}</button>
+              <button type="button" class="admin-media-upload__file-remove" data-remove-file="${index}" aria-label="Remove ${file.name}">&times;</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Add remove button handlers
+      selectedFilesList.querySelectorAll("[data-remove-file]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const index = parseInt(btn.dataset.removeFile, 10);
+          const fileInput = $("#media-file");
+          if (fileInput && fileInput.files) {
+            const newFiles = [...fileInput.files];
+            newFiles.splice(index, 1);
+            const dt = new DataTransfer();
+            newFiles.forEach((f) => dt.items.add(f));
+            fileInput.files = dt.files;
+            updateMediaFormUi();
+          }
+        });
+      });
+
+      // Add preview handlers
+      selectedFilesList.querySelectorAll("[data-preview-file]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const index = parseInt(btn.dataset.previewFile, 10);
+          const file = selectedFiles[index];
+          if (!file) return;
+
+          const url = URL.createObjectURL(file);
+          const type = file.type || "";
+          const name = file.name || "file";
+
+          if (type.startsWith("image/")) {
+            // Open image in new tab
+            window.open(url, "_blank");
+          } else if (type.startsWith("video/")) {
+            // Create video element and play
+            const video = document.createElement("video");
+            video.src = url;
+            video.controls = true;
+            video.style.maxWidth = "100%";
+            video.style.maxHeight = "80vh";
+            const modal = document.createElement("div");
+            modal.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:9999;";
+            modal.appendChild(video);
+            modal.addEventListener("click", () => {
+              URL.revokeObjectURL(url);
+              modal.remove();
+            });
+            document.body.appendChild(modal);
+          } else if (type.startsWith("audio/")) {
+            // Create audio element and play
+            const audio = document.createElement("audio");
+            audio.src = url;
+            audio.controls = true;
+            audio.style.width = "300px";
+            const modal = document.createElement("div");
+            modal.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.3);z-index:9999;";
+            modal.innerHTML = `<p style="margin:0 0 10px;font-weight:600;">${name}</p>`;
+            modal.appendChild(audio);
+            const closeBtn = document.createElement("button");
+            closeBtn.textContent = "Close";
+            closeBtn.style.cssText = "margin-top:10px;padding:5px 15px;cursor:pointer;";
+            closeBtn.addEventListener("click", () => {
+              URL.revokeObjectURL(url);
+              modal.remove();
+            });
+            modal.appendChild(closeBtn);
+            document.body.appendChild(modal);
+          } else {
+            // For other file types, just show the name
+            showToast(`File: ${name}`);
+          }
+        });
+      });
     }
     if (modelManager) {
       modelManager.hidden = activeType !== "model3d";
@@ -1865,6 +1971,11 @@
         audio: "Upload audio recording",
       };
       fileLabel.textContent = labels[activeType] || "Upload file";
+    }
+
+    if (fileInput && mediaUploadConfig) {
+      fileInput.accept = mediaUploadConfig.accept;
+      fileInput.multiple = ["photo", "video", "audio"].includes(activeType);
     }
 
     if (fileHint) {
@@ -2029,6 +2140,7 @@
   function closeMediaModal() {
     const el = $("#media-modal");
     const siteModal = $("#site-modal");
+    const browserModal = $("#site-media-browser-modal");
     mediaModalPresetType = null;
     if (el) {
       el.hidden = true;
@@ -2036,10 +2148,30 @@
       el.classList.remove("admin-modal--stacked");
     }
     siteModal?.classList.remove("admin-modal--under");
+    browserModal?.classList.remove("admin-modal--under");
+
+    const fileInput = $("#media-file");
+    if (fileInput) fileInput.value = "";
+    const previewImg = $("#media-file-preview");
+    if (previewImg?.src?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewImg.src);
+    }
+    if (previewImg) previewImg.removeAttribute("src");
+  }
+
+  function closeSiteMediaBrowser() {
+    closeAdminMediaViewer();
+    const modal = $("#site-media-browser-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    modal.setAttribute("hidden", "");
+    modal.classList.remove("admin-modal--under");
+    $("#site-modal")?.classList.remove("admin-modal--under");
   }
 
   function closeAllModals() {
     closeModelViewerModal();
+    closeAdminMediaViewer();
     $$(".admin-modal").forEach((m) => {
       m.hidden = true;
       m.setAttribute("hidden", "");
@@ -2233,8 +2365,6 @@
         chips.push(`${stats.photos} photo${stats.photos !== 1 ? "s" : ""}`);
       if (stats.videos)
         chips.push(`${stats.videos} video${stats.videos !== 1 ? "s" : ""}`);
-      if (stats.links)
-        chips.push(`${stats.links} link${stats.links !== 1 ? "s" : ""}`);
       if (!chips.length)
         return '<span class="admin-table__sub">No media</span>';
       return `<div class="admin-chip-row">${chips.map((c) => `<span class="admin-chip">${c}</span>`).join("")}</div>`;
@@ -2246,8 +2376,6 @@
       if (stats.videos)
         chips.push(`${stats.videos} video${stats.videos !== 1 ? "s" : ""}`);
       if (stats.audio) chips.push(`${stats.audio} audio`);
-      if (stats.links)
-        chips.push(`${stats.links} link${stats.links !== 1 ? "s" : ""}`);
       if (!chips.length)
         return '<span class="admin-table__sub">No media</span>';
       return `<div class="admin-chip-row">${chips.map((c) => `<span class="admin-chip">${c}</span>`).join("")}</div>`;
@@ -2258,8 +2386,6 @@
     if (stats.videos)
       chips.push(`${stats.videos} video${stats.videos !== 1 ? "s" : ""}`);
     if (stats.audio) chips.push(`${stats.audio} audio`);
-    if (stats.links)
-      chips.push(`${stats.links} link${stats.links !== 1 ? "s" : ""}`);
     if (include3d && stats.models) chips.push(`${stats.models} 3D`);
     if (!chips.length) return '<span class="admin-table__sub">No media</span>';
     return `<div class="admin-chip-row">${chips.map((c) => `<span class="admin-chip">${c}</span>`).join("")}</div>`;
@@ -2270,10 +2396,43 @@
   }
 
   async function refreshDashboardFromSupabase() {
-    if (typeof MatiAdminStore?.initFromSupabase === "function") {
-      await MatiAdminStore.initFromSupabase();
-    }
+    await loadAdminCatalog();
     await renderDashboard();
+    if (currentView === "heritage") renderHeritage();
+  }
+
+  async function loadAdminCatalog() {
+    catalogLoadState = "loading";
+    catalogLoadError = "";
+    if (currentView === "heritage") renderHeritage();
+
+    if (typeof MatiAdminStore?.initFromSupabase !== "function") {
+      catalogLoadState = "error";
+      catalogLoadError = "The heritage catalog service is unavailable.";
+      if (currentView === "heritage") renderHeritage();
+      return { ok: false, error: new Error(catalogLoadError) };
+    }
+
+    const result = await MatiAdminStore.initFromSupabase();
+    if (result?.ok) {
+      catalogLoadState = "ready";
+      if (currentView === "heritage") renderHeritage();
+      return result;
+    }
+
+    if (result?.reason === "not_configured") {
+      catalogLoadState = "unavailable";
+      catalogLoadError = "";
+      if (currentView === "heritage") renderHeritage();
+      return result;
+    }
+
+    catalogLoadState = "error";
+    catalogLoadError =
+      result?.error?.message || "Could not load heritage records.";
+    console.error("Could not load the admin heritage catalog.", result?.error);
+    if (currentView === "heritage") renderHeritage();
+    return result;
   }
 
   function syncDashboardReadyState(loading) {
@@ -2454,6 +2613,32 @@
     if (otherShell) otherShell.hidden = isBuilt;
     if (tableWrap) tableWrap.hidden = isBuilt;
 
+    if (catalogLoadState !== "ready") {
+      const stateContent =
+        catalogLoadState === "loading"
+          ? `<span class="admin-catalog-state__spinner" aria-hidden="true"></span><strong>Loading heritage records…</strong>`
+          : catalogLoadState === "unavailable"
+            ? `<strong>Heritage catalog is unavailable</strong><span>Check the database connection and try again.</span><button type="button" class="admin-btn admin-btn--secondary" data-retry-admin-catalog>Retry</button>`
+            : `<strong>Could not load heritage records</strong><span>${escapeHtml(catalogLoadError || "Check the database connection and try again.")}</span><button type="button" class="admin-btn admin-btn--secondary" data-retry-admin-catalog>Try again</button>`;
+      const status = `<div class="admin-catalog-state" role="${catalogLoadState === "loading" ? "status" : "alert"}">${stateContent}</div>`;
+
+      if (isBuilt) {
+        const count = $("#heritage-built-count");
+        const grid = $("#heritage-built-grid");
+        const pagination = $("#heritage-built-pagination");
+        if (count) count.textContent = catalogLoadState === "loading" ? "…" : "—";
+        if (grid) grid.innerHTML = status;
+        if (pagination) pagination.hidden = true;
+      } else {
+        const count = $("#heritage-other-count");
+        if (count) count.textContent = catalogLoadState === "loading" ? "…" : "—";
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6">${status}</td></tr>`;
+      }
+      return;
+    }
+
+    const pagination = $("#heritage-built-pagination");
+    if (pagination) pagination.hidden = false;
     const allSites = getFilteredSites();
 
     if (!isBuilt) {
@@ -2574,7 +2759,18 @@
   }
 
   function siteFormModalTitle(siteId) {
-    return "";
+    const category = siteId
+      ? MatiAdminStore.getSiteById(siteId)?.category
+      : currentCategory;
+    const categoryLabel =
+      category === "built"
+        ? "built heritage"
+        : category === "natural"
+          ? "natural heritage"
+          : category === "intangible"
+            ? "intangible heritage"
+            : "heritage";
+    return `${siteId ? "Manage" : "Add"} ${categoryLabel} site`;
   }
 
   function syncSiteFormSubmitLabel(siteId) {
@@ -2602,8 +2798,17 @@
     const start = (builtHeritagePage - 1) * BUILT_HERITAGE_PAGE_SIZE;
     const pageSites = sites.slice(start, start + BUILT_HERITAGE_PAGE_SIZE);
     if (!pageSites.length) {
-      grid.innerHTML =
-        '<div class="admin-built__empty">No built heritage records match the current filters.</div>';
+      const totalBuilt = MatiAdminStore.getSitesByCategory("built").length;
+      grid.innerHTML = totalBuilt
+        ? '<div class="admin-built__empty">No built heritage records match the current filters.</div>'
+        : `
+          <div class="admin-catalog-state" role="status">
+            <h3>No built heritage records found</h3>
+            <p>The built heritage catalog has not been added to the database yet.</p>
+            <button type="button" id="btn-import-built-supabase" class="admin-btn admin-btn--primary">
+              Import built heritage catalog
+            </button>
+          </div>`;
     } else {
       grid.innerHTML = `
         <div class="admin-built__table-scroll">
@@ -2868,11 +3073,14 @@
     viewer.setAttribute("interaction-prompt", "none");
     viewer.setAttribute("touch-action", "pan-y");
     viewer.setAttribute("loading", "lazy");
+    viewer.setAttribute("shadow-intensity", "1");
+    viewer.setAttribute("exposure", "0.65");
+    viewer.setAttribute("environment-image", "neutral");
 
     // Track loading progress
     const handleProgress = (event) => {
       if (event.detail && event.detail.totalProgress !== undefined) {
-        const progress = Math.round(event.detail.totalProgress * 100);
+        const progress = Math.round(event.detail.totalProgress * 90);
         if (loadingPercentage) {
           loadingPercentage.textContent = `${progress}%`;
         }
@@ -3167,6 +3375,114 @@
       .join("")}</ul>`;
   }
 
+  function renderSiteMediaBrowser() {
+    const modal = $("#site-media-browser-modal");
+    const content = $("#site-media-browser-content");
+    if (!modal || !content || modal.hidden) return;
+
+    const type = modal.dataset.mediaType;
+    const siteId = $("#site-id")?.value?.trim();
+    const site = siteId ? MatiAdminStore.getSiteById(siteId) : null;
+    if (!site || !type) {
+      content.innerHTML = `<p class="admin-empty">Save the site before managing its media.</p>`;
+      return;
+    }
+
+    const typeTitles = {
+      photo: "Photographs",
+      video: "Videos",
+      audio: "Audio recordings",
+    };
+    const items = MatiAdminStore.getSiteMedia(siteId).filter(
+      (item) => item.type === type,
+    );
+    siteMediaViewerItems = items;
+    const title = typeTitles[type] || "Media";
+    $("#site-media-browser-title").textContent = title;
+    $("#site-media-browser-description").textContent =
+      `${items.length} ${items.length === 1 ? "item" : "items"} · Preview and manage ${title.toLowerCase()}.`;
+    $("#btn-add-site-media").textContent = `Add ${type === "photo" ? "photographs" : type === "video" ? "video" : "audio"}`;
+    $("#btn-add-site-media").dataset.addMediaType = type;
+
+    content.innerHTML = items.length
+      ? `<ul class="admin-media-list admin-media-list--gallery admin-media-list--gallery-${escapeAttr(type)}">${items.map((item, index) => renderMediaListItem(item, { viewerIndex: index })).join("")}</ul>`
+      : `<div class="admin-media-browser__empty"><span class="admin-media-folder__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><strong>No ${escapeHtml(title.toLowerCase())} yet</strong><span>Add files to start building this collection.</span></div>`;
+  }
+
+  function renderAdminMediaViewer() {
+    const viewer = $("#admin-media-viewer");
+    const stage = $("#admin-media-viewer-stage");
+    const title = $("#admin-media-viewer-title");
+    const meta = $("#admin-media-viewer-meta");
+    const item = siteMediaViewerItems[siteMediaViewerIndex];
+    if (!viewer || !stage || !item) return;
+
+    const src = adminMediaUrl(item.src);
+    if (item.type === "photo") {
+      stage.innerHTML = `<img src="${escapeAttr(src)}" alt="${escapeAttr(item.title || "Photograph")}" />`;
+    } else if (item.type === "video") {
+      stage.innerHTML = `<video src="${escapeAttr(src)}" controls playsinline preload="metadata"></video>`;
+    } else if (item.type === "audio") {
+      stage.innerHTML = `<div class="admin-media-viewer__audio"><span aria-hidden="true">♫</span><audio src="${escapeAttr(src)}" controls preload="metadata"></audio></div>`;
+    } else {
+      return;
+    }
+
+    if (title) title.textContent = item.title || TYPE_LABELS[item.type] || "Media";
+    if (meta) {
+      const position = `${siteMediaViewerIndex + 1} of ${siteMediaViewerItems.length}`;
+      meta.textContent = item.caption ? `${position} · ${item.caption}` : position;
+    }
+    viewer.querySelectorAll("[data-admin-media-viewer-nav]").forEach((button) => {
+      button.disabled = siteMediaViewerItems.length < 2;
+    });
+  }
+
+  function openAdminMediaViewer(index, opener) {
+    if (!siteMediaViewerItems[index]) return;
+    siteMediaViewerIndex = index;
+    const viewer = $("#admin-media-viewer");
+    if (!viewer) return;
+    siteMediaViewerOpener = opener?.isConnected ? opener : null;
+    viewer.hidden = false;
+    renderAdminMediaViewer();
+    viewer.querySelector("[data-close-admin-media-viewer]")?.focus();
+  }
+
+  function closeAdminMediaViewer() {
+    const viewer = $("#admin-media-viewer");
+    if (!viewer || viewer.hidden) return;
+    viewer.hidden = true;
+    $("#admin-media-viewer-stage")?.replaceChildren();
+    if (siteMediaViewerOpener?.isConnected) {
+      siteMediaViewerOpener.focus();
+    } else {
+      $("#site-media-browser-modal .admin-modal__close")?.focus();
+    }
+    siteMediaViewerOpener = null;
+  }
+
+  function navigateAdminMediaViewer(direction) {
+    if (siteMediaViewerItems.length < 2) return;
+    siteMediaViewerIndex =
+      (siteMediaViewerIndex + direction + siteMediaViewerItems.length) %
+      siteMediaViewerItems.length;
+    renderAdminMediaViewer();
+  }
+
+  async function openSiteMediaBrowser(type) {
+    const site = await ensureSiteDraft();
+    if (!site) return;
+
+    const modal = $("#site-media-browser-modal");
+    if (!modal) return;
+    modal.dataset.mediaType = type;
+    openModal("#site-media-browser-modal");
+    $("#site-modal")?.classList.add("admin-modal--under");
+    renderSiteMediaBrowser();
+    requestAnimationFrame(() => $("#site-media-browser-modal .admin-modal__close")?.focus());
+  }
+
   function renderBuiltSiteModalPreview(site) {
     const panel = $("#site-built-preview");
     if (!panel) return;
@@ -3353,6 +3669,10 @@
     if (siteModal && !siteModal.hidden) {
       siteModal.classList.add("admin-modal--under");
     }
+    const mediaBrowserModal = $("#site-media-browser-modal");
+    if (mediaBrowserModal && !mediaBrowserModal.hidden) {
+      mediaBrowserModal.classList.add("admin-modal--under");
+    }
     updateMediaFormUi();
 
     requestAnimationFrame(() => {
@@ -3450,6 +3770,7 @@
 
   function refreshSiteViews(siteId) {
     renderSiteMediaList(siteId);
+    renderSiteMediaBrowser();
     renderHeritage();
     void renderDashboard();
     renderLocation();
@@ -5476,7 +5797,11 @@
       }
 
       const transfer = new DataTransfer();
-      files.forEach((file) => transfer.items.add(file));
+      // For batch uploads, append to existing files; for single uploads, replace
+      const existingFiles = input.files ? [...input.files] : [];
+      const isBatchUpload = ["photo", "video", "audio"].includes(mediaType);
+      const filesToAdd = isBatchUpload ? [...existingFiles, ...files] : files;
+      filesToAdd.forEach((file) => transfer.items.add(file));
       input.files = transfer.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));
       updateMediaFormUi();
@@ -5535,8 +5860,16 @@
       });
     });
 
-    $("#btn-import-built-supabase")?.addEventListener("click", async () => {
-      const btn = $("#btn-import-built-supabase");
+    document.addEventListener("click", async (event) => {
+      const retryButton = event.target.closest("[data-retry-admin-catalog]");
+      if (retryButton) {
+        retryButton.disabled = true;
+        await refreshDashboardFromSupabase();
+        return;
+      }
+
+      const btn = event.target.closest("#btn-import-built-supabase");
+      if (!btn) return;
       if (btn) {
         btn.disabled = true;
         btn.textContent = "Importing…";
@@ -5544,7 +5877,7 @@
 
       const result = await MatiAdminStore.importBuiltCatalogToSupabase();
 
-      if (btn) {
+      if (btn.isConnected) {
         btn.disabled = false;
         btn.textContent = "Import built heritage";
       }
@@ -5722,6 +6055,7 @@
                 ? "Choose supported video files only."
                 : "Choose supported audio files only.",
           );
+          return;
         }
         updateMediaFormUi();
         return;
@@ -5739,6 +6073,84 @@
     });
 
     document.addEventListener("click", async (e) => {
+      const mediaMenuTrigger = e.target.closest(
+        ".admin-media-list__menu-trigger",
+      );
+      if (mediaMenuTrigger) {
+        e.preventDefault();
+        const menu = mediaMenuTrigger.closest(".admin-media-list__menu");
+        const panel = menu?.querySelector(".admin-media-list__menu-panel");
+        const shouldOpen = panel?.hidden;
+        $$(".admin-media-list__menu-panel").forEach((openPanel) => {
+          openPanel.hidden = true;
+          openPanel
+            .closest(".admin-media-list__menu")
+            ?.querySelector(".admin-media-list__menu-trigger")
+            ?.setAttribute("aria-expanded", "false");
+        });
+        if (panel && shouldOpen) {
+          panel.hidden = false;
+          mediaMenuTrigger.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+
+      if (!e.target.closest(".admin-media-list__menu")) {
+        $$(".admin-media-list__menu-panel:not([hidden])").forEach((panel) => {
+          panel.hidden = true;
+          panel
+            .closest(".admin-media-list__menu")
+            ?.querySelector(".admin-media-list__menu-trigger")
+            ?.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      const viewer = $("#admin-media-viewer");
+      if (viewer && !viewer.hidden) {
+        if (
+          e.target.closest("[data-close-admin-media-viewer]") ||
+          e.target === viewer
+        ) {
+          e.preventDefault();
+          closeAdminMediaViewer();
+          return;
+        }
+        const viewerNav = e.target.closest("[data-admin-media-viewer-nav]");
+        if (viewerNav) {
+          e.preventDefault();
+          navigateAdminMediaViewer(
+            viewerNav.dataset.adminMediaViewerNav === "prev" ? -1 : 1,
+          );
+          return;
+        }
+      }
+
+      const mediaViewerTarget = e.target.closest("[data-admin-viewer-index]");
+      if (
+        mediaViewerTarget &&
+        !e.target.closest("audio, video") &&
+        (!e.target.closest("button") ||
+          e.target.closest(".admin-media-list__view-title"))
+      ) {
+        e.preventDefault();
+        openAdminMediaViewer(
+          Number(mediaViewerTarget.dataset.adminViewerIndex),
+          mediaViewerTarget.matches("button")
+            ? mediaViewerTarget
+            : mediaViewerTarget
+                .closest(".admin-media-list__item")
+                ?.querySelector(".admin-media-list__view-title"),
+        );
+        return;
+      }
+
+      const openMediaFolder = e.target.closest("[data-open-media-folder]");
+      if (openMediaFolder) {
+        e.preventDefault();
+        void openSiteMediaBrowser(openMediaFolder.dataset.openMediaFolder);
+        return;
+      }
+
       const addMediaType = e.target.closest("[data-add-media-type]");
       if (addMediaType) {
         e.preventDefault();
@@ -5762,8 +6174,13 @@
         const siteId = viewMap.dataset.viewMap;
         const site = MatiAdminStore.getSiteById(siteId);
         if (site && site.cover) {
-          // Open the site map image in a new tab
-          window.open(site.cover, "_blank");
+          const cover = site.cover;
+          const mapUrl =
+            typeof MatiAdminUploads !== "undefined" &&
+            MatiAdminUploads.isUploadUri?.(cover)
+              ? await MatiAdminUploads.createObjectUrl(cover)
+              : adminMediaUrl(cover);
+          window.open(mapUrl || cover, "_blank");
         } else {
           showToast("No site map to view.");
         }
@@ -5879,13 +6296,6 @@
         openSiteModal(manageSite.dataset.editSite);
         return;
       }
-      const manageModel = e.target.closest("[data-manage-model]");
-      if (manageModel) {
-        e.preventDefault();
-        e.stopPropagation();
-        openMediaModal(null, manageModel.dataset.manageModel, "model3d");
-        return;
-      }
 
       const heritageCard = e.target.closest(
         ".admin-heritage-card[data-edit-site]",
@@ -5933,7 +6343,7 @@
         });
         if (!confirmed) return;
         const result = await MatiAdminStore.deleteMedia(media.id);
-        if (!result?.ok && !result?.localOnly) {
+        if (typeof result !== "number" || result < 1) {
           showToast("Could not remove the media item.");
           return;
         }
@@ -5944,6 +6354,8 @@
       if (e.target.closest("[data-close-modal]")) {
         if (e.target.closest("#media-modal")) {
           closeMediaModal();
+        } else if (e.target.closest("#site-media-browser-modal")) {
+          closeSiteMediaBrowser();
         } else {
           closeAllModals();
         }
@@ -5955,6 +6367,17 @@
       }
       if (e.target.id === "media-modal") {
         closeMediaModal();
+        return;
+      }
+      if (e.target.id === "site-media-browser-modal") {
+        closeSiteMediaBrowser();
+        return;
+      }
+      if (
+        e.target.id === "site-modal" &&
+        $("#site-media-browser-modal") &&
+        !$("#site-media-browser-modal").hidden
+      ) {
         return;
       }
       if (
@@ -6015,11 +6438,61 @@
       closeConfirmModal(true);
     });
     document.addEventListener("keydown", (e) => {
+      const mediaViewer = $("#admin-media-viewer");
+      if (mediaViewer && !mediaViewer.hidden) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAdminMediaViewer();
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusable = [
+            ...mediaViewer.querySelectorAll(
+              'button:not(:disabled), audio[controls], video[controls]',
+            ),
+          ].filter((element) => element.offsetParent !== null);
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+          }
+          return;
+        }
+        if (!e.target.closest("audio, video")) {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            navigateAdminMediaViewer(-1);
+            return;
+          }
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            navigateAdminMediaViewer(1);
+            return;
+          }
+        }
+      }
       if (e.key !== "Escape") return;
       const confirmRoot = $("#admin-confirm-modal");
       if (confirmRoot && !confirmRoot.hidden) {
         e.preventDefault();
         closeConfirmModal(false);
+        return;
+      }
+      if ($("#media-modal") && !$("#media-modal").hidden) {
+        e.preventDefault();
+        closeMediaModal();
+        return;
+      }
+      if (
+        $("#site-media-browser-modal") &&
+        !$("#site-media-browser-modal").hidden
+      ) {
+        e.preventDefault();
+        closeSiteMediaBrowser();
       }
     });
 
@@ -6142,6 +6615,10 @@
       };
 
       const updateDropState = (isOver, isValid = false) => {
+        const state = isOver ? (isValid ? "valid" : "invalid") : "idle";
+        if (card.dataset.dropState === state) return;
+        card.dataset.dropState = state;
+
         card.classList.toggle("is-dragover", isOver && isValid);
         const isInvalid = isOver && !isValid;
         card.classList.toggle("is-dragover-invalid", isInvalid);
@@ -6205,8 +6682,16 @@
         e.preventDefault();
         updateDropState(false);
 
-        const file = e.dataTransfer.files?.[0];
-        if (!file || !isValidFile(file)) {
+        const droppedFiles = [...(e.dataTransfer?.files || [])];
+        const acceptsMultiple = isPhoto || isVideo || isAudio;
+        const acceptedFiles = acceptsMultiple
+          ? droppedFiles.filter((file) => mediaFileMatchesType(cardType, file))
+          : droppedFiles.filter(isValidFile).slice(0, 1);
+        if (
+          !acceptedFiles.length ||
+          (!acceptsMultiple && droppedFiles.length !== 1) ||
+          (acceptsMultiple && acceptedFiles.length !== droppedFiles.length)
+        ) {
           card.classList.add("is-dragover-invalid");
           if (titleEl) titleEl.textContent = "Invalid file type";
           if (descEl)
@@ -6242,149 +6727,18 @@
           return;
         }
 
-        try {
-          await withUploadProgress(
-            async ({ setProgress, hideProgress }) => {
-              if (isMap) {
-                setProgress(5, `Uploading site map: ${file.name}`);
-                const cover = await MatiAdminUploads.put(
-                  `${siteId}/map`,
-                  file,
-                  {
-                    type: "map",
-                    siteId,
-                    onProgress: (pct) => {
-                      if (activeUploadController.signal.aborted) return;
-                      setProgress(
-                        5 + pct * 0.8,
-                        `Uploading site map: ${file.name}`,
-                      );
-                    },
-                    signal: activeUploadController.signal,
-                  },
-                );
-                if (activeUploadController.signal.aborted) return;
-                setProgress(90, "Saving site map to database…");
-                const savedSite = await MatiAdminStore.saveSite({
-                  ...site,
-                  cover,
-                });
-                if (!syncOk(savedSite)) {
-                  showToast(
-                    syncFailedMessage(
-                      savedSite,
-                      "Site map uploaded locally only.",
-                    ),
-                  );
-                } else {
-                  showToast("Site map uploaded to database.");
-                }
-              } else if (isPhoto || isVideo || isAudio) {
-                // For photos, we need to open the media modal with the file
-                const transfer = new DataTransfer();
-                transfer.items.add(file);
-                const fileInput = $("#media-file");
-                if (fileInput) {
-                  fileInput.files = transfer.files;
-                  // Set media type to photo
-                  const mediaTypeSelect = $("#media-type");
-                  if (mediaTypeSelect) {
-                    mediaTypeSelect.value = isPhoto
-                      ? "photo"
-                      : isVideo
-                        ? "video"
-                        : "audio";
-                  }
-                  // Ensure site exists (create draft if needed)
-                  if (!siteId) {
-                    const saved = await ensureSiteDraft();
-                    if (!saved) {
-                      showToast("Could not prepare this site for upload.");
-                      return;
-                    }
-                    siteId = saved.id;
-                  }
-                  // Open media modal
-                  openMediaModal(
-                    isPhoto ? "photo" : isVideo ? "video" : "audio",
-                    siteId,
-                  );
-                  // Trigger file input change
-                  fileInput.dispatchEvent(
-                    new Event("change", { bubbles: true }),
-                  );
-                  updateMediaFormUi();
-                }
-                return;
-              } else if (isModel) {
-                const modelSrc = await uploadSiteModelFile({
-                  siteId,
-                  site,
-                  file,
-                  signal: activeUploadController.signal,
-                  setProgress: (pct, label, meta) => {
-                    if (activeUploadController.signal.aborted) return;
-                    setProgress(
-                      pct,
-                      label || "Uploading model...",
-                      meta || {
-                        fileName: file.name,
-                        totalBytes: file.size,
-                        startedAt: Date.now(),
-                      },
-                    );
-                  },
-                });
-                if (activeUploadController.signal.aborted) return;
-                setProgress(100, "Finalizing upload...", {
-                  fileName: file.name,
-                  totalBytes: file.size,
-                  loadedBytes: file.size,
-                  startedAt: Date.now(),
-                });
-                const savedSite = await MatiAdminStore.saveSite({
-                  ...site,
-                  modelSrc,
-                });
-                if (!syncOk(savedSite)) {
-                  showToast(
-                    syncFailedMessage(
-                      savedSite,
-                      "3D model uploaded locally only.",
-                    ),
-                  );
-                } else {
-                  showToast("3D model uploaded to database.");
-                }
-              }
+        const transfer = new DataTransfer();
+        acceptedFiles.forEach((file) => transfer.items.add(file));
 
-              refreshSiteViews(siteId);
-            },
-            {
-              title: isMap
-                ? "Uploading Site Map..."
-                : isPhoto
-                  ? "Opening Photo Upload..."
-                  : isVideo
-                    ? "Opening Video Upload..."
-                    : isAudio
-                      ? "Opening Audio Upload..."
-                      : "Uploading 3D Model...",
-              doneDetail: isMap
-                ? "Upload complete. Site map is now linked."
-                : isPhoto || isVideo || isAudio
-                  ? ""
-                  : "Upload complete. Model is now linked.",
-              onCancel: (controller) => {
-                controller?.abort();
-                hideUploadProgress();
-                showToast("Upload cancelled.");
-              },
-            },
-          );
-        } catch (error) {
-          showToast(error?.message || "Could not upload 3D model.");
-        }
+        openMediaModal(null, siteId, cardType);
+
+        const fileInput = $("#media-file");
+        if (!fileInput) return;
+        fileInput.files = transfer.files;
+        const mediaTypeSelect = $("#media-type");
+        if (mediaTypeSelect) mediaTypeSelect.value = cardType;
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+        updateMediaFormUi();
       });
     });
   }
@@ -6413,9 +6767,7 @@
         typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() || {} : {},
       );
 
-      if (typeof MatiAdminStore?.initFromSupabase === "function") {
-        await MatiAdminStore.initFromSupabase();
-      }
+      await loadAdminCatalog();
       // Push any existing admin drag/reorder so visitor gallery matches.
       if (typeof MatiAdminStore?.syncAllMediaOrdersToSupabase === "function") {
         const orderSync = await MatiAdminStore.syncAllMediaOrdersToSupabase();

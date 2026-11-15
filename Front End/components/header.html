@@ -409,7 +409,8 @@
 
       @media (max-width: 1023px) {
         .site-header__bar {
-          grid-template-columns: 1fr auto;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.75rem;
         }
       }
 
@@ -587,25 +588,36 @@
       }
 
       @media (max-width: 640px) {
-        .site-brand__locale {
-          display: none;
+        .site-header__bar {
+          padding: 0 1rem;
         }
 
-        .site-brand__text {
+        .site-brand {
           gap: 0.6rem;
         }
 
+        .site-brand__text {
+          gap: 0.55rem;
+          min-width: 0;
+        }
+
         .site-brand__text img {
-          width: 2.625rem;
-          height: 2.625rem;
+          width: 2.5rem;
+          height: 2.5rem;
+        }
+
+        .site-brand__identity {
+          min-width: 0;
         }
 
         .site-brand__identity strong {
-          font-size: 0.95rem;
+          font-size: 0.875rem;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .site-brand__identity small {
-          font-size: 0.75rem;
+          font-size: 0.72rem;
         }
       }
 
@@ -1013,6 +1025,7 @@
 
       @media (max-width: 1023px) {
         body.visitor-module .visitor-auth-actions {
+          display: none !important;
           margin-left: 0;
           padding-left: 0;
           border-left: none;
@@ -1104,6 +1117,11 @@
       }
 
       body.visitor-module .site-mobile-nav__auth {
+        display: flex;
+      }
+
+      body.visitor-module.is-logged-in .site-mobile-nav__auth,
+      body:not(.visitor-module) .site-mobile-nav__auth {
         display: none !important;
       }
 
@@ -1503,6 +1521,53 @@
         border-top: 1px solid var(--hdr-line);
       }
 
+      body.visitor-module .site-mobile-nav__auth .visitor-auth-btn {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.95rem !important;
+        padding: 0.85rem 1rem;
+      }
+
+      body.visitor-module .site-mobile-nav__auth .visitor-auth-btn svg {
+        display: inline-flex;
+        width: 1rem;
+        height: 1rem;
+      }
+
+      @media (max-width: 640px) {
+        .site-nav-toggle {
+          width: 2.6rem;
+          height: 2.6rem;
+        }
+
+        body.visitor-module.is-logged-in .site-header__utilities {
+          gap: 0.4rem;
+        }
+
+        body.visitor-module.is-logged-in .header-points-badge {
+          gap: 0.3rem;
+          padding: 0.4rem 0.55rem;
+        }
+
+        body.visitor-module.is-logged-in .header-points-label {
+          display: none;
+        }
+
+        body.visitor-module.is-logged-in .site-profile__trigger {
+          gap: 0.2rem;
+          padding: 0.15rem 0.3rem 0.15rem 0.15rem;
+        }
+
+        body.visitor-module.is-logged-in .site-profile__avatar {
+          width: 2rem;
+          height: 2rem;
+        }
+
+        body.visitor-module.is-logged-in .site-profile__chevron {
+          display: none;
+        }
+      }
+
       /* ── Dark theme ── */
       body:not(.visitor-module) {
         --hdr-ink: #f1f5f9;
@@ -1795,10 +1860,12 @@
         outline: none;
         cursor: pointer;
         -webkit-appearance: none;
+        appearance: none;
       }
 
       .settings-control input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
+        appearance: none;
         width: 18px;
         height: 18px;
         border-radius: 50%;
@@ -1916,7 +1983,7 @@
         <!-- Removed header scene -->
 
         <div class="site-header__bar">
-          <a href="/" class="site-brand">
+          <a href="index.html" class="site-brand">
             <div class="site-brand__text">
               <img src="assets/logos/logo.png" alt="Mati Heritage 3D" />
               <span class="site-brand__identity">
@@ -1927,7 +1994,7 @@
           </a>
 
           <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-            <a href="/" class="site-nav__link" data-nav="home">
+            <a href="index.html" class="site-nav__link" data-nav="home">
               <span class="site-nav__icon" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -1942,7 +2009,7 @@
               </span>
               Heritage Sites
             </a>
-            <a href="map" class="site-nav__link" data-nav="map">
+            <a href="map.html" class="site-nav__link" data-nav="map">
               <span class="site-nav__icon" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -1957,7 +2024,7 @@
               </span>
               Map
             </a>
-            <a href="game" class="site-nav__link" data-nav="games">
+            <a href="game.html" class="site-nav__link" data-nav="games">
               <span class="site-nav__icon" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -1972,7 +2039,7 @@
               Games
             </a>
             <a
-              href="3dexplore"
+              href="3dexplore.html"
               class="site-nav__link site-nav__link--featured"
               data-nav="3d"
             >
@@ -1990,7 +2057,7 @@
               </span>
               3D Explore
             </a>
-            <a href="gallery" class="site-nav__link" data-nav="gallery">
+            <a href="gallery.html" class="site-nav__link" data-nav="gallery">
               <span class="site-nav__icon" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -2039,7 +2106,7 @@
               >
                 <div class="site-nav-more__grid">
                   <a
-                    href="leaderboard"
+                    href="leaderboard.html"
                     class="site-nav-more__item"
                     role="menuitem"
                   >
@@ -2071,7 +2138,7 @@
                   </a>
 
                   <a
-                    href="about"
+                    href="about.html"
                     class="site-nav-more__item"
                     role="menuitem"
                   >
@@ -2131,7 +2198,7 @@
                   </svg>
                 </div>
                 <div class="header-dropdown">
-                  <a href="account" id="account-link">Account</a>
+                  <a href="account.html" id="account-link">Account</a>
                   <a href="javascript:void(0)" id="settings-link">Settings</a>
                   <div class="header-dropdown__divider"></div>
                   <a href="#" id="site-logout-link" class="is-danger">Logout</a>
@@ -2140,7 +2207,7 @@
             </div>
 
             <div class="visitor-auth-actions" id="visitor-auth-actions">
-              <a href="login" class="visitor-auth-btn visitor-auth-login">
+              <a href="login.html" class="visitor-auth-btn visitor-auth-login">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -2157,7 +2224,7 @@
                 <span>Login</span>
               </a>
               <a
-                href="userregistration"
+                href="userregistration.html"
                 class="visitor-auth-btn visitor-auth-register"
               >
                 <span>Register</span>
@@ -2195,6 +2262,43 @@
 
       <div class="site-mobile-nav" id="site-mobile-nav" hidden>
         <div class="site-mobile-nav__links" id="site-mobile-nav-links"></div>
+        <div class="site-mobile-nav__auth">
+          <a href="login.html" class="visitor-auth-btn visitor-auth-login">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"
+              />
+            </svg>
+            <span>Login</span>
+          </a>
+          <a
+            href="userregistration.html"
+            class="visitor-auth-btn visitor-auth-register"
+          >
+            <span>Register</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 12h14M13 6l6 6-6 6"
+              />
+            </svg>
+          </a>
+        </div>
       </div>
 
       <div
@@ -2319,6 +2423,7 @@
         if (modal) modal.onclick = (e) => e.target === modal && closeModal();
 
         if (musicSlider) {
+          let bgPausedByVolume = false;
           musicSlider.oninput = (e) => {
             const val = e.target.value;
             if (musicVolText)
@@ -2327,7 +2432,13 @@
             const bg = document.getElementById("bg-music");
             if (bg) {
               bg.volume = val;
-              if (Number(val) <= 0) bg.pause();
+              if (Number(val) <= 0) {
+                bgPausedByVolume = true;
+                bg.pause();
+              } else if (bgPausedByVolume && bg.paused) {
+                bgPausedByVolume = false;
+                bg.play().catch(() => {});
+              }
             }
           };
         }

@@ -975,7 +975,7 @@
 
       .hud-stat__label {
         font-family: "Oswald", sans-serif;
-        font-size: 0.6rem;
+        font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.14em;
         color: rgba(240, 230, 200, 0.65);
@@ -984,7 +984,7 @@
 
       .hud-stat__value {
         font-family: "Orbitron", sans-serif;
-        font-size: 1.5rem;
+        font-size: 1.75rem;
         font-weight: 700;
         color: var(--tv-warm-white);
         line-height: 1;
@@ -1030,7 +1030,7 @@
       }
 
       .timer-ring__progress.is-low {
-        stroke: #c0392b;
+        stroke: #ff0000;
       }
 
       .timer-ring__value {
@@ -1040,13 +1040,13 @@
         align-items: center;
         justify-content: center;
         font-family: "Orbitron", sans-serif;
-        font-size: 1.35rem;
+        font-size: 1.55rem;
         font-weight: 700;
         color: #fff;
       }
 
       .timer-ring__value.is-low {
-        color: #e8a0a0;
+        color: #ff3333;
         animation: timer-pulse 0.6s ease-in-out infinite alternate;
       }
 
@@ -1805,21 +1805,23 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.75rem 2rem;
-        border-radius: 0.5rem;
-        border: 2px solid rgba(212, 175, 55, 0.45);
-        color: var(--tv-gold-light);
-        font-family: "Oswald", sans-serif;
+        padding: 0.55rem 1.25rem;
+        border-radius: 999px;
+        border: 1px solid #252a27;
+        background: #fff;
+        color: #252a27;
+        font-family: "Quicksand", sans-serif;
+        font-size: 1.15rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: background-color 140ms ease;
       }
 
       .results-card__link:hover {
-        background: rgba(61, 18, 24, 0.6);
-        border-color: var(--tv-gold);
-        color: var(--tv-warm-white);
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
       }
 
       .hidden {
@@ -1830,21 +1832,51 @@
         display: none !important;
       }
 
+      .trivia-start-again,
+      .results-card__link {
+        padding: 0.55rem 1.25rem;
+        font-size: 1.15rem;
+        min-height: 3rem;
+      }
+
       .trivia-results-actions {
         display: flex;
         flex-direction: column;
+        align-items: center;
         justify-content: center;
         gap: 0.75rem;
+        width: 100%;
       }
 
-      .trivia-start-again {
-        padding: 0.75rem 2rem;
-        font-size: 0.875rem;
+      .trivia-start-again,
+      .results-card__link {
+        width: 100%;
+        max-width: 20rem;
+        margin: 0 auto;
+        margin-left: 0;
+        margin-right: 0;
+        align-self: center;
+      }
+
+      @media (min-width: 480px) {
+        .trivia-results-actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+
+        .trivia-start-again,
+        .results-card__link {
+          flex: 1 1 10rem;
+          width: auto;
+          max-width: none;
+          margin: 0;
+        }
       }
 
       @media (min-width: 640px) {
         .trivia-results-actions {
-          flex-direction: row;
+          max-width: 400px;
+          margin: 0 auto;
         }
       }
 
@@ -1979,14 +2011,14 @@
       .start-btn {
         min-height: 3rem;
         margin-left: auto;
-        padding: 0.65rem 1.5rem;
+        padding: 0.55rem 1.25rem;
         border: 1px solid #252a27;
         border-radius: 999px;
         background: #252a27;
         box-shadow: none;
         color: #fff;
         font-family: "Quicksand", sans-serif;
-        font-size: 1rem;
+        font-size: 1.15rem;
         font-weight: 700;
         letter-spacing: 0;
         cursor: pointer;
@@ -2046,7 +2078,7 @@
         margin: 0;
         color: #777168;
         font-family: "Quicksand", sans-serif;
-        font-size: 0.9rem;
+        font-size: 1rem;
         font-weight: 700;
         letter-spacing: 0.05em;
       }
@@ -2055,7 +2087,7 @@
       .timer-ring__value {
         color: #252a27;
         font-family: "Quicksand", sans-serif;
-        font-size: 2rem;
+        font-size: 2.25rem;
         font-weight: 700;
         line-height: 1.1;
       }
@@ -2077,6 +2109,7 @@
       .timer-ring__value {
         position: static;
         display: block;
+        font-size: 2.25rem;
       }
 
       .question-panel {
@@ -2163,16 +2196,17 @@
         margin: 1.5rem auto 0;
         padding: 1.5rem 0;
         border: 0;
-        border-top: 1px solid #dcd8ce;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
         color: #383b38;
+        text-align: center;
       }
 
       .results-card .intro-card__badge {
         display: block;
         width: fit-content;
+        margin: 0 auto;
         padding: 0;
         border: 0;
         border-radius: 0;
@@ -2198,20 +2232,6 @@
 
       .results-card__message {
         color: #625e56;
-      }
-
-      .results-card__link {
-        border: 1px solid #252a27;
-        border-radius: 999px;
-        color: #252a27;
-        font-family: "Quicksand", sans-serif;
-        letter-spacing: 0;
-      }
-
-      .results-card__link:hover {
-        background: #f0f7f2;
-        border-color: #17684d;
-        color: #17684d;
       }
 
       .trivia-help {
@@ -2384,12 +2404,12 @@
         }
 
         .hud-stat__label {
-          font-size: 0.75rem;
+          font-size: 0.9rem;
         }
 
         .hud-stat__value,
         .timer-ring__value {
-          font-size: 1.65rem;
+          font-size: 1.85rem;
         }
 
         .answers-grid {
@@ -2456,18 +2476,18 @@
             <button
               type="button"
               id="btn-easy"
-              class="diff-btn"
+              class="diff-btn is-active"
               data-level="easy"
-              aria-pressed="false"
+              aria-pressed="true"
             >
               Easy <span>(5 Q)</span>
             </button>
             <button
               type="button"
               id="btn-medium"
-              class="diff-btn is-active"
+              class="diff-btn"
               data-level="medium"
-              aria-pressed="true"
+              aria-pressed="false"
             >
               Medium <span>(8 Q)</span>
             </button>
@@ -2536,7 +2556,7 @@
             </div>
           </div>
 
-          <div class="question-panel">
+          <div id="question-panel" class="question-panel">
             <p id="question-text" class="question-panel__text">
               Your first question will appear here.
             </p>
@@ -2577,7 +2597,7 @@
           >
             Play again
           </button>
-          <a href="game" class="results-card__link">Back to Games</a>
+          <a href="game.html" class="results-card__link">Back to Games</a>
         </div>
       </section>
 
@@ -2623,13 +2643,13 @@
                 <th scope="row">Medium</th>
                 <td>8</td>
                 <td>12 seconds</td>
-                <td>18.75</td>
+                <td>19</td>
                 <td>A balanced game</td>
               </tr>
               <tr>
                 <th scope="row">Hard</th>
                 <td>10</td>
-                <td>10 seconds</td>
+                <td>8 seconds</td>
                 <td>20</td>
                 <td>For a bigger challenge</td>
               </tr>
@@ -2762,8 +2782,8 @@
 
       const diffSettings = {
         easy: { time: 20, points: 20, label: "Easy", questions: 5 },
-        medium: { time: 12, points: 18.75, label: "Medium", questions: 8 },
-        hard: { time: 10, points: 20, label: "Hard", questions: 10 },
+        medium: { time: 12, points: 19, label: "Medium", questions: 8 },
+        hard: { time: 8, points: 20, label: "Hard", questions: 10 },
       };
 
       const TIMER_CIRC = 283;
@@ -2783,7 +2803,6 @@
       const bgMusic = document.getElementById("bg-music");
 
       let musicVol = parseFloat(localStorage.getItem("bgMusicVol") || "0.2");
-      let sfxVol = parseFloat(localStorage.getItem("sfxVol") || "0.8");
 
       bgMusic.volume = musicVol;
 
@@ -2837,16 +2856,24 @@
       let studioAudioCtx = null;
       function getStudioAudioCtx() {
         if (!studioAudioCtx) {
-          studioAudioCtx = new (
-            window.AudioContext || window.webkitAudioContext
-          )();
+          const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return null;
+          try {
+            studioAudioCtx = new AudioContext();
+          } catch (_) {
+            return null;
+          }
         }
         if (studioAudioCtx.state === "suspended") studioAudioCtx.resume();
         return studioAudioCtx;
       }
 
       function getSfxVolume() {
-        return sfxVol;
+        const stored = Number.parseFloat(localStorage.getItem("sfxVol"));
+        return Number.isFinite(stored)
+          ? Math.min(Math.max(stored, 0), 1)
+          : 0.8;
       }
 
       function playQuestionSting() {
@@ -2855,6 +2882,13 @@
 
         try {
           const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playQuestionSting())
+              .catch(() => {});
+            return;
+          }
           const now = ctx.currentTime;
           const master = ctx.createGain();
           master.gain.value = vol * 0.38;
@@ -2895,6 +2929,13 @@
 
         try {
           const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playTick())
+              .catch(() => {});
+            return;
+          }
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -2916,6 +2957,13 @@
 
         try {
           const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playCorrect())
+              .catch(() => {});
+            return;
+          }
           const now = ctx.currentTime;
           const master = ctx.createGain();
           master.gain.value = vol * 0.45;
@@ -2944,6 +2992,13 @@
 
         try {
           const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playWrong())
+              .catch(() => {});
+            return;
+          }
           const now = ctx.currentTime;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -2996,9 +3051,7 @@
         startButton.disabled = disabled;
         startButton.textContent = disabled
           ? "New Trivia"
-          : gameActive
-            ? "Start Trivia"
-            : "Play again";
+          : "Start Trivia";
         document.getElementById("end-game-btn").hidden = !disabled;
         document.querySelectorAll(".diff-btn").forEach((button) => {
           button.disabled = disabled;
@@ -3195,7 +3248,9 @@
         questionAdvanceTimeout = null;
         window.MatiGameSessionLock.release();
         setRoundControlsDisabled(false);
-        document.getElementById("game-show").classList.add("game-hidden");
+        // Hide only the question area, keep HUD visible
+        document.getElementById("question-panel").classList.add("game-hidden");
+        document.getElementById("options-grid").classList.add("game-hidden");
         document.getElementById("results-screen").classList.remove("game-hidden");
         document.getElementById("results-title").textContent = endedEarly
           ? "Trivia ended"
@@ -3203,20 +3258,22 @@
 
         document.getElementById("final-score").textContent = score;
 
-        if (typeof MatiHeritagePoints !== "undefined") {
-          void MatiHeritagePoints.add(score);
-        } else {
-          let totalHeritagePoints = parseInt(
-            localStorage.getItem("totalHeritagePoints") || "0",
-            10,
-          );
-          totalHeritagePoints += score;
-          localStorage.setItem(
-            "totalHeritagePoints",
-            String(totalHeritagePoints),
-          );
-          const pointsEl = document.getElementById("header-total-points");
-          if (pointsEl) pointsEl.textContent = totalHeritagePoints;
+        if (!endedEarly) {
+          if (typeof MatiHeritagePoints !== "undefined") {
+            void MatiHeritagePoints.add(score);
+          } else {
+            let totalHeritagePoints = parseInt(
+              localStorage.getItem("totalHeritagePoints") || "0",
+              10,
+            );
+            totalHeritagePoints += score;
+            localStorage.setItem(
+              "totalHeritagePoints",
+              String(totalHeritagePoints),
+            );
+            const pointsEl = document.getElementById("header-total-points");
+            if (pointsEl) pointsEl.textContent = totalHeritagePoints;
+          }
         }
 
         const maxScore = quizData.length * diffSettings[difficulty].points;
@@ -3229,7 +3286,7 @@
           msg =
             "Good effort! Explore more to learn about Mati's rich heritage.";
         document.getElementById("result-message").textContent = endedEarly
-          ? `You ended the round early. Your score of ${score} has been saved.`
+          ? "You ended the round early. No heritage points were awarded."
           : msg;
 
         if (!endedEarly && score === maxScore) spawnConfetti();
@@ -3240,7 +3297,7 @@
         try {
           if (typeof MatiHeritageGameContent !== "undefined") {
             heritageSession = await MatiHeritageGameContent.createSession();
-            const generated = heritageSession.trivia(questionCount);
+            const generated = heritageSession.trivia(questionCount, difficulty);
             if (generated.length) {
               quizData = heritageSession.rng.shuffle(generated);
               return quizData;
@@ -3275,6 +3332,9 @@
 
         document.getElementById("results-screen").classList.add("game-hidden");
         document.getElementById("game-show").classList.remove("game-hidden");
+        // Show question area again
+        document.getElementById("question-panel").classList.remove("game-hidden");
+        document.getElementById("options-grid").classList.remove("game-hidden");
         setGamePreview(false);
         loadQuestion();
       }
@@ -3296,7 +3356,11 @@
         document.getElementById("results-screen").classList.add("game-hidden");
         document.getElementById("game-show").classList.add("game-hidden");
         document.getElementById("game-show").classList.remove("game-hidden");
+        // Show question area again
+        document.getElementById("question-panel").classList.remove("game-hidden");
+        document.getElementById("options-grid").classList.remove("game-hidden");
         setGamePreview(true);
+        void startGame();
       });
 
       document.getElementById("music-toggle")?.addEventListener("click", () => {

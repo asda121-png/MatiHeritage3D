@@ -680,6 +680,18 @@
   color: #475569;
 }
 
+.auth-link {
+  color: #047857;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+  color: #059669;
+  text-decoration: underline;
+}
+
 .auth-strength {
   display: flex;
   gap: 0.35rem;
@@ -699,7 +711,7 @@
 .auth-strength[data-level="2"] [data-bar]:nth-child(-n + 2),
 .auth-strength[data-level="3"] [data-bar]:nth-child(-n + 3),
 .auth-strength[data-level="4"] [data-bar]:nth-child(-n + 4) {
-  background: linear-gradient(90deg, var(--forest), var(--sky));
+  background: #047857;
 }
 
 .auth-alert {
@@ -2116,7 +2128,7 @@
 .auth-portal-strength[data-level="2"] [data-bar]:nth-child(-n + 2),
 .auth-portal-strength[data-level="3"] [data-bar]:nth-child(-n + 3),
 .auth-portal-strength[data-level="4"] [data-bar]:nth-child(-n + 4) {
-  background: linear-gradient(90deg, var(--portal-forest), var(--sky));
+  background: #047857;
 }
 
 .auth-portal-check--terms span:last-child {

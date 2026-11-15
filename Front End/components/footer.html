@@ -156,6 +156,22 @@
           max-width: 200px;
         }
 
+        .site-footer__brand-head {
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+        }
+
+        .site-footer__brand-identity {
+          justify-items: center;
+          text-align: center;
+        }
+
+        .site-footer__brand-identity small {
+          white-space: normal;
+        }
+
         .site-footer__brand {
           text-align: center;
           align-items: center;
@@ -275,6 +291,19 @@
       .site-footer__link.is-active {
         color: #fff;
         font-weight: 600;
+      }
+
+      .site-footer__link--legal {
+        color: #6ee7b7;
+        font-weight: 500;
+      }
+
+      .site-footer__link--legal:hover {
+        color: #a7f3d0;
+      }
+
+      .site-footer__link--legal::after {
+        background: #6ee7b7;
       }
 
       .site-footer__heritage-list {
@@ -584,28 +613,28 @@
             <h3 class="site-footer__heading">Explore</h3>
             <ul class="site-footer__links">
               <li>
-                <a href="/" class="site-footer__link" data-nav="home"
+                <a href="index.html" class="site-footer__link" data-nav="home"
                   >Heritage Sites</a
                 >
               </li>
               <li>
-                <a href="map" class="site-footer__link" data-nav="map"
+                <a href="map.html" class="site-footer__link" data-nav="map"
                   >Map</a
                 >
               </li>
               <li>
-                <a href="game" class="site-footer__link" data-nav="games"
+                <a href="game.html" class="site-footer__link" data-nav="games"
                   >Games</a
                 >
               </li>
               <li>
-                <a href="3dexplore" class="site-footer__link" data-nav="3d"
+                <a href="3dexplore.html" class="site-footer__link" data-nav="3d"
                   >3D Explore</a
                 >
               </li>
               <li>
                 <a
-                  href="gallery"
+                  href="gallery.html"
                   class="site-footer__link"
                   data-nav="gallery"
                   >Gallery</a
@@ -618,26 +647,29 @@
             <h3 class="site-footer__heading">Mati Heritage 3D</h3>
             <ul class="site-footer__links">
               <li>
-                <a href="about" class="site-footer__link" data-nav="about"
+                <a href="about.html" class="site-footer__link" data-nav="about"
                   >About</a
                 >
               </li>
               <li>
                 <a
-                  href="leaderboard"
+                  href="leaderboard.html"
                   class="site-footer__link"
                   data-nav="leaderboard"
                   >Leaderboard</a
                 >
               </li>
               <li>
-                <a href="privacy" class="site-footer__link">Privacy</a>
+                <a href="terms.html" class="site-footer__link site-footer__link--legal">Terms</a>
               </li>
               <li>
-                <a href="contact" class="site-footer__link">Contact</a>
+                <a href="privacy.html" class="site-footer__link site-footer__link--legal">Privacy Policy</a>
               </li>
               <li>
-                <a href="partner" class="site-footer__link">Partner</a>
+                <a href="contact.html" class="site-footer__link">Contact</a>
+              </li>
+              <li>
+                <a href="partner.html" class="site-footer__link">Partner</a>
               </li>
             </ul>
           </div>

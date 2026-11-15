@@ -3427,6 +3427,7 @@
 
 @media (max-width: 620px) {
   .games-arcade__heading {
+    height: auto;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
@@ -3435,13 +3436,15 @@
 
   .games-arcade__showcase {
     width: 100%;
-    height: clamp(14rem, 68vw, 19rem);
-    justify-self: stretch;
+    max-width: 34rem;
+    height: clamp(12rem, 56vw, 16rem);
+    justify-self: center;
     transform: none;
   }
 
   .games-arcade__grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
 
   .games-arcade__intro {
@@ -3456,6 +3459,22 @@
 
   .games-arcade__intro-copy {
     max-width: 36rem;
+  }
+
+  .arcade-card__body {
+    padding: 1.25rem 1.25rem 1.35rem;
+  }
+
+  .arcade-card__title {
+    font-size: 1.3rem;
+  }
+
+  .arcade-card__description {
+    font-size: 0.95rem;
+  }
+
+  .arcade-card__play {
+    width: 100%;
   }
 }
 

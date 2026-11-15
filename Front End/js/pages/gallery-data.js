@@ -1193,7 +1193,9 @@ const GALLERY_SITE_PHOTOS = {
     "assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2758.jpg",
     "assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2760.jpg",
   ],
-  "pujada-festival": [],
+  "pujada-festival": [
+    "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+  ],
   "dioscoro": [
     "assets/data/Intangible Cultural Heritage/Works of Dioscoro Vicentino/Photographs/1.png",
     "assets/data/Intangible Cultural Heritage/Works of Dioscoro Vicentino/Photographs/2.png",

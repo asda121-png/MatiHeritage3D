@@ -89,11 +89,26 @@
     return getSitesByCategory(category);
   }
 
+  function getVisitorDeletedMediaIds() {
+    try {
+      const store = JSON.parse(
+        localStorage.getItem("matiAdminHeritageStore") || "{}",
+      );
+      return new Set(
+        Array.isArray(store.deletedMediaIds) ? store.deletedMediaIds : [],
+      );
+    } catch (error) {
+      console.warn("Gallery: could not read deleted media state", error);
+      return new Set();
+    }
+  }
+
   function resolveSiteMedia(siteId) {
     if (GALLERY_EMBED && typeof MatiAdminStore !== "undefined") {
       return MatiAdminStore.getSiteMedia(siteId);
     }
-    return getSiteMedia(siteId);
+    const deletedMediaIds = getVisitorDeletedMediaIds();
+    return getSiteMedia(siteId).filter((item) => !deletedMediaIds.has(item.id));
   }
 
   function readSharedMediaOrder(siteId, type) {
@@ -158,7 +173,17 @@
         recordings: stats.recordings ?? stats.audio ?? 0,
       };
     }
-    return getSiteStats(siteId);
+    const media = resolveSiteMedia(siteId);
+    const audio = media.filter((item) => item.type === "audio").length;
+    return {
+      photos: media.filter((item) => item.type === "photo").length,
+      videos: media.filter((item) => item.type === "video").length,
+      audio,
+      recordings: audio,
+      links: media.filter((item) => item.type === "link").length,
+      models: media.filter((item) => item.type === "model3d").length,
+      total: media.length,
+    };
   }
 
   function folderToMediaType(folder) {
@@ -440,16 +465,33 @@
     "saturate(1.2)",
   ];
 
-  function getPilePhotos(siteId, cover) {
+  function getShowcaseImage(siteId, cover) {
     const staticPhotos =
       typeof GALLERY_SITE_PHOTOS !== "undefined"
         ? GALLERY_SITE_PHOTOS[siteId] || []
         : [];
+    return (
+      staticPhotos[0] ||
+      resolveOrderedSiteMedia(siteId, "photo")[0]?.src ||
+      cover ||
+      ""
+    );
+  }
+
+  function getPilePhotos(siteId, cover, singleImage = false) {
+    const staticPhotos =
+      typeof GALLERY_SITE_PHOTOS !== "undefined"
+        ? GALLERY_SITE_PHOTOS[siteId] || []
+        : [];
+    if (singleImage) {
+      const image = getShowcaseImage(siteId, cover);
+      return image ? [image] : [];
+    }
     return [...staticPhotos, ...Array(4)].slice(0, 4);
   }
 
-  function renderPilePrints(siteId, cover) {
-    return getPilePhotos(siteId, cover)
+  function renderPilePrints(siteId, cover, singleImage = false) {
+    return getPilePhotos(siteId, cover, singleImage)
       .map((src, index) => {
         return `
           <span
@@ -459,7 +501,7 @@
           >
             ${
               src
-                ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" style="filter: ${PILE_PRINT_FILTERS[index]}" />`
+                ? `<img src="${escapeHtml(mediaUrl(src))}" alt="" draggable="false" loading="lazy" decoding="async" style="filter: ${PILE_PRINT_FILTERS[index]}" />`
                 : ""
             }
           </span>`;
@@ -468,6 +510,7 @@
   }
 
   function setState(patch) {
+    const prevStep = state.step;
     if (patch.step && patch.step !== "site") clearSiteEditState();
     if (patch.siteId !== undefined && patch.siteId !== state.siteId) {
       clearSiteEditState();
@@ -480,6 +523,21 @@
       clearMediaSelection();
     }
     Object.assign(state, patch);
+    // Scroll to top when changing to site or media view
+    if (prevStep !== "site" && state.step === "site") {
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }, 0);
+    }
+    if (prevStep !== "media" && state.step === "media") {
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }, 0);
+    }
     render();
   }
 
@@ -489,6 +547,10 @@
 
   function goSite(siteId) {
     setState({ step: "site", siteId, folder: null });
+    // Scroll to top when navigating to a site
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }
 
   function goFolder(folder) {
@@ -498,6 +560,10 @@
       mediaVisibleCount: MEDIA_BATCH_SIZE,
       mediaPage: 0,
     });
+    // Scroll to top when opening a folder
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     if (
       GALLERY_EMBED &&
       typeof MatiAdminStore?.publishSiteMediaOrder === "function"
@@ -959,6 +1025,8 @@
     );
     const isShowcase =
       state.category === "intangible" || state.category === "natural";
+    const useSingleImage =
+      state.category === "intangible" || state.category === "natural";
 
     if (isShowcase) {
       const piles = sites
@@ -966,7 +1034,7 @@
           const order = String(index + 1).padStart(2, "0");
           return `
           <div
-            class="gal-pile"
+            class="gal-pile${useSingleImage ? " gal-pile--single" : ""}"
             data-site="${site.id}"
             role="button"
             tabindex="0"
@@ -976,7 +1044,11 @@
             <div class="gal-pile-stack-wrap">
               <div class="gal-pile-stack-shadow" aria-hidden="true"></div>
               <div class="gal-pile-stack" aria-hidden="true">
-                ${renderPilePrints(site.id, site.cover)}
+                ${renderPilePrints(
+                  site.id,
+                  site.cover,
+                  useSingleImage,
+                )}
               </div>
             </div>
             <div class="gal-pile-caption">
@@ -1115,7 +1187,7 @@
         </button>`);
     }
 
-    if (stats.videos > 0 || site.category === "natural") {
+    if (stats.videos > 0) {
       subfolders.push(`
         <button type="button" class="gal-subfolder gal-subfolder--videos" data-folder="videos">
           <span class="gal-subfolder-icon">🎬</span>
@@ -1124,12 +1196,9 @@
         </button>`);
     }
 
-    if (stats.links > 0 || festival) {
+    if (stats.links > 0) {
       const linkCount = stats.links;
-      const linkCountLabel =
-        linkCount === 0
-          ? "No videos yet"
-          : `${linkCount} ${linkCount === 1 ? "video" : "videos"}`;
+      const linkCountLabel = `${linkCount} ${linkCount === 1 ? "video" : "videos"}`;
       subfolders.push(`
         <button type="button" class="gal-subfolder gal-subfolder--links" data-folder="links">
           <span class="gal-subfolder-icon">🎬</span>
@@ -1159,7 +1228,7 @@
     return `
       <div class="gal-view gal-view--site${GALLERY_EMBED ? " gal-view--site-admin" : ""}">
         <div class="gal-site-header${GALLERY_EMBED ? " gal-site-header--admin" : ""}">
-          <img class="gal-site-cover" src="${escapeHtml(site.cover)}" alt="${escapeHtml(site.name)}" loading="lazy" />
+          <img class="gal-site-cover" src="${escapeHtml(mediaUrl(getShowcaseImage(site.id, site.cover)))}" alt="${escapeHtml(site.name)}" loading="lazy" decoding="async" />
           <div class="gal-site-header__main">
             ${renderSiteHeaderContent(site)}
           </div>
@@ -1447,6 +1516,28 @@
   function bindPileInteraction(container) {
     container.querySelectorAll(".gal-pile").forEach((pile) => {
       const siteId = pile.dataset.site;
+
+      if (pile.classList.contains("gal-pile--single")) {
+        pile.querySelectorAll(".gal-print img").forEach((image) => {
+          const markLoaded = () => image.classList.add("is-loaded");
+          const markFailed = () => image.classList.add("is-failed");
+          image.addEventListener("load", markLoaded, { once: true });
+          image.addEventListener("error", markFailed, { once: true });
+          if (image.complete) {
+            if (image.naturalWidth > 0) markLoaded();
+            else markFailed();
+          }
+        });
+
+        pile.addEventListener("click", () => goSite(siteId));
+        pile.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            goSite(siteId);
+          }
+        });
+        return;
+      }
 
       pile.querySelectorAll(".gal-print").forEach((print) => {
         let startX = 0;
@@ -2356,6 +2447,14 @@
       "gal-panel--timeline",
       state.step === "media" && state.folder === "timeline",
     );
+    
+    // Scroll to top when rendering site or media view
+    if (state.step === "site" || state.step === "media") {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+    
     bindViewEvents(panel);
   }
 
@@ -2560,7 +2659,7 @@
   }
 
   async function hydrateFromSupabase() {
-    if (GALLERY_EMBED || INITIAL_CATEGORY) return;
+    if (GALLERY_EMBED) return;
     if (typeof MatiHeritageData === "undefined") return;
     if (typeof MatiHeritageData.hydrateGalleryCatalog !== "function") return;
 
@@ -2620,7 +2719,7 @@
   }
 
   function ensureGalleryLive() {
-    if (GALLERY_EMBED || INITIAL_CATEGORY) return;
+    if (GALLERY_EMBED) return;
 
     if (typeof MatiHeritageData?.subscribeCatalog === "function") {
       // subscribeCatalog already invalidates + hydrates before this callback.
@@ -2647,8 +2746,11 @@
   }
 
   async function init() {
-    if (!GALLERY_EMBED && document.querySelector(".gal-hero")) {
+    // Always scroll to top on page load
+    if (!GALLERY_EMBED) {
       window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
     initLightbox();
     if (!GALLERY_EMBED && document.querySelector(".gal-hero")) initHeroReveal();
@@ -2657,7 +2759,6 @@
       state.mediaPage = 0;
       render();
     });
-    await hydrateFromSupabase();
     render();
     ensureGalleryLive();
     if (GALLERY_EMBED) {
@@ -2665,6 +2766,10 @@
     } else {
       handleGalleryHomeHash();
       loadHeaderAndFooter();
+      void hydrateFromSupabase().then(() => {
+        clampMediaPage();
+        render();
+      });
     }
   }
 

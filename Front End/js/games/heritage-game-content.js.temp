@@ -1,0 +1,320 @@
+/**
+ * Heritage game content pool — Built / Natural / Intangible.
+ * Pulls from catalog (+ Supabase when available), randomizes per session,
+ * and automatically includes newly added heritage sites.
+ */
+const MatiHeritageGameContent = (() => {
+  const CATEGORY_LABELS = {
+    built: "Built Heritage",
+    natural: "Natural Heritage",
+    intangible: "Intangible Cultural Heritage",
+  };
+
+  const CATEGORY_EMOJI = {
+    built: "🏛",
+    natural: "🌿",
+    intangible: "🎭",
+  };
+
+  let poolCache = null;
+  let mediaBySite = new Map();
+  let initPromise = null;
+
+  function hashSeed(str) {
+    let h = 2166136261;
+    const s = String(str);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function createRng(seed = `${Date.now()}-${Math.random().toString(36).slice(2)}`) {
+    let state = hashSeed(seed) || 1;
+    function next() {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 4294967296;
+    }
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function pick(arr, count) {
+      return shuffle(arr).slice(0, Math.min(count, arr.length));
+    }
+    function pickOne(arr) {
+      if (!arr?.length) return null;
+      return arr[Math.floor(next() * arr.length)];
+    }
+    function int(min, max) {
+      return Math.floor(next() * (max - min + 1)) + min;
+    }
+    return { seed: String(seed), next, shuffle, pick, pickOne, int };
+  }
+
+  function firstSentence(text) {
+    const raw = String(text || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    const match = raw.match(/^(.+?[.!?])(\s|$)/);
+    return (match ? match[1] : raw).slice(0, 180);
+  }
+
+  function shortenName(name) {
+    return String(name || "")
+      .replace(/\s*\(.*?\)\s*/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function mediaPhotosFor(siteId) {
+    if (typeof GALLERY_MEDIA === "undefined") return [];
+    return GALLERY_MEDIA.filter(
+      (item) => item.siteId === siteId && item.type === "photo" && item.src,
+    ).map((item) => item.src);
+  }
+
+  const HERITAGE_BARANGAY_NAMES = {
+    central: "Central",
+    dahican: "Dahican",
+    badas: "Badas",
+    bobon: "Bobon",
+    sainz: "Sainz",
+    "don-martin-marundan": "Don Martin Marundan",
+    "pujada-bay": "Pujada Bay",
+    tamisan: "Tamisan",
+    all: "All Barangays",
+    macambol: "Macambol",
+    mamali: "Mamali",
+    dawan: "Dawan",
+    matiao: "Matiao",
+    lawigan: "Lawigan",
+  };
+
+  function normalizeSite(site) {
+    if (!site?.id || !site?.name) return null;
+    const category = site.category || "built";
+    if (!CATEGORY_LABELS[category]) return null;
+
+    const photos = [
+      ...(site.cover ? [site.cover] : []),
+      ...(Array.isArray(site.photos) ? site.photos : []),
+      ...mediaPhotosFor(site.id),
+      ...(mediaBySite.get(site.id) || []),
+    ].filter(Boolean);
+
+    const uniquePhotos = [...new Set(photos)];
+    const cover = uniquePhotos[0] || site.cover || "";
+    if (!cover && !site.description) return null;
+
+    // Extract barangay from location field
+    let barangay = "";
+    if (site.location) {
+      // Handle various location formats
+      const locationMatch = site.location.match(/Barangay\s+([A-Za-z\s]+?)(?:,|$)/i);
+      if (locationMatch) {
+        barangay = locationMatch[1].trim().toLowerCase();
+      } else if (site.location.includes("All Barangays")) {
+        barangay = "all";
+      } else if (site.location.includes("Pujada Bay")) {
+        barangay = "pujada-bay";
+      }
+    }
+
+    return {
+      id: site.id,
+      name: site.name,
+      category,
+      categoryLabel: site.categoryLabel || CATEGORY_LABELS[category],
+      heritageCategory: site.heritage_category || site.heritageCategory || "",
+      cover,
+      photos: uniquePhotos,
+      description: site.description || "",
+      location: site.location || "",
+      barangay: HERITAGE_BARANGAY_NAMES[barangay] || barangay || "",
+      lat: site.lat || null,
+      lng: site.lng || null,
+      fact: firstSentence(site.description) || `${site.name} is part of Mati's ${CATEGORY_LABELS[category]}.`,
+      emoji: CATEGORY_EMOJI[category] || "📍",
+    };
+  }
+
+  function staticPool() {
+    const map = new Map();
+
+    if (typeof BUILT_HERITAGE_SITES !== "undefined") {
+      BUILT_HERITAGE_SITES.forEach((site) => {
+        const row = normalizeSite({ ...site, category: "built" });
+        if (row) map.set(row.id, row);
+      });
+    }
+
+    if (typeof GALLERY_SITES !== "undefined") {
+      GALLERY_SITES.forEach((site) => {
+        const row = normalizeSite(site);
+        if (!row) return;
+        const prev = map.get(row.id);
+        if (!prev) {
+          map.set(row.id, row);
+          return;
+        }
+        map.set(row.id, {
+          ...prev,
+          ...row,
+          photos: [...new Set([...(prev.photos || []), ...(row.photos || [])])],
+          cover: row.cover || prev.cover,
+          description: row.description || prev.description,
+        });
+      });
+    }
+
+    if (typeof HERITAGE_MAP_SITES !== "undefined") {
+      HERITAGE_MAP_SITES.forEach((site) => {
+        if (map.has(site.id)) {
+          const prev = map.get(site.id);
+          if (!prev.cover && site.image) prev.cover = site.image;
+          if (!prev.photos.includes(site.image) && site.image) {
+            prev.photos.push(site.image);
+          }
+          return;
+        }
+        const row = normalizeSite({
+          id: site.id,
+          name: site.name,
+          category: site.category,
+          cover: site.image || "",
+          description: site.desc || "",
+          location: site.barangay || "",
+        });
+        if (row) map.set(row.id, row);
+      });
+    }
+
+    return [...map.values()];
+  }
+
+  async function hydrateFromSupabase() {
+    if (typeof MatiHeritageData === "undefined") return staticPool();
+
+    try {
+      if (typeof MatiHeritageData.hydrateGalleryCatalog === "function") {
+        await MatiHeritageData.hydrateGalleryCatalog();
+      }
+
+      const [built, gallery] = await Promise.all([
+        MatiHeritageData.loadBuiltSites?.() || Promise.resolve([]),
+        MatiHeritageData.loadGallerySites?.() || Promise.resolve([]),
+      ]);
+
+      if (typeof MatiHeritageData.loadGalleryMedia === "function") {
+        const media = await MatiHeritageData.loadGalleryMedia();
+        mediaBySite = new Map();
+        (media || []).forEach((item) => {
+          if (item.type !== "photo" || !item.src || !item.siteId) return;
+          const list = mediaBySite.get(item.siteId) || [];
+          list.push(item.src);
+          mediaBySite.set(item.siteId, list);
+        });
+      }
+
+      const map = new Map(staticPool().map((site) => [site.id, site]));
+      [...(built || []), ...(gallery || [])].forEach((site) => {
+        const row = normalizeSite(site);
+        if (!row) return;
+        const prev = map.get(row.id);
+        map.set(
+          row.id,
+          prev
+            ? {
+                ...prev,
+                ...row,
+                photos: [...new Set([...(prev.photos || []), ...(row.photos || [])])],
+                cover: row.cover || prev.cover,
+                description: row.description || prev.description,
+                location: row.location || prev.location,
+                fact: row.fact || prev.fact,
+              }
+            : row,
+        );
+      });
+      return [...map.values()];
+    } catch (error) {
+      console.warn("MatiHeritageGameContent: Supabase hydrate failed", error);
+      return staticPool();
+    }
+  }
+
+  async function init({ force = false } = {}) {
+    if (poolCache && !force) return poolCache;
+    if (!initPromise || force) {
+      initPromise = hydrateFromSupabase().then((sites) => {
+        poolCache = sites.filter((site) => site.cover || site.description);
+        return poolCache;
+      });
+    }
+    return initPromise;
+  }
+
+  function getPoolSync() {
+    return poolCache || staticPool();
+  }
+
+  function distractors(pool, correct, rng, count = 3, sameCategory = true) {
+    const others = pool.filter((site) => site.id !== correct.id);
+    const base = sameCategory
+      ? others.filter((site) => site.category === correct.category)
+      : others.filter((site) => site.category !== correct.category);
+    const fallback = sameCategory ? others : others.filter((site) => site.category === correct.category);
+    const selection = base.length >= count ? base : fallback;
+    return rng.pick(selection, count).map((site) => shortenName(site.name));
+  }
+
+  function buildTriviaQuestions(pool, rng, { count = 8, difficulty = "medium" } = {}) {
+    const sites = pool.filter((site) => site.name && (site.description || site.location));
+    if (sites.length < 4) return [];
+
+    const easyTemplates = [
+      (site) => ({
+        q: `Which site is a ${site.categoryLabel}?`,
+        answer: shortenName(site.name),
+        site,
+        useDifferentCategory: true,
+      }),
+      (site) => {
+        if (!site.barangay) return null;
+        const otherBarangays = [...new Set(sites.filter((s) => s.id !== site.id && s.barangay).map((s) => s.barangay))];
+        if (otherBarangays.length < 2) return null;
+        const phrasings = [
+          `Where is ${shortenName(site.name)} located?`,
+          `${shortenName(site.name)} is in which barangay?`,
+          `Which barangay is ${shortenName(site.name)} in?`,
+        ];
+        return {
+          q: phrasings[Math.floor(Math.random() * phrasings.length)],
+          answer: site.barangay,
+          site,
+          optionsPool: [site.barangay, ...rng.pick(otherBarangays, 2)],
+          kind: "category",
+        };
+      },
+      (site) =>
+        site.fact
+          ? {
+              q: `Which site matches this description: “${site.fact}”`,
+              answer: shortenName(site.name),
+              site,
+            }
+          : null,
+      (site) => ({
+        q: `What heritage category does “${shortenName(site.name)}” belong to?`,
+        answer: site.categoryLabel,
+        site,
+        optionsPool: Object.values(CATEGORY_LABELS),
+        kind: "category",
+      }),
+    ];
+

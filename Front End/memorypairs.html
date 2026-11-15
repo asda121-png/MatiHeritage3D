@@ -85,11 +85,19 @@
         height: auto;
       }
 
+      .hidden {
+        display: none !important;
+      }
+
       #game-screen:not(.hidden) {
         display: flex;
         flex-direction: column;
         padding: 1rem;
         min-height: 0;
+      }
+
+      #game-screen .game-table {
+        min-height: 300px;
       }
 
       .game-header {
@@ -1071,18 +1079,18 @@
 
       .hud-ribbon__label {
         font-family: "Quicksand", sans-serif;
-        font-size: 0.68rem;
+        font-size: 0.9rem;
         font-weight: 700;
-        color: var(--adv-wood);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.05em;
+        color: rgba(107, 68, 35, 0.65);
+        margin-bottom: 0.2rem;
       }
 
       .hud-ribbon__value {
-        font-family: "Cinzel Decorative", serif;
-        font-size: 1.25rem;
+        font-family: "Quicksand", sans-serif;
+        font-size: 2rem;
         font-weight: 700;
-        line-height: 1.2;
+        line-height: 1;
       }
 
       .hud-ribbon.is-pop {
@@ -2145,15 +2153,28 @@
       #intro-screen,
       #difficulty-screen,
       #results-screen {
-        width: min(100%, 48rem);
+        width: 100%;
         max-width: none;
-        margin: 1rem auto;
+        margin: 0 auto;
+        padding: clamp(1rem, 2.5vw, 1.75rem) 0;
+        animation: none;
+      }
+
+      #intro-screen,
+      #difficulty-screen {
         padding: clamp(1.35rem, 4vw, 2.5rem);
         border: 1px solid #e4e0d7;
         border-radius: 1rem;
         background: #fffefa;
         box-shadow: 0 8px 24px rgba(37, 42, 45, 0.06);
-        animation: none;
+      }
+
+      #results-screen {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: clamp(1rem, 2.5vw, 1.75rem) 0;
       }
 
       .adventure-corner,
@@ -2180,6 +2201,126 @@
       #results-screen .adventure-score {
         margin: 0;
         font-size: 2rem;
+      }
+
+      .results-card {
+        position: relative;
+        z-index: 20;
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+        padding: clamp(1rem, 2.5vw, 1.75rem) 0;
+        text-align: center;
+      }
+
+      .results-card h2 {
+        font-family: "Source Sans 3", "Quicksand", sans-serif;
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        color: #252a2d;
+        margin: 0.5rem 0;
+      }
+
+      .results-card__score {
+        font-family: "Quicksand", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: #17684d;
+        margin: 1rem 0;
+      }
+
+      .results-card__message {
+        color: #625e56;
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+      }
+
+      .results-card__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 1.25rem;
+        border-radius: 999px;
+        border: 1px solid #252a27;
+        background: #fff;
+        color: #252a27;
+        font-family: "Quicksand", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-decoration: none;
+        transition: background-color 140ms ease;
+      }
+
+      .results-card__link:hover {
+        background: #f0f7f2;
+        border-color: #17684d;
+        color: #17684d;
+      }
+
+      .memory-results-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .memory-start-again,
+      .results-card__link {
+        padding: 0.55rem 1.25rem;
+        font-size: 1.15rem;
+        min-height: 3rem;
+      }
+
+      .memory-start-again {
+        border: 1px solid #252a27;
+        border-radius: 999px;
+        background: #252a27;
+        color: #fff;
+        font-family: "Quicksand", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .memory-start-again:hover {
+        background: #17684d;
+      }
+
+      .memory-start-again,
+      .results-card__link {
+        width: 100%;
+        max-width: 20rem;
+        margin: 0 auto;
+        margin-left: 0;
+        margin-right: 0;
+        align-self: center;
+      }
+
+      @media (min-width: 480px) {
+        .memory-results-actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+
+        .memory-start-again,
+        .results-card__link {
+          flex: 1 1 10rem;
+          width: auto;
+          max-width: none;
+          margin: 0;
+        }
+      }
+
+      @media (min-width: 640px) {
+        .memory-results-actions {
+          max-width: 400px;
+          margin: 0 auto;
+        }
       }
 
       .memory-result-label {
@@ -2464,13 +2605,18 @@
 
       #game-screen .hud-ribbon__label {
         color: #777168;
+        font-family: "Quicksand", sans-serif;
         font-size: 0.9rem;
+        font-weight: 700;
         letter-spacing: 0.05em;
       }
 
       #game-screen .hud-ribbon__value {
         color: #252a2d;
+        font-family: "Quicksand", sans-serif;
         font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
         text-shadow: none;
       }
 
@@ -2692,7 +2838,8 @@
           max-height: none;
         }
 
-        #game-screen:not(.hidden) {
+        #game-screen:not(.hidden),
+        #results-screen {
           padding: 0.5rem 0;
         }
 
@@ -2765,11 +2912,11 @@
         }
 
         #game-screen .hud-ribbon__label {
-          font-size: 0.76rem;
+          font-size: 0.9rem;
         }
 
         #game-screen .hud-ribbon__value {
-          font-size: 1.65rem;
+          font-size: 2rem;
         }
 
         #card-grid {
@@ -3328,56 +3475,21 @@
         </section>
 
         <!-- RESULTS -->
-        <section
-          id="results-screen"
-          class="hidden scroll-panel adventure-panel mx-auto max-w-2xl p-8 md:p-12 text-center"
-        >
-          <span
-            class="adventure-corner adventure-corner--tl"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="adventure-corner adventure-corner--tr"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="adventure-corner adventure-corner--bl"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="adventure-corner adventure-corner--br"
-            aria-hidden="true"
-          ></span>
-          <div class="scroll-curl" aria-hidden="true"></div>
-          <p class="adventure-badge mb-2" id="result-badge">
-            Chronicle Complete
-          </p>
-          <h2
-            class="chronicle-title text-2xl md:text-3xl mb-2 chronicle-title--divider"
-            id="result-title"
-          >
-            The Codex is Restored!
-          </h2>
-          <div id="final-score" class="chronicle-title adventure-score mb-2">
-            0
-          </div>
-          <div class="memory-result-label">moves</div>
-          <p class="adventure-body text-xl mb-1" id="result-msg">
-            Well done, chronicler!
-          </p>
-          <p
-            class="adventure-body text-sm mb-8 opacity-80"
-            id="result-detail"
-          ></p>
-
-          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <section id="results-screen" class="results-card game-hidden">
+          <span class="intro-card__badge">Final score</span>
+          <h2 id="result-title">Memory complete</h2>
+          <div id="final-score" class="results-card__score">0</div>
+          <p id="result-msg" class="results-card__message"></p>
+          <p id="result-detail" class="results-card__message text-sm mb-8 opacity-80 hidden"></p>
+          <div class="memory-results-actions">
             <button
               type="button"
               id="replay-btn"
-              class="btn-chronicle btn-chronicle--primary"
+              class="start-btn memory-start-again"
             >
-              PLAY AGAIN
+              Play again
             </button>
+            <a href="game.html" class="results-card__link">Back to Games</a>
           </div>
         </section>
 
@@ -3737,6 +3849,7 @@
       let gameActive = false;
       let toastTimer = null;
       let keeperTipTimer = null;
+      let heritageSession = null;
 
       function formatScore(value) {
         return Number(value.toFixed(2)).toLocaleString();
@@ -3761,11 +3874,51 @@
 
       function getChronicleAudioCtx() {
         if (!chronicleAudioCtx) {
-          chronicleAudioCtx = new (
-            window.AudioContext || window.webkitAudioContext
-          )();
+          const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return null;
+          try {
+            chronicleAudioCtx = new AudioContext();
+          } catch (_) {
+            return null;
+          }
         }
+        if (chronicleAudioCtx.state === "suspended") chronicleAudioCtx.resume();
         return chronicleAudioCtx;
+      }
+
+      function getSfxVolume() {
+        const stored = Number.parseFloat(localStorage.getItem("sfxVol"));
+        return Number.isFinite(stored)
+          ? Math.min(Math.max(stored, 0), 1)
+          : 0.8;
+      }
+
+      function playTick() {
+        const vol = getSfxVolume();
+        if (vol <= 0) return;
+        try {
+          const ctx = getChronicleAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playTick())
+              .catch(() => {});
+            return;
+          }
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(vol * 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch (_) {}
       }
 
       function applyMusicVolume() {
@@ -3798,6 +3951,10 @@
         document.body.addEventListener("click", () => startChronicleMusic(), {
           once: true,
         });
+        // Initialize AudioContext for sound effects on first user interaction
+        document.body.addEventListener("click", () => {
+          getChronicleAudioCtx();
+        }, { once: true });
       }
 
       function startChronicleMusic() {
@@ -3833,7 +3990,13 @@
         if (vol <= 0) return;
 
         const ctx = getChronicleAudioCtx();
-        if (ctx.state === "suspended") ctx.resume();
+        if (!ctx) return;
+        if (ctx.state === "suspended") {
+          ctx.resume()
+            .then(() => playChronicleClick(variant))
+            .catch(() => {});
+          return;
+        }
 
         const now = ctx.currentTime;
         const master = ctx.createGain();
@@ -4136,7 +4299,22 @@
         grid.className = "grid";
         document.getElementById("game-screen").dataset.difficulty = difficulty;
 
-        const picked = shuffle(HERITAGE_DECK).slice(0, settings.pairs);
+        // Use heritage session if available, otherwise fall back to HERITAGE_DECK
+        let deck = HERITAGE_DECK;
+        if (heritageSession) {
+          try {
+            const generated = heritageSession.memory(settings.pairs);
+            console.log("Generated memory deck:", generated);
+            if (generated.length) {
+              deck = generated;
+            }
+          } catch (error) {
+            console.warn("Memory pairs heritage session failed:", error);
+          }
+        }
+
+        const picked = shuffle(deck).slice(0, settings.pairs);
+        console.log("Picked cards:", picked);
         cards = shuffle([...picked, ...picked]);
 
         document.getElementById("total-pairs").textContent = settings.pairs;
@@ -4147,6 +4325,7 @@
         updateStreakUI();
 
         cards.forEach((item, index) => {
+          console.log(`Card ${index}:`, { id: item.id, name: item.name, img: item.img });
           const card = document.createElement("button");
           card.type = "button";
           card.className = "memory-card";
@@ -4161,7 +4340,7 @@
                 </div>
               <div class="card-face card-front">
                 <div class="card-front__frame">
-                  <img src="${item.img}" alt="" loading="lazy" />
+                  <img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%22 y=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22%3ENo Image%3C/text%3E%3C/svg%3E'" />
               </div>
                 <div class="card-front__caption">
                   <div class="card-front__name">${item.emoji} ${item.name}</div>
@@ -4291,6 +4470,9 @@
         remainingSeconds = CONFIG[difficulty].time;
         timerDeadline = null;
         updateElapsedTimeDisplay();
+        // Remove timer warning class
+        const timerEl = document.getElementById("timer-display");
+        timerEl?.classList.remove("is-urgent");
 
         clearInterval(timerInterval);
         if (timerVisibilityHandler) {
@@ -4311,8 +4493,19 @@
             Math.ceil((timerDeadline - Date.now()) / 1000),
           );
           elapsedSeconds = CONFIG[difficulty].time - remainingSeconds;
+          // Play tick sound and update UI together when 5 seconds or less remain
+          const isUrgent = remainingSeconds <= 5;
+          if (isUrgent && remainingSeconds > 0) {
+            playTick();
+          }
           updateElapsedTimeDisplay();
-          if (remainingSeconds <= 0) endGame(false);
+          // Add urgent class when 5 seconds or less remain (same as tick sound)
+          const timerEl = document.getElementById("timer-display");
+          timerEl?.classList.toggle("is-urgent", isUrgent);
+          if (remainingSeconds <= 0) {
+            timerEl?.classList.remove("is-urgent");
+            endGame(false);
+          }
         };
         updateTimer();
         timerInterval = setInterval(updateTimer, 250);
@@ -4320,7 +4513,7 @@
         document.addEventListener("visibilitychange", timerVisibilityHandler);
       }
 
-      function endGame(completed = true) {
+      function endGame(completed = true, endedEarly = false) {
         if (!gameActive) return;
         gameActive = false;
         window.MatiGameSessionLock.release();
@@ -4329,6 +4522,9 @@
           document.removeEventListener("visibilitychange", timerVisibilityHandler);
           timerVisibilityHandler = null;
         }
+        // Remove timer warning class
+        const timerEl = document.getElementById("timer-display");
+        timerEl?.classList.remove("is-urgent");
         document.getElementById("end-game-btn").hidden = true;
 
         const settings = CONFIG[difficulty];
@@ -4336,6 +4532,12 @@
           ? settings.maxScore
           : Number(score.toFixed(2));
         score = completed ? settings.maxScore : score;
+
+        // Hide only the card grid so header and controls remain visible
+        document.getElementById("card-grid").classList.add("hidden");
+        document.getElementById("game-table").classList.add("hidden");
+        // Keep is-playing class to maintain chronicle-stage padding for results screen
+        // document.body.classList.remove("is-playing");
 
         const results = document.getElementById("results-screen");
         results.classList.remove("hidden");
@@ -4347,20 +4549,25 @@
         void finalEl.offsetWidth;
         finalEl.classList.add("final-score-pop");
 
-        document.getElementById("result-badge").textContent = completed
-          ? "Game complete"
-          : "Round ended";
-        document.getElementById("result-title").textContent =
-          completed ? "Every pair matched!" : "Game ended early";
+        document.getElementById("result-title").textContent = completed
+          ? "Every pair matched!"
+          : "Memory ended";
         document.getElementById("result-msg").textContent =
           completed
             ? "Great memory! You matched every pair from Mati's heritage."
-            : `You matched ${matchedPairs} of ${settings.pairs} pairs. Your earned score has been saved.`;
-        const resultDetail =
-          `${moves} moves · ${matchedPairs}/${settings.pairs} pairs matched`;
-        document.getElementById("result-detail").textContent = completed
-          ? resultDetail
-          : `${resultDetail} · ${formatScore(totalEarned)} score earned`;
+            : endedEarly
+              ? `You ended the game early. No heritage points were awarded.`
+              : `You matched ${matchedPairs} of ${settings.pairs} pairs. Your earned score has been saved.`;
+        const resultDetailEl = document.getElementById("result-detail");
+        if (completed) {
+          const resultDetail =
+            `${moves} moves · ${matchedPairs}/${settings.pairs} pairs matched`;
+          resultDetailEl.textContent = resultDetail;
+          resultDetailEl.classList.remove("hidden");
+        } else {
+          resultDetailEl.textContent = "";
+          resultDetailEl.classList.add("hidden");
+        }
 
         const bestKey = `memoryPairsBestMoves:${difficulty}`;
         const savedBest = Number(localStorage.getItem(bestKey));
@@ -4369,16 +4576,23 @@
         }
         updateBestDisplay();
 
-        const currentTotal = parseInt(
-          localStorage.getItem("totalHeritagePoints") || "0",
-          10,
-        );
-        localStorage.setItem(
-          "totalHeritagePoints",
-          String(currentTotal + totalEarned),
-        );
-        const pointsEl = document.getElementById("header-total-points");
-        if (pointsEl) pointsEl.textContent = String(currentTotal + totalEarned);
+        if (!endedEarly) {
+          if (typeof MatiHeritagePoints !== "undefined") {
+            void MatiHeritagePoints.add(totalEarned);
+          } else {
+            const currentTotal = parseInt(
+              localStorage.getItem("totalHeritagePoints") || "0",
+              10,
+            );
+            localStorage.setItem(
+              "totalHeritagePoints",
+              String(currentTotal + totalEarned),
+            );
+            const pointsEl = document.getElementById("header-total-points");
+            if (pointsEl)
+              pointsEl.textContent = String(currentTotal + totalEarned);
+          }
+        }
 
       }
 
@@ -4395,11 +4609,28 @@
         score = 0;
         moves = 0;
         flippedCards = [];
+        document.getElementById("results-screen").classList.add("hidden");
+        document.getElementById("card-grid").classList.remove("hidden");
+        document.getElementById("game-table").classList.remove("hidden");
+        // Reset result detail visibility
+        document.getElementById("result-detail").classList.remove("hidden");
+        document.body.classList.remove("is-playing");
         showIntroScreen();
       }
 
       async function startGame() {
         if (!(await window.MatiGameSessionLock.acquire("Memory Pairs"))) return;
+        // Initialize audio context for sound effects
+        const audioCtx = getChronicleAudioCtx();
+        if (audioCtx && audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        // Create heritage session for game content
+        try {
+          heritageSession = await MatiHeritageGameContent.createSession();
+        } catch (error) {
+          console.warn("Memory pairs heritage session failed:", error);
+        }
         matchedPairs = 0;
         score = 0;
         moves = 0;
@@ -4407,6 +4638,10 @@
         gameActive = false;
         clearInterval(timerInterval);
         document.getElementById("results-screen").classList.add("hidden");
+        document.getElementById("card-grid").classList.remove("hidden");
+        document.getElementById("game-table").classList.remove("hidden");
+        // Reset result detail visibility
+        document.getElementById("result-detail").classList.remove("hidden");
 
         const overlay = document.getElementById("dealing-overlay");
         document.getElementById("game-screen").classList.remove("hidden");
@@ -4426,7 +4661,7 @@
       }
 
       document.getElementById("end-game-btn").addEventListener("click", () => {
-        if (gameActive) endGame(false);
+        if (gameActive) endGame(false, true);
       });
 
       document.getElementById("replay-btn").addEventListener("click", () => {
