@@ -27,6 +27,8 @@
       siteDraft: null,
       mediaSelectMode: false,
       selectedMediaIds: [],
+      siteVideoIndex: 0,
+      siteYearFilter: "",
     };
 
     const requestedSiteId = new URLSearchParams(window.location.search).get(
@@ -136,33 +138,40 @@
   }
 
   function resolveOrderedSiteMedia(siteId, type) {
+    let items;
     if (
       GALLERY_EMBED &&
       typeof MatiAdminStore !== "undefined" &&
       MatiAdminStore.getOrderedSiteMedia
     ) {
-      return MatiAdminStore.getOrderedSiteMedia(siteId, type);
+      items = MatiAdminStore.getOrderedSiteMedia(siteId, type);
+    } else {
+      items = resolveSiteMedia(siteId).filter((item) => item.type === type);
+      const sharedOrder = readSharedMediaOrder(siteId, type);
+      if (sharedOrder?.length) {
+        items = applyMediaOrder(items, sharedOrder);
+      } else {
+        const sortValues = items
+          .map((item) => Number(item.sortOrder))
+          .filter((value) => Number.isFinite(value));
+        const hasMeaningfulSort =
+          sortValues.some((value) => value > 0) ||
+          new Set(sortValues).size > 1;
+
+        if (hasMeaningfulSort) {
+          items = [...items].sort((a, b) => {
+            const bySort = (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0);
+            if (bySort) return bySort;
+            return String(a.title || "").localeCompare(String(b.title || ""));
+          });
+        }
+      }
     }
 
-    const items = resolveSiteMedia(siteId).filter((item) => item.type === type);
-    const sharedOrder = readSharedMediaOrder(siteId, type);
-    if (sharedOrder?.length) {
-      return applyMediaOrder(items, sharedOrder);
+    if (type === "photo" && typeof MatiMediaChronology !== "undefined") {
+      items = MatiMediaChronology.sort(items);
     }
-
-    const sortValues = items
-      .map((item) => Number(item.sortOrder))
-      .filter((value) => Number.isFinite(value));
-    const hasMeaningfulSort =
-      sortValues.some((value) => value > 0) || new Set(sortValues).size > 1;
-
-    if (!hasMeaningfulSort) return items;
-
-    return [...items].sort((a, b) => {
-      const bySort = (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0);
-      if (bySort) return bySort;
-      return String(a.title || "").localeCompare(String(b.title || ""));
-    });
+    return items;
   }
 
   function resolveSiteStats(siteId) {
@@ -198,6 +207,60 @@
     return folderToMediaType(folder);
   }
 
+  function formatGallerySize(bytes) {
+    const value = Number(bytes);
+    if (!Number.isFinite(value) || value <= 0) return "";
+    const units = ["B", "KB", "MB", "GB"];
+    let size = value;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit += 1;
+    }
+    return `${size >= 10 || unit === 0 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`;
+  }
+
+  function mediaMetaLines(item) {
+    const lines = [];
+    const author = item.author || item.credit || "";
+    if (author)
+      lines.push([
+        item.type === "photo" ? "Photographer/Publisher" : "Author / Photographer",
+        author,
+      ]);
+    const date = item.year || item.date || "";
+    if (date) lines.push(["Date Taken / Published", date]);
+    else if (item.type === "photo")
+      lines.push(["Date Taken / Published", "Year Unknown"]);
+    if (item.sourceUrl) {
+      lines.push(["Source", item.sourceUrl]);
+    }
+    const size = formatGallerySize(item.fileSize);
+    if (size) lines.push(["File Size", size]);
+    return lines;
+  }
+
+  function renderMediaMetaBlock(item, { title = true, description = true } = {}) {
+    const parts = [];
+    if (title && item.title) {
+      parts.push(`<strong class="gal-flat-meta__title">${escapeHtml(item.title)}</strong>`);
+    }
+    if (description && item.caption) {
+      parts.push(`<span class="gal-flat-meta__desc">${escapeHtml(item.caption)}</span>`);
+    }
+    mediaMetaLines(item).forEach(([label, value]) => {
+      const rendered =
+        label === "Source" && /^https?:\/\//i.test(value)
+          ? `<a class="gal-flat-meta__link" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
+          : escapeHtml(value);
+      parts.push(
+        `<span class="gal-flat-meta__line"><em>${escapeHtml(label)}:</em> ${rendered}</span>`,
+      );
+    });
+    return parts.length
+      ? `<span class="gal-flat-meta">${parts.join("")}</span>`
+      : "";
+  }
   function galleryMediaActionLabel(siteId, folder) {
     const mediaType = folderToMediaType(folder);
     if (
@@ -314,6 +377,10 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
 
   function mediaUrl(src) {
     const value = String(src || "");
@@ -322,6 +389,84 @@
       prefix.startsWith("/") ? "/assets/data/" : "assets/data/",
     );
     return encodeURI(assetPath);
+  }
+
+  const MEDIA_IMAGE_FALLBACK =
+    "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%221.5%22%3E%3Crect x=%223%22 y=%223%22 width=%2218%22 height=%2218%22 rx=%222%22/%3E%3Ccircle cx=%228.5%22 cy=%228.5%22 r=%221.5%22/%3E%3Cpath d=%22m21 15-5-5L5 21%22/%3E%3C/svg%3E";
+  const mediaImgAttrs = `referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${MEDIA_IMAGE_FALLBACK}'"`;
+
+  function instagramMediaUrl(src) {
+    const match = String(src || "").match(/instagram\.com\/p\/([\w-]+)/i);
+    return match
+      ? `https://www.instagram.com/p/${match[1]}/media/?size=l`
+      : "";
+  }
+
+  function instagramEmbedUrl(src) {
+    const match = String(src || "").match(
+      /instagram\.com\/(p|reel|tv)\/([\w-]+)/i,
+    );
+    return match
+      ? `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed`
+      : "";
+  }
+
+  function instagramEmbedOnly(src) {
+    return /instagram\.com\/(p|reel|tv)\//i.test(String(src || ""));
+  }
+
+  function instagramPhotoSrc(src) {
+    return instagramMediaUrl(src) || src;
+  }
+
+  function instagramImgExtras(src) {
+    const embed = instagramEmbedUrl(src);
+    return embed && !instagramEmbedOnly(src)
+      ? ` data-ig-embed="${embed}"`
+      : "";
+  }
+
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement) || !img.dataset?.igEmbed) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = img.dataset.igEmbed;
+      iframe.className = `${img.className || ""} js-instagram-embed-fallback`.trim();
+      iframe.loading = "lazy";
+      iframe.setAttribute("allowtransparency", "true");
+      iframe.setAttribute("scrolling", "no");
+      iframe.setAttribute("frameborder", "0");
+      iframe.title = "Instagram post";
+      img.replaceWith(iframe);
+    },
+    true,
+  );
+
+  function instagramIframeHtml(src, className = "") {
+    const embed = instagramEmbedUrl(src);
+    return embed
+      ? `<iframe class="${className}" src="${embed}" loading="lazy" allowtransparency="true" scrolling="no" frameborder="0" title="Instagram post"></iframe>`
+      : "";
+  }
+
+  function facebookPostEmbedUrl(src) {
+    const value = String(src || "").trim();
+    if (!/(?:facebook\.com|fb\.watch)/i.test(value)) return "";
+    if (/\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(value)) return "";
+    return `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(value)}&show_text=false&width=500`;
+  }
+
+  function facebookEmbedOnly(src) {
+    return Boolean(facebookPostEmbedUrl(src));
+  }
+
+  function facebookIframeHtml(src, className = "") {
+    const embed = facebookPostEmbedUrl(src);
+    return embed
+      ? `<iframe class="${className}" src="${embed}" loading="lazy" allowtransparency="true" scrolling="no" frameborder="0" title="Facebook post"></iframe>`
+      : "";
   }
 
   function linkifyCitation(text) {
@@ -374,15 +519,15 @@
     if (youtubeId) {
       return {
         provider: "youtube",
-        embedUrl: `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0`,
       };
     }
     if (isFacebookUrl(url)) {
-      if (isFacebookPostUrl(url)) {
-        return {
-          provider: "facebook",
-          embedUrl: `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=false&width=1280`,
-        };
+      // Only single-video URLs embed cleanly — post/share links can pull in
+      // unrelated videos, so they stay as plain links instead.
+      if (isFacebookPostUrl(url)) return null;
+      if (!/\/videos?\//i.test(url) && !/\/watch\//i.test(url) && !/\/reel\//i.test(url)) {
+        return null;
       }
       return {
         provider: "facebook",
@@ -546,7 +691,13 @@
   }
 
   function goSite(siteId) {
-    setState({ step: "site", siteId, folder: null });
+    setState({
+      step: "site",
+      siteId,
+      folder: null,
+      siteVideoIndex: 0,
+      siteYearFilter: "",
+    });
     // Scroll to top when navigating to a site
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
@@ -577,7 +728,12 @@
 
   function goBack() {
     if (state.step === "media") {
-      setState({ step: "site", folder: null });
+      setState({
+        step: "site",
+        folder: null,
+        siteVideoIndex: 0,
+        siteYearFilter: "",
+      });
     } else if (state.step === "site") {
       setState({ step: "sites", siteId: null, folder: null });
     } else if (state.step === "sites" && GALLERY_HOME) {
@@ -1170,9 +1326,500 @@
     return "";
   }
 
+  function formatDecimalToDms(value, isLatitude) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "";
+    const abs = Math.abs(num);
+    const degrees = Math.floor(abs);
+    const minutesFloat = (abs - degrees) * 60;
+    const minutes = Math.floor(minutesFloat);
+    const seconds = (minutesFloat - minutes) * 60;
+    const hemi = isLatitude ? (num >= 0 ? "N" : "S") : num >= 0 ? "E" : "W";
+    return `${degrees}° ${minutes}′ ${seconds.toFixed(3)}″ ${hemi}`;
+  }
+
+  function renderAtAGlance(site) {
+    const facts = [];
+    const push = (key, val) => {
+      if (val) facts.push([key, val]);
+    };
+
+    push("Heritage type", site.categoryLabel || site.category || "");
+    push("Site category", site.heritageCategory || "");
+    push("Ownership", site.ownership || "");
+
+    const location = site.location || "";
+    if (location) {
+      const brgyMatch = location.match(/barangay\s+([^,]+)/i);
+      if (brgyMatch) {
+        push("Barangay", brgyMatch[1].trim());
+      } else {
+        push("Location", location);
+      }
+    }
+
+    const lat = Number(site.lat);
+    const lng = Number(site.lng);
+    const hasCoords =
+      site.category === "natural" &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng);
+    if (hasCoords) {
+      const lngDms = formatDecimalToDms(lng, false);
+      const latDms = formatDecimalToDms(lat, true);
+      if (lngDms) push("Longitude", lngDms);
+      if (latDms) push("Latitude", latDms);
+    }
+
+    push("Province", "Davao Oriental");
+    push("Region", "Davao Region (Region XI)");
+
+    const rows = facts
+      .slice(0, 8)
+      .map(
+        ([key, val]) =>
+          `<div class="gal-glance__fact"><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(val)}</dd></div>`,
+      )
+      .join("");
+
+    const mapHtml = hasCoords
+      ? `<section class="gal-map-card">
+          <h3 class="gal-map-card__title">Where it is</h3>
+          <div class="gal-glance__map" data-flat-map></div>
+          <a class="gal-glance__map-link" href="map.html">Explore on map</a>
+        </section>`
+      : "";
+
+    return `<div class="gal-header-aside">
+      <aside class="gal-glance">
+        <h2 class="gal-glance__title">At a glance</h2>
+        <dl class="gal-glance__facts">${rows}</dl>
+      </aside>
+      ${mapHtml}
+    </div>`;
+  }
+
+  let flatSiteMap = null;
+  let flatSiteMarker = null;
+
+  function initFlatSiteMap() {
+    const el = document.querySelector(".gal-glance__map[data-flat-map]");
+    if (!el) return;
+    const site = resolveSiteById(state.siteId);
+    const lat = Number(site?.lat);
+    const lng = Number(site?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      el.closest(".gal-glance__location")?.remove();
+      return;
+    }
+    if (typeof L === "undefined") {
+      el.innerHTML =
+        '<p class="gal-glance__map-fallback">Map unavailable.</p>';
+      return;
+    }
+    const location = [lat, lng];
+    if (flatSiteMap && flatSiteMap.getContainer() !== el) {
+      flatSiteMap.remove();
+      flatSiteMap = null;
+      flatSiteMarker = null;
+    }
+    if (!flatSiteMap) {
+      flatSiteMap = L.map(el, {
+        center: location,
+        zoom: 14,
+        zoomControl: false,
+        scrollWheelZoom: false,
+      });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(flatSiteMap);
+      L.control.zoom({ position: "topright" }).addTo(flatSiteMap);
+      flatSiteMarker = L.marker(location, {
+        icon:
+          typeof createHeritagePhotoIcon === "function"
+            ? createHeritagePhotoIcon(site)
+            : undefined,
+        title: site?.name || "Heritage site",
+      }).addTo(flatSiteMap);
+    } else {
+      flatSiteMap.setView(location, 14);
+      flatSiteMarker?.setLatLng(location);
+    }
+    requestAnimationFrame(() => {
+      flatSiteMap?.invalidateSize();
+      flatSiteMap?.setView(location, flatSiteMap.getZoom(), { animate: false });
+    });
+    if (!initFlatSiteMap._resizeBound) {
+      initFlatSiteMap._resizeBound = true;
+      window.addEventListener("resize", () => {
+        if (!flatSiteMap || !flatSiteMarker) return;
+        const pos = flatSiteMarker.getLatLng();
+        requestAnimationFrame(() => {
+          flatSiteMap.invalidateSize();
+          flatSiteMap.setView(pos, flatSiteMap.getZoom(), { animate: false });
+        });
+      });
+    }
+  }
+  function slideshowVideos(site) {
+    return [
+      ...resolveOrderedSiteMedia(site.id, "video"),
+      ...resolveOrderedSiteMedia(site.id, "link").filter(isEmbeddableLink),
+    ];
+  }
+
+  function filteredSlideshowVideos(site) {
+    const all = slideshowVideos(site);
+    const yearFilter = state.siteYearFilter;
+    return yearFilter
+      ? all.filter((item) => mediaYearOf(item) === yearFilter)
+      : all;
+  }
+
+  function bindSlideshowSkeleton(stage) {
+    const media = stage?.querySelector("video, iframe");
+    if (!media) return;
+    const markLoaded = () => stage.classList.add("is-loaded");
+    if (media.tagName === "VIDEO") {
+      media.addEventListener("loadeddata", markLoaded, { once: true });
+      media.addEventListener("error", markLoaded, { once: true });
+    } else {
+      media.addEventListener("load", markLoaded, { once: true });
+      media.addEventListener("error", markLoaded, { once: true });
+    }
+  }
+
+  function updateSlideshow(wrap) {
+    const site = resolveSiteById(state.siteId);
+    if (!site) return;
+    const videos = filteredSlideshowVideos(site);
+    const total = videos.length;
+    if (!total) return;
+    const index = Math.min(Math.max(state.siteVideoIndex || 0, 0), total - 1);
+    state.siteVideoIndex = index;
+    const current = videos[index];
+
+    const stage = wrap.querySelector(".gal-slideshow__stage");
+    const slide = videoSlideHtml(current);
+    if (stage && slide) {
+      stage.classList.remove("is-loaded");
+      stage.innerHTML =
+        '<div class="gal-slideshow__skeleton" aria-hidden="true"></div>' + slide;
+      bindSlideshowSkeleton(stage);
+    }
+
+    const metaHtml = renderMediaMetaBlock(current);
+    const oldMeta = wrap.querySelector(".gal-flat-meta");
+    if (oldMeta) {
+      if (metaHtml) oldMeta.outerHTML = metaHtml;
+      else oldMeta.remove();
+    } else if (metaHtml) {
+      wrap
+        .querySelector(".gal-slideshow__controls")
+        ?.insertAdjacentHTML("beforebegin", metaHtml);
+    }
+
+    const counter = wrap.querySelector(".gal-slideshow__counter");
+    if (counter) counter.textContent = `${index + 1} / ${total}`;
+    wrap.dataset.videoTotal = String(total);
+  }
+  function flatGalleryApplies(site) {
+    return (
+      !GALLERY_EMBED &&
+      (site.category === "intangible" || site.category === "natural")
+    );
+  }
+
+  function renderFlatSiteHeaderContent(site) {
+    return `
+      <div class="gal-site-header__copy">
+        <h2 class="gal-site-name">${escapeHtml(site.name)}</h2>
+        <p class="gal-site-desc">${escapeHtml(site.description)}</p>
+      </div>`;
+  }
+  function mediaYearOf(item) {
+    const meta = item.year || item.date || "";
+    if (meta) return String(meta);
+    const fromText = (text) => {
+      const match = String(text || "").match(/\b(19|20)\d{2}\b/);
+      return match ? match[0] : "";
+    };
+    const srcName = String(item.src || "").split("/").pop();
+    return fromText(item.title) || fromText(srcName);
+  }
+  function renderFlatPhotosSection(photos) {
+    const yearFilter = state.siteYearFilter;
+    const UNKNOWN_YEAR = "__year_unknown__";
+    const matches = (item) =>
+      !yearFilter || mediaYearOf(item) === yearFilter;
+    const visiblePhotos = photos.filter(matches);
+    const cardHtml = (item, index) => {
+      const year = mediaYearOf(item);
+      return `
+        <div class="gal-flat-card gal-flat-card--photo" data-year="${escapeAttr(year)}">
+          <button type="button" class="gal-flat-card__media" data-index="${index}" data-flat-type="photo" aria-label="${escapeHtml(item.title)}">
+            ${instagramEmbedOnly(item.src) ? instagramIframeHtml(item.src, "gal-instagram-embed") : facebookEmbedOnly(item.src) ? facebookIframeHtml(item.src, "gal-instagram-embed") : `<img data-src="${escapeHtml(instagramPhotoSrc(item.src))}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy gal-flat-card__img" decoding="async" loading="lazy" ${mediaImgAttrs}${instagramImgExtras(item.src)} />`}
+          </button>
+          ${renderMediaMetaBlock(item)}
+        </div>`;
+    };
+    const groups = new Map();
+    photos.forEach((item, index) => {
+      if (!matches(item)) return;
+      const year = mediaYearOf(item) || UNKNOWN_YEAR;
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push({ item, index });
+    });
+    const sortedYears = [...groups.keys()].sort((a, b) => {
+      if (a === UNKNOWN_YEAR) return 1;
+      if (b === UNKNOWN_YEAR) return -1;
+      return String(b).localeCompare(String(a));
+    });
+    const yearGroups = sortedYears
+      .map((year) => {
+        const entries = groups.get(year);
+        const label =
+          year === UNKNOWN_YEAR ? "Year Unknown" : escapeHtml(year);
+        return `
+        <div class="gal-flat-year-group">
+          <h4 class="gal-flat-year-group__title">${label} <span class="gal-flat-section__count">${entries.length}</span></h4>
+          <div class="gal-flat-photos">${entries.map((entry) => cardHtml(entry.item, entry.index)).join("")}</div>
+        </div>`;
+      })
+      .join("");
+    const filterActive = Boolean(state.siteYearFilter);
+    return `
+      <section class="gal-flat-section gal-flat-section--photos">
+        <h3 class="gal-flat-section__title">Photographs <span class="gal-flat-section__count">${visiblePhotos.length}</span></h3>
+        ${yearGroups}
+        <p class="gal-flat-photos__empty" data-photo-year-empty ${filterActive && !visiblePhotos.length ? "" : "hidden"}>No photographs for this year.</p>
+      </section>`;
+  }
+
+  function videoSlideHtml(item) {
+    if (item.type === "link") {
+      const embed = getLinkEmbed(item.src);
+      if (embed?.embedUrl) {
+        const slideEmbedUrl = embed.embedUrl.replace(/autoplay=1/, "autoplay=0");
+        return `<iframe class="gal-slideshow__embed" src="${escapeHtml(slideEmbedUrl)}" title="${escapeHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
+      }
+      return "";
+    }
+    return `<video class="gal-slideshow__video" controls playsinline preload="metadata" src="${escapeHtml(mediaUrl(item.src))}"></video>`;
+  }
+
+  function renderVideoSlideshow(videos) {
+    const total = videos.length;
+    const index = Math.min(Math.max(state.siteVideoIndex || 0, 0), total - 1);
+    const current = videos[index];
+    const slide = videoSlideHtml(current);
+    if (!slide) return "";
+    return `
+      <section class="gal-flat-section gal-flat-section--videos">
+        <h3 class="gal-flat-section__title">Videos <span class="gal-flat-section__count">${total}</span></h3>
+        <div class="gal-slideshow" data-video-total="${total}">
+          <div class="gal-slideshow__stage"><div class="gal-slideshow__skeleton" aria-hidden="true"></div>${slide}</div>
+          ${renderMediaMetaBlock(current)}
+          <div class="gal-slideshow__controls">
+            <button type="button" class="gal-slideshow__btn" data-video-nav="prev" aria-label="Previous video">&lsaquo; Prev</button>
+            <span class="gal-slideshow__counter">${index + 1} / ${total}</span>
+            <button type="button" class="gal-slideshow__btn" data-video-nav="next" aria-label="Next video">Next &rsaquo;</button>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function audioSourceHost(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }
+
+  function renderTrackCredits(item, lyrics) {
+    const rows = [];
+    const push = (label, valueHtml) => {
+      if (valueHtml) rows.push(`<div class="gap-credits__row"><dt>${escapeHtml(label)}</dt><dd>${valueHtml}</dd></div>`);
+    };
+    const composer = item.author || item.credit || lyrics?.composer || "";
+    push("Composer / Creator", composer ? escapeHtml(composer) : "");
+    const performer = item.performer || item.artist || "";
+    push("Performer", performer ? escapeHtml(performer) : "");
+    const date = item.year || item.date || "";
+    push("Year Created / Published", date ? escapeHtml(date) : "");
+    if (item.sourceUrl) {
+      const host = audioSourceHost(item.sourceUrl);
+      push(
+        "Original Source",
+        `${host ? `<span class="gap-credits__source-name">${escapeHtml(host)}</span> ` : ""}<a class="gap-credits__link" href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">View Original Source</a>`,
+      );
+    }
+    if (!rows.length) return "";
+    return `<div class="gap-credits"><h4 class="gap-credits__title">Recording Information</h4><dl class="gap-credits__list">${rows.join("")}</dl></div>`;
+  }
+
+  function formatLyricLine(line) {
+    return escapeHtml(line).replace(
+      /\*\*([^*]+)\*\*/g,
+      "<strong>$1</strong>",
+    );
+  }
+
+  function renderTrackLyrics(item) {
+    const lyrics =
+      item.lyrics ||
+      (typeof getAudioLyrics === "function" ? getAudioLyrics(item) : null);
+    if (!lyrics?.sections?.length) return { html: "", hasToggle: false };
+
+    const renderSections = (sections) =>
+      sections
+        .map(
+          (section) => `
+          <div class="gap-lyrics__section">
+            ${section.label ? `<h5 class="gap-lyrics__label">${escapeHtml(section.label)}</h5>` : ""}
+            <p class="gap-lyrics__lines">${section.lines
+              .map((line) => formatLyricLine(line))
+              .join("<br>")}</p>
+          </div>`,
+        )
+        .join("");
+
+    const header = `
+      <div class="gap-lyrics__head">
+        <span class="gap-lyrics__eyebrow">Lyrics</span>
+        ${lyrics.note ? `<p class="gap-lyrics__note">${escapeHtml(lyrics.note)}</p>` : ""}
+      </div>`;
+
+    return {
+      html: `<div class="gap-lyrics">${header}<div class="gap-lyrics__scroll">${renderSections(lyrics.sections)}</div></div>`,
+      hasToggle: false,
+    };
+  }
+
+  function renderGapPlayer(item) {
+    return `
+      <div class="gap-player" data-gap-player>
+        <audio preload="metadata" src="${escapeHtml(mediaUrl(item.src))}"></audio>
+        <button type="button" class="gap-player__play" aria-label="Play">
+          <svg class="gap-player__icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="gap-player__icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <span class="gap-player__time gap-player__time--current">0:00</span>
+        <div class="gap-player__progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="gap-player__progress-fill"></div>
+        </div>
+        <span class="gap-player__time gap-player__time--duration">0:00</span>
+        <button type="button" class="gap-player__mute" aria-label="Mute">
+          <svg class="gap-player__icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="gap-player__vol-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="gap-player__icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+        <input type="range" class="gap-player__volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+      </div>`;
+  }
+
+  function renderFlatAudioSection(site, audio) {
+    const tracks = audio
+      .map((item) => {
+        const lyrics = renderTrackLyrics(item);
+        const credits = renderTrackCredits(item, item.lyrics || (typeof getAudioLyrics === "function" ? getAudioLyrics(item) : null));
+        const desc = item.caption ? `<p class="gap-track__desc">${escapeHtml(item.caption)}</p>` : "";
+        return `
+        <article class="gap-track">
+          <header class="gap-track__head">
+            <img data-src="${escapeHtml(site.cover)}" alt="" class="gal-media-img-lazy gap-track__art" decoding="async" loading="lazy" />
+            <div class="gap-track__info">
+              <h4 class="gap-track__title">${escapeHtml(item.title)}</h4>
+              ${desc}
+            </div>
+          </header>
+          ${renderGapPlayer(item)}
+          ${lyrics.html}
+          ${credits}
+        </article>`;
+      })
+      .join("");
+    return `
+      <section class="gal-flat-section gal-flat-section--audio">
+        <h3 class="gal-flat-section__title">Audio Recordings <span class="gal-flat-section__count">${audio.length}</span></h3>
+        <div class="gap-tracks">${tracks}</div>
+      </section>`;
+  }
+
+  function renderFlatSiteView(site) {
+    const photos = resolveOrderedSiteMedia(site.id, "photo");
+    const allVideos = slideshowVideos(site);
+    const allAudio = resolveOrderedSiteMedia(site.id, "audio");
+    const festival = getFestivalForSite(site.id);
+    const sections = [];
+
+    const yearFilter = state.siteYearFilter;
+    const matchesYear = (item) =>
+      !yearFilter || mediaYearOf(item) === yearFilter;
+    const years = [
+      ...new Set(
+        [...photos, ...allVideos, ...allAudio]
+          .map((item) => mediaYearOf(item))
+          .filter(Boolean),
+      ),
+    ].sort((a, b) => String(b).localeCompare(String(a)));
+    const videos = allVideos.filter(matchesYear);
+    const audio = allAudio.filter(matchesYear);
+
+    const yearBar = years.length
+      ? `
+      <div class="gal-flat-year-bar">
+        <label class="gal-flat-year-bar__label" for="gal-site-year-filter">Filter by year</label>
+        <select id="gal-site-year-filter" class="gal-flat-year-filter" data-site-year-filter>
+          <option value="">All years</option>
+          ${years
+            .map(
+              (year) =>
+                `<option value="${escapeAttr(year)}"${year === yearFilter ? " selected" : ""}>${escapeHtml(year)}</option>`,
+            )
+            .join("")}
+        </select>
+      </div>`
+      : "";
+
+    if (photos.length) sections.push(renderFlatPhotosSection(photos));
+    if (videos.length) sections.push(renderVideoSlideshow(videos));
+    if (audio.length) sections.push(renderFlatAudioSection(site, audio));
+    if (festival) {
+      const timelineHtml = renderTimelineView(site);
+      if (timelineHtml) {
+        sections.push(
+          `<section class="gal-flat-section gal-flat-section--timeline">${timelineHtml}</section>`,
+        );
+      }
+    }
+
+    const hasMapCoords =
+      site.category === "natural" &&
+      Number.isFinite(Number(site.lat)) &&
+      Number.isFinite(Number(site.lng));
+
+    return `
+      <div class="gal-view gal-view--site gal-view--site-flat">
+        <div class="gal-site-header gal-site-header--flat${hasMapCoords ? "" : " gal-site-header--flat--solo"}">
+          <div class="gal-site-header__main">
+            ${renderFlatSiteHeaderContent(site)}
+          </div>
+          ${renderAtAGlance(site)}
+        </div>
+        ${yearBar}
+        ${sections.join("")}
+      </div>`;
+  }
   function renderSiteView() {
     const site = resolveSiteById(state.siteId);
     if (!site) return renderCategoryView();
+
+    if (flatGalleryApplies(site)) {
+      return renderFlatSiteView(site);
+    }
 
     const stats = resolveSiteStats(site.id);
     const festival = getFestivalForSite(site.id);
@@ -1279,10 +1926,14 @@
         : "";
 
     if (item.type === "photo") {
-      const photoSrc = escapeHtml(mediaUrl(item.src));
-      const photoImg = GALLERY_EMBED
-        ? `<img src="${photoSrc}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy is-loaded" decoding="async" loading="eager" />`
-        : `<img data-src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy" decoding="async" loading="lazy" />`;
+      const photoSrc = escapeHtml(mediaUrl(instagramPhotoSrc(item.src)));
+      const photoImg = instagramEmbedOnly(item.src)
+        ? instagramIframeHtml(item.src, "gal-instagram-embed")
+        : facebookEmbedOnly(item.src)
+          ? facebookIframeHtml(item.src, "gal-instagram-embed")
+          : GALLERY_EMBED
+          ? `<img src="${photoSrc}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy is-loaded" decoding="async" loading="eager" ${mediaImgAttrs}${instagramImgExtras(item.src)} />`
+          : `<img data-src="${escapeHtml(instagramPhotoSrc(item.src))}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy" decoding="async" loading="lazy" ${mediaImgAttrs}${instagramImgExtras(item.src)} />`;
       return `
         ${adminWrapStart}
         ${adminSelectCheck}
@@ -1903,6 +2554,103 @@
     });
   }
 
+  function formatAudioTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function initGapPlayer(root) {
+    const audio = root.querySelector("audio");
+    if (!audio) return;
+    const playBtn = root.querySelector(".gap-player__play");
+    const playIcon = root.querySelector(".gap-player__icon-play");
+    const pauseIcon = root.querySelector(".gap-player__icon-pause");
+    const muteBtn = root.querySelector(".gap-player__mute");
+    const volIcon = root.querySelector(".gap-player__icon-vol");
+    const muteIcon = root.querySelector(".gap-player__icon-mute");
+    const volume = root.querySelector(".gap-player__volume");
+    const progress = root.querySelector(".gap-player__progress");
+    const fill = root.querySelector(".gap-player__progress-fill");
+    const currentEl = root.querySelector(".gap-player__time--current");
+    const durationEl = root.querySelector(".gap-player__time--duration");
+
+    const syncPlayState = () => {
+      const playing = !audio.paused && !audio.ended;
+      playIcon.hidden = playing;
+      pauseIcon.hidden = !playing;
+      playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    };
+
+    playBtn?.addEventListener("click", () => {
+      if (audio.paused) void audio.play();
+      else audio.pause();
+    });
+
+    audio.addEventListener("play", () => {
+      syncPlayState();
+      document.querySelectorAll(".gap-player audio").forEach((other) => {
+        if (other !== audio) other.pause();
+      });
+    });
+    audio.addEventListener("pause", syncPlayState);
+    audio.addEventListener("ended", syncPlayState);
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = formatAudioTime(audio.duration);
+    });
+    audio.addEventListener("timeupdate", () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      if (fill) fill.style.width = `${pct}%`;
+      if (progress) progress.setAttribute("aria-valuenow", String(Math.round(pct)));
+      currentEl.textContent = formatAudioTime(audio.currentTime);
+    });
+
+    const seekTo = (clientX) => {
+      if (!audio.duration) return;
+      const rect = progress.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    };
+    let seeking = false;
+    progress?.addEventListener("pointerdown", (e) => {
+      seeking = true;
+      seekTo(e.clientX);
+      progress.setPointerCapture?.(e.pointerId);
+    });
+    progress?.addEventListener("pointermove", (e) => {
+      if (seeking) seekTo(e.clientX);
+    });
+    progress?.addEventListener("pointerup", () => {
+      seeking = false;
+    });
+    progress?.addEventListener("keydown", (e) => {
+      if (!audio.duration) return;
+      if (e.key === "ArrowRight") audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+      if (e.key === "ArrowLeft") audio.currentTime = Math.max(0, audio.currentTime - 5);
+    });
+
+    volume?.addEventListener("input", () => {
+      audio.volume = Number(volume.value);
+      audio.muted = audio.volume === 0;
+    });
+    muteBtn?.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      if (volume) volume.value = audio.muted ? "0" : String(audio.volume || 1);
+    });
+    audio.addEventListener("volumechange", () => {
+      const muted = audio.muted || audio.volume === 0;
+      volIcon.hidden = muted;
+      muteIcon.hidden = !muted;
+      muteBtn.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    });
+  }
+
+  function bindGapAudio(container) {
+    container.querySelectorAll("[data-gap-player]").forEach(initGapPlayer);
+
+  }
   function bindViewEvents(container) {
     container.querySelectorAll("[data-category]").forEach((btn) => {
       btn.addEventListener("click", () => goCategory(btn.dataset.category));
@@ -1949,7 +2697,7 @@
           }
           return;
         }
-        openMediaItem(parseInt(btn.dataset.index, 10));
+        openMediaItem(parseInt(btn.dataset.index, 10), btn.dataset.flatType);
       });
     });
 
@@ -1960,6 +2708,22 @@
         });
       });
     });
+
+    container.querySelectorAll("[data-video-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wrap = btn.closest(".gal-slideshow");
+        if (!wrap) return;
+        const total = parseInt(wrap.dataset.videoTotal || "0", 10);
+        if (!total) return;
+        const dir = btn.dataset.videoNav === "prev" ? -1 : 1;
+        state.siteVideoIndex =
+          ((state.siteVideoIndex || 0) + dir + total) % total;
+        updateSlideshow(wrap);
+      });
+    });
+
+    const slideStage = container.querySelector(".gal-slideshow__stage");
+    if (slideStage) bindSlideshowSkeleton(slideStage);
 
     container.querySelectorAll("[data-media-page]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1982,6 +2746,18 @@
     bindEmbedThumbnails(container);
     bindMediaReorder(container);
     bindBreadcrumb(container);
+    bindGapAudio(container);
+    container.querySelectorAll("[data-flat-type]").forEach((btn) => {
+      btn.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        openMediaItem(parseInt(btn.dataset.index, 10), btn.dataset.flatType);
+      });
+    });
+    container
+      .querySelector("[data-site-year-filter]")
+      ?.addEventListener("change", (event) => {
+        setState({ siteYearFilter: event.target.value });
+      });
     bindGallerySiteAdmin(container);
     bindGalleryMediaAdmin(container);
   }
@@ -2194,14 +2970,21 @@
     // to prevent duplicate event handling and blinking
   }
 
-  function openMediaItem(index) {
+  function openMediaItem(index, flatType) {
     const typeMap = {
       photos: "photo",
       videos: "video",
       links: "link",
       recordings: "audio",
     };
-    const type = typeMap[state.folder];
+    const flatTypeMap = {
+      photo: "photo",
+      video: "video",
+      audio: "audio",
+    };
+    const type = flatType
+      ? flatTypeMap[flatType]
+      : typeMap[state.folder];
     const items = resolveOrderedSiteMedia(state.siteId, type);
     const item = items[index];
     if (!item) return;
@@ -2249,6 +3032,29 @@
       return parts.join("");
     }
 
+    if (item.type === "photo") {
+      if (item.caption) {
+        parts.push(
+          `<p class="gal-lightbox-citation__figure"><span class="gal-lightbox-citation__label">Photograph Caption:</span> ${escapeHtml(item.caption)}</p>`,
+        );
+      }
+      if (item.author || item.credit) {
+        parts.push(
+          `<p class="gal-lightbox-citation__source"><span class="gal-lightbox-citation__label">Photographer/Publisher:</span> ${linkifyCitation(item.author || item.credit)}.</p>`,
+        );
+      }
+      const taken = item.year || item.date || "";
+      parts.push(
+        `<p class="gal-lightbox-citation__event"><span class="gal-lightbox-citation__label">Date Taken:</span> ${escapeHtml(taken || "Year Unknown")}.</p>`,
+      );
+      if (item.sourceUrl) {
+        parts.push(
+          `<p class="gal-lightbox-citation__source"><span class="gal-lightbox-citation__label">Source:</span> <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceUrl)}</a></p>`,
+        );
+      }
+      return parts.join("");
+    }
+
     if (item.caption) {
       parts.push(
         `<p class="gal-lightbox-citation__figure"><span class="gal-lightbox-citation__label">Figure:</span> ${escapeHtml(item.caption)}</p>`,
@@ -2287,7 +3093,7 @@
           <div class="gal-lyrics-section">
             ${section.label ? `<h4 class="gal-lyrics-section__label">${escapeHtml(section.label)}</h4>` : ""}
             <p class="gal-lyrics-section__lines">${section.lines
-              .map((line) => escapeHtml(line))
+              .map((line) => formatLyricLine(line))
               .join("<br>")}</p>
           </div>`,
       )
@@ -2318,7 +3124,11 @@
     const site = resolveSiteById(state.siteId);
 
     if (item.type === "photo") {
-      media.innerHTML = `<div class="gal-lightbox-player-wrap"><img src="${escapeHtml(mediaUrl(item.src))}" alt="${escapeHtml(item.title)}" decoding="async" />${renderPlayerCreditOverlay(item)}</div>`;
+      media.innerHTML = instagramEmbedOnly(item.src)
+        ? `<div class="gal-lightbox-player-wrap">${instagramIframeHtml(item.src, "gal-instagram-embed gal-instagram-embed--lightbox")}</div>${renderPlayerCreditOverlay(item)}`
+        : facebookEmbedOnly(item.src)
+          ? `<div class="gal-lightbox-player-wrap">${facebookIframeHtml(item.src, "gal-instagram-embed gal-instagram-embed--lightbox")}</div>${renderPlayerCreditOverlay(item)}`
+          : `<div class="gal-lightbox-player-wrap"><img src="${escapeHtml(mediaUrl(instagramPhotoSrc(item.src)))}" alt="${escapeHtml(item.title)}" decoding="async" ${mediaImgAttrs}${instagramImgExtras(item.src)} />${renderPlayerCreditOverlay(item)}</div>`;
     } else if (item.type === "audio") {
       const lyricsHtml = renderAudioLyrics(item);
       media.innerHTML = `
@@ -2447,15 +3257,9 @@
       "gal-panel--timeline",
       state.step === "media" && state.folder === "timeline",
     );
-    
-    // Scroll to top when rendering site or media view
-    if (state.step === "site" || state.step === "media") {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
-    
+
     bindViewEvents(panel);
+    initFlatSiteMap();
   }
 
   function initLightbox() {

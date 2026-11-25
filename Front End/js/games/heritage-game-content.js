@@ -894,7 +894,7 @@ const MatiHeritageGameContent = (() => {
       // Check if cover is a site map
       const coverIsMap = isSiteMapAsset(site.cover);
       // Use first regular photo, or cover if it's not a map, or first photo as last resort
-      const img = regularPhotos[0] || (!coverIsMap ? site.cover : "") || site.photos?.[0] || "";
+      const img = regularPhotos[0] || (!coverIsMap ? site.cover : "") || "";
       return {
         id: site.id,
         name: shortenName(site.name),
@@ -903,7 +903,7 @@ const MatiHeritageGameContent = (() => {
         img,
         fact: site.fact,
       };
-    });
+    }).filter((item) => item.img);
   }
 
   function buildSlideSites(pool, rng) {
@@ -914,7 +914,7 @@ const MatiHeritageGameContent = (() => {
       // Check if cover is a site map
       const coverIsMap = isSiteMapAsset(site.cover);
       // Use random regular photo, or cover if it's not a map, or first photo as last resort
-      const src = rng.pickOne(regularPhotos) || (!coverIsMap ? site.cover : "") || site.photos?.[0] || "";
+      const src = rng.pickOne(regularPhotos) || (!coverIsMap ? site.cover : "") || "";
       return {
         id: site.id,
         name: site.name,
@@ -922,7 +922,7 @@ const MatiHeritageGameContent = (() => {
         src,
         description: site.description || site.fact,
       };
-    });
+    }).filter((item) => item.src);
   }
 
   function buildSpotHotspots(rng, count = 5) {

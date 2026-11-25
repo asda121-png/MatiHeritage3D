@@ -22,6 +22,11 @@ const MatiAuth = (() => {
   }
 
   function normalizeUsername(username) {
+    // Keep original case for display, but normalize for uniqueness checks
+    return username.trim();
+  }
+
+  function normalizeUsernameForCheck(username) {
     return username.trim().toLowerCase();
   }
 
@@ -107,7 +112,7 @@ const MatiAuth = (() => {
 
   function checkRegistrationAvailability(email, username) {
     const cleanEmail = normalizeEmail(email);
-    const cleanUsername = normalizeUsername(username);
+    const cleanUsername = normalizeUsernameForCheck(username);
     const users = readUsers();
 
     if (cleanEmail && users.some((user) => user.email === cleanEmail)) {
@@ -120,7 +125,7 @@ const MatiAuth = (() => {
 
     if (
       cleanUsername &&
-      users.some((user) => user.username === cleanUsername)
+      users.some((user) => normalizeUsernameForCheck(user.username) === cleanUsername)
     ) {
       return {
         ok: false,
@@ -150,11 +155,8 @@ const MatiAuth = (() => {
             "Registration is not available. Check Supabase configuration.",
         };
       }
-      if (result.ok && result.user) {
+      if (result.ok && result.user && result.session) {
         setSession(result.user, remember);
-        if (localStorage.getItem("totalHeritagePoints") === null) {
-          localStorage.setItem("totalHeritagePoints", "0");
-        }
         if (typeof MatiHeritagePoints !== "undefined") {
           await MatiHeritagePoints.hydrateFromCloud?.();
           void MatiHeritagePoints.syncToCloud();
@@ -181,11 +183,9 @@ const MatiAuth = (() => {
     const cleanUsername = normalizeUsername(username);
     const cleanEmail = normalizeEmail(email);
 
-    if (!/^[a-z0-9._-]{3,24}$/.test(cleanUsername)) {
-      return {
-        ok: false,
-        message: "Username must be 3–24 characters (letters, numbers, . _ -).",
-      };
+    // Allow any username format - just check it's not empty
+    if (!cleanUsername) {
+      return { ok: false, message: "Username is required." };
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -214,16 +214,8 @@ const MatiAuth = (() => {
 
     users.push(newUser);
     writeUsers(users);
-    setSession(newUser, remember);
 
-    if (localStorage.getItem("totalHeritagePoints") === null) {
-      localStorage.setItem("totalHeritagePoints", "0");
-    }
-    if (typeof MatiHeritagePoints !== "undefined") {
-      void MatiHeritagePoints.syncToCloud();
-    }
-
-    return { ok: true, user: newUser };
+    return { ok: true, user: newUser, needsVerification: true };
   }
 
   async function login(identifier, password, remember = true) {
@@ -237,9 +229,6 @@ const MatiAuth = (() => {
       }
       if (result.ok && result.user) {
         setSession(result.user, remember);
-        if (localStorage.getItem("totalHeritagePoints") === null) {
-          localStorage.setItem("totalHeritagePoints", "0");
-        }
         if (typeof MatiHeritagePoints !== "undefined") {
           await MatiHeritagePoints.hydrateFromCloud?.();
           void MatiHeritagePoints.syncToCloud();
@@ -331,7 +320,32 @@ const MatiAuth = (() => {
 
   function getAvatarUrl(username) {
     const key = normalizeUsername(username || "");
-    if (!key) return "https://i.pravatar.cc/150?u=guest";
+    // Facebook-style default avatar (silhouette) - create canvas-based avatar
+    const canvas = document.createElement("canvas");
+    canvas.width = 100;
+    canvas.height = 100;
+    const ctx = canvas.getContext("2d");
+    
+    // Draw background circle
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.arc(50, 50, 50, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Draw head
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.arc(50, 35, 20, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Draw body
+    ctx.beginPath();
+    ctx.ellipse(50, 80, 30, 25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    
+    const defaultAvatar = canvas.toDataURL("image/png");
+    
+    if (!key) return defaultAvatar;
 
     // Check session first for Supabase users
     const session = getSession();
@@ -342,7 +356,7 @@ const MatiAuth = (() => {
     const user = readUsers().find((entry) => entry.username === key);
     if (user?.avatarUrl) return user.avatarUrl;
 
-    return `https://i.pravatar.cc/150?u=${encodeURIComponent(key)}`;
+    return defaultAvatar;
   }
 
   async function updateProfile(payload) {
@@ -385,11 +399,12 @@ const MatiAuth = (() => {
       return { ok: false, message: "Please enter a display name." };
     }
 
-    if (!/^[a-z0-9._-]{3,24}$/.test(cleanUsername)) {
+    // Allow any username format - just check it's not empty
+    if (!cleanUsername) {
       return {
         ok: false,
         field: "username",
-        message: "Username must be 3–24 characters (letters, numbers, . _ -).",
+        message: "Username is required.",
       };
     }
 

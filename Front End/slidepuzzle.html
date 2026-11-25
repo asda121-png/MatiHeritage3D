@@ -1576,6 +1576,8 @@
                 <th scope="col">Difficulty</th>
                 <th scope="col">Grid</th>
                 <th scope="col">Tiles</th>
+                <th scope="col">Time</th>
+                <th scope="col">Points</th>
                 <th scope="col">Good for</th>
               </tr>
             </thead>
@@ -1584,18 +1586,24 @@
                 <th scope="row">Easy</th>
                 <td>3 × 3</td>
                 <td>8</td>
+                <td>3:00</td>
+                <td>100</td>
                 <td>A short, relaxed game</td>
               </tr>
               <tr>
                 <th scope="row">Medium</th>
                 <td>4 × 4</td>
                 <td>15</td>
+                <td>5:00</td>
+                <td>150</td>
                 <td>A balanced game</td>
               </tr>
               <tr>
                 <th scope="row">Hard</th>
                 <td>6 × 6</td>
                 <td>35</td>
+                <td>8:00</td>
+                <td>200</td>
                 <td>For a bigger challenge</td>
               </tr>
             </tbody>
@@ -2460,16 +2468,6 @@
 
           if (typeof MatiHeritagePoints !== "undefined") {
             void MatiHeritagePoints.add(totalEarned);
-          } else {
-            let currentTotal = parseInt(
-              localStorage.getItem("totalHeritagePoints") || "0",
-            );
-            localStorage.setItem(
-              "totalHeritagePoints",
-              currentTotal + totalEarned,
-            );
-            const ptsEl = document.getElementById("header-total-points");
-            if (ptsEl) ptsEl.textContent = currentTotal + totalEarned;
           }
 
           pendingWinScore = 0;

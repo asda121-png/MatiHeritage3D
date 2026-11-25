@@ -22,9 +22,12 @@ const MatiSupabaseAuth = (() => {
   }
 
   function normalizeUsername(username) {
-    return String(username || "")
-      .trim()
-      .toLowerCase();
+    // Keep original case for display, but normalize for uniqueness checks
+    return String(username || "").trim();
+  }
+
+  function normalizeUsernameForCheck(username) {
+    return String(username || "").trim().toLowerCase();
   }
 
   function friendlyAuthError(error) {
@@ -47,7 +50,7 @@ const MatiSupabaseAuth = (() => {
     if (!enabled()) return { ok: true };
 
     const cleanEmail = normalizeEmail(email);
-    const cleanUsername = normalizeUsername(username);
+    const cleanUsername = normalizeUsernameForCheck(username);
     const sb = client();
     if (!sb) return { ok: true };
 
@@ -73,7 +76,7 @@ const MatiSupabaseAuth = (() => {
       const { data: usernameMatch, error: usernameError } = await sb
         .from("profiles")
         .select("id")
-        .eq("username", cleanUsername)
+        .ilike("username", cleanUsername)
         .maybeSingle();
 
       if (usernameError) {
@@ -108,11 +111,9 @@ const MatiSupabaseAuth = (() => {
       };
     }
 
-    if (!/^[a-z0-9._-]{3,24}$/.test(cleanUsername)) {
-      return {
-        ok: false,
-        message: "Username must be 3–24 characters (letters, numbers, . _ -).",
-      };
+    // Allow any username format - just check it's not empty
+    if (!cleanUsername) {
+      return { ok: false, message: "Username is required." };
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -134,6 +135,7 @@ const MatiSupabaseAuth = (() => {
         data: {
           username: cleanUsername,
         },
+        emailRedirectTo: emailConfirmationRedirectUrl(),
       },
     });
 
@@ -287,8 +289,9 @@ const MatiSupabaseAuth = (() => {
       username:
         profile?.username || meta.username || session.user.email?.split("@")[0],
       email: profile?.email || session.user.email,
-      avatarUrl: profile?.avatar_url || null,
+      avatarUrl: profile?.avatar_url || meta.avatar_url || meta.picture || null,
       role: profile?.role || null,
+      displayName: meta.name || meta.full_name || profile?.display_name || null,
       loggedInAt: session.user.last_sign_in_at || new Date().toISOString(),
     };
   }
@@ -302,6 +305,16 @@ const MatiSupabaseAuth = (() => {
     if (cfg.passwordResetRedirect) return cfg.passwordResetRedirect;
     const path = window.location.pathname.replace(/[^/]*$/, "");
     return `${window.location.origin}${path}reset-password.html`;
+  }
+
+  function emailConfirmationRedirectUrl() {
+    const cfg = window.MATI_SUPABASE_CONFIG || {};
+    if (cfg.emailConfirmationRedirect) {
+      const path = window.location.pathname.replace(/[^/]*$/, "");
+      return `${window.location.origin}${path}${cfg.emailConfirmationRedirect}`;
+    }
+    const path = window.location.pathname.replace(/[^/]*$/, "");
+    return `${window.location.origin}${path}login.html`;
   }
 
   function googleSignInEnabled() {
@@ -391,14 +404,7 @@ const MatiSupabaseAuth = (() => {
     const cleanUsername = normalizeUsername(username);
     if (!cleanUsername) return { ok: true };
 
-    if (!/^[a-z0-9._-]{3,24}$/.test(cleanUsername)) {
-      return {
-        ok: false,
-        field: "username",
-        message: "Username must be 3–24 characters (letters, numbers, . _ -).",
-      };
-    }
-
+    // Allow any username format - just check it's not empty
     const sb = client();
     if (!sb) return { ok: true };
 
@@ -457,10 +463,20 @@ const MatiSupabaseAuth = (() => {
       return availability;
     }
 
-    const { data, error } = await sb.rpc("update_player_profile", {
-      p_username: cleanUsername,
-      p_display_name: cleanDisplay,
-    });
+    // Update profile directly to preserve case
+    console.log("Updating username to:", cleanUsername, "(original case)");
+    const { data, error } = await sb
+      .from("profiles")
+      .update({
+        username: cleanUsername,
+        display_name: cleanDisplay,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId)
+      .select("username, email, heritage_points, display_name")
+      .single();
+
+    console.log("Database returned username:", data?.username);
 
     if (error) {
       const message = String(error.message || "Could not update profile.");
@@ -470,7 +486,7 @@ const MatiSupabaseAuth = (() => {
       return { ok: false, message };
     }
 
-    const profile = Array.isArray(data) ? data[0] : data;
+    const profile = data;
     const points = Math.max(0, Number(profile?.heritage_points) || 0);
 
     // Update auth metadata BEFORE syncing points to ensure new username is used
@@ -517,12 +533,97 @@ const MatiSupabaseAuth = (() => {
     if (!sb) return null;
 
     const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    
+    console.log("completeOAuthRedirect called with params:", Object.fromEntries(params));
+    console.log("Hash params:", Object.fromEntries(hashParams));
+    console.log("Window location hash:", window.location.hash);
+    
     if (params.get("oauth") !== "1") return null;
 
-    const { data, error } = await sb.auth.getSession();
-    if (error || !data?.session?.user) return null;
+    // Check if we have actual OAuth data in hash or query params
+    const hasOAuthData = params.get("code") || 
+                        hashParams.get("access_token") || 
+                        hashParams.get("refresh_token") ||
+                        params.get("access_token") ||
+                        params.get("refresh_token");
+    
+    console.log("OAuth data check:", { hasOAuthData, hashAccessToken: !!hashParams.get("access_token"), paramAccessToken: !!params.get("access_token") });
+    
+    // If no OAuth data, this is just the initial page load - don't try to complete
+    if (!hasOAuthData) {
+      console.log("No OAuth data found - this is initial page load, not OAuth callback");
+      return null;
+    }
+
+    // Try to get session - Supabase should handle OAuth tokens automatically
+    let { data, error } = await sb.auth.getSession();
+    console.log("OAuth session check:", { hasSession: !!data?.session, hasUser: !!data?.session?.user, error });
+    
+    // If no session, try to exchange code for session (OAuth callback)
+    if (!data?.session?.user) {
+      const code = params.get("code") || hashParams.get("code");
+      if (code) {
+        console.log("Found OAuth code, attempting to exchange for session...");
+        const { data: sessionData, error: sessionError } = await sb.auth.exchangeCodeForSession(code);
+        console.log("Exchange code result:", { hasSession: !!sessionData?.session, hasUser: !!sessionData?.session?.user, error: sessionError });
+        if (sessionData?.session) {
+          data = sessionData;
+          error = sessionError;
+        }
+      }
+    }
+    
+    if (error || !data?.session?.user) {
+      console.error("OAuth session failed:", error);
+      return null;
+    }
 
     await revokeOtherSessions();
+
+    // Ensure profile exists with Google user data
+    const user = data.session.user;
+    const meta = user.user_metadata || {};
+    const email = user.email;
+    const username = meta.username || email?.split("@")[0] || "user";
+    const avatarUrl = meta.avatar_url || meta.picture || null;
+    const displayName = meta.name || meta.full_name || username;
+
+    // Check if profile exists
+    const { data: existingProfile } = await sb
+      .from("profiles")
+      .select("id, username, avatar_url, display_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!existingProfile) {
+      // Create profile for new Google user
+      const { error: profileError } = await sb.from("profiles").insert({
+        id: user.id,
+        username: username,
+        email: email,
+        avatar_url: avatarUrl,
+        display_name: displayName,
+        heritage_points: 0,
+        created_at: new Date().toISOString(),
+      });
+
+      if (profileError) {
+        console.warn("Failed to create profile for Google user:", profileError);
+      }
+    } else {
+      // Update existing profile with Google data if missing
+      const updates = {};
+      if (!existingProfile.avatar_url && avatarUrl) {
+        updates.avatar_url = avatarUrl;
+      }
+      if (!existingProfile.display_name && displayName) {
+        updates.display_name = displayName;
+      }
+      if (Object.keys(updates).length > 0) {
+        await sb.from("profiles").update(updates).eq("id", user.id);
+      }
+    }
 
     const appUser = await getSession();
     return {
@@ -758,7 +859,7 @@ const MatiSupabaseAuth = (() => {
 
     const { data, error } = await sb
       .from("profiles")
-      .select("username, email, created_at, heritage_points, avatar_url")
+      .select("username, email, created_at, heritage_points, avatar_url, role")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -773,6 +874,7 @@ const MatiSupabaseAuth = (() => {
       createdAt: profile.created_at || null,
       points: profile.heritage_points || 0,
       avatarUrl: profile.avatar_url || null,
+      role: profile.role || null,
     }));
   }
 

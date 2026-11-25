@@ -354,10 +354,57 @@ const MatiHeritageData = (() => {
     if (!Array.isArray(sitesArray)) return sitesArray;
 
     const built = await loadBuiltSites();
+    
+    // Load media for built sites from database
+    let builtMedia = [];
+    if (supabaseEnabled()) {
+      try {
+        const allMedia = await MatiSupabaseApi.listMedia();
+        const builtSiteIds = new Set(built.map((site) => site.id));
+        builtMedia = (allMedia || []).filter((item) => 
+          builtSiteIds.has(item.siteId) && item.type === "photo"
+        );
+      } catch (error) {
+        console.warn("MatiHeritageData: Supabase built media load failed", error);
+      }
+    }
+
+    // Group media by site ID
+    const mediaBySiteId = new Map();
+    builtMedia.forEach((item) => {
+      if (!mediaBySiteId.has(item.siteId)) {
+        mediaBySiteId.set(item.siteId, []);
+      }
+      mediaBySiteId.get(item.siteId).push(item);
+    });
+
     built.forEach((remote) => {
       const local = sitesArray.find((site) => site.id === remote.id);
       if (!local) return;
       applyTo3dExploreSite(local, remote);
+      
+      // Replace hardcoded photos with database media
+      const siteMedia = mediaBySiteId.get(remote.id) || [];
+      if (siteMedia.length) {
+        // Sort by sortOrder only - preserve database order
+        siteMedia.sort((a, b) => 
+          (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0)
+        );
+        
+        // Extract photo URLs from media items
+        const photoUrls = siteMedia
+          .map((item) => item.src)
+          .filter(Boolean);
+        
+        if (photoUrls.length) {
+          local.photos = photoUrls;
+          // Update cover image if available
+          if (photoUrls[0] && !local.image) {
+            local.image = photoUrls[0];
+          }
+        }
+      }
+      
       const modelPath = String(remote.modelSrc || local.modelSrc || "");
       local.available = /\.glb$/i.test(modelPath);
     });

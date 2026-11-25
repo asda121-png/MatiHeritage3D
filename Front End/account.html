@@ -25,7 +25,7 @@
       .account-page {
         flex-grow: 1;
         min-height: 115vh;
-        background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+        background: #f4f4f4;
         padding: 1.5rem;
         display: flex;
         align-items: center;
@@ -422,7 +422,7 @@
                     <img
                       id="account-avatar"
                       class="account-profile__avatar"
-                      src="https://i.pravatar.cc/150?u=guest"
+                      src=""
                       alt="Your avatar"
                     />
                     <label
@@ -671,6 +671,204 @@
         const avatar = document.getElementById("account-avatar");
         const avatarUpload = document.getElementById("account-avatar-upload");
 
+        // Check for password setup parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const setupPassword = urlParams.get("setup") === "password";
+        const redirectTarget = urlParams.get("redirect") || "game.html";
+        
+        // If setup=password, show password setup section
+        if (setupPassword) {
+          // Hide current password field (not needed for Google users)
+          const currentPasswordField = document.querySelector("label[for='account-edit-current-password']")?.closest(".account-field");
+          if (currentPasswordField) currentPasswordField.style.display = "none";
+          
+          // Update labels for first-time password setup
+          const newPasswordLabel = document.querySelector("label[for='account-edit-new-password']");
+          const confirmPasswordLabel = document.querySelector("label[for='account-edit-confirm-password']");
+          if (newPasswordLabel) newPasswordLabel.textContent = "Create Password";
+          if (confirmPasswordLabel) confirmPasswordLabel.textContent = "Confirm Password";
+          
+          // Update placeholders
+          const newPasswordInput = document.getElementById("account-edit-new-password");
+          const confirmPasswordInput = document.getElementById("account-edit-confirm-password");
+          if (newPasswordInput) newPasswordInput.placeholder = "At least 6 characters";
+          if (confirmPasswordInput) confirmPasswordInput.placeholder = "Re-enter password";
+          
+          // Make both password fields full-width for consistency
+          const newPasswordField = newPasswordInput?.closest(".account-field");
+          const confirmPasswordField = confirmPasswordInput?.closest(".account-field");
+          if (newPasswordField) newPasswordField.classList.add("full-width");
+          if (confirmPasswordField) confirmPasswordField.classList.add("full-width");
+          
+          // Show setup message
+          showProfileAlert("Welcome! Please create a password for your account to also use email sign-in.", "success");
+        }
+
+        // Add click-to-view for avatar with lightbox
+        function showAvatarLightbox(imageUrl) {
+          const lightbox = document.createElement("div");
+          lightbox.className = "avatar-lightbox";
+          
+          lightbox.innerHTML = `
+            <div class="avatar-lightbox__backdrop"></div>
+            <div class="avatar-lightbox__content">
+              <div class="avatar-lightbox__image-wrapper">
+                <img id="lightbox-avatar-img" alt="Avatar" class="avatar-lightbox__image" />
+              </div>
+              <button class="avatar-lightbox__close" aria-label="Close">&times;</button>
+            </div>
+          `;
+
+          const style = document.createElement("style");
+          style.textContent = `
+            .avatar-lightbox {
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              z-index: 9999;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 20px;
+            }
+            .avatar-lightbox__backdrop {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background: rgba(0, 0, 0, 0.6);
+              backdrop-filter: blur(6px);
+            }
+            .avatar-lightbox__content {
+              position: relative;
+              z-index: 1;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .avatar-lightbox__image-wrapper {
+              position: relative;
+              width: 260px;
+              height: 260px;
+              border-radius: 50%;
+              overflow: hidden;
+              border: 2px solid rgba(255, 255, 255, 0.2);
+            }
+            .avatar-lightbox__image {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              display: block;
+            }
+            .avatar-lightbox__close {
+              position: absolute;
+              top: -14px;
+              right: -14px;
+              width: 44px;
+              height: 44px;
+              border: none;
+              background: #fff;
+              border-radius: 50%;
+              font-size: 24px;
+              line-height: 1;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+              color: #2d3748;
+              font-weight: 400;
+              z-index: 2;
+            }
+            @media (max-width: 480px) {
+              .avatar-lightbox__close {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                top: -12px;
+                right: -12px;
+              }
+            }
+            @media (max-width: 768px) {
+              .avatar-lightbox__image-wrapper {
+                width: 220px;
+                height: 220px;
+              }
+            }
+            @media (max-width: 480px) {
+              .avatar-lightbox__image-wrapper {
+                width: 180px;
+                height: 180px;
+              }
+              .avatar-lightbox__close {
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+              }
+            }
+          `;
+          document.head.appendChild(style);
+
+          const closeLightbox = () => {
+            lightbox.remove();
+            style.remove();
+          };
+
+          lightbox.querySelector(".avatar-lightbox__backdrop").addEventListener("click", closeLightbox);
+          lightbox.querySelector(".avatar-lightbox__close").addEventListener("click", closeLightbox);
+
+          const handleEscape = (e) => {
+            if (e.key === "Escape") {
+              closeLightbox();
+              document.removeEventListener("keydown", handleEscape);
+            }
+          };
+          document.addEventListener("keydown", handleEscape);
+
+          document.body.appendChild(lightbox);
+
+          // Load and display the image
+          const img = document.getElementById("lightbox-avatar-img");
+          if (img) {
+            img.onload = () => {
+              console.log("Avatar image loaded successfully");
+            };
+            img.onerror = (e) => {
+              console.error("Avatar image failed to load:", e);
+              // Fallback: show a placeholder
+              img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f0f0f0'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' fill='%23999'%3EImage not available%3C/text%3E%3C/svg%3E";
+            };
+            img.src = imageUrl;
+          }
+        }
+
+        if (avatar) {
+          console.log("Account avatar found:", avatar);
+          avatar.addEventListener("click", (event) => {
+            console.log("Account avatar clicked!", {
+              avatarSrc: avatar.src,
+              eventTarget: event.target,
+              currentTarget: event.currentTarget,
+            });
+            event.preventDefault();
+            event.stopPropagation();
+            const avatarUrl = avatar.src;
+            console.log("Avatar URL to display:", avatarUrl);
+            if (avatarUrl) {
+              console.log("Showing lightbox for:", avatarUrl);
+              showAvatarLightbox(avatarUrl);
+            } else {
+              console.log("No avatar URL found");
+            }
+          });
+          avatar.style.cursor = "pointer";
+        } else {
+          console.log("Account avatar element not found!");
+        }
+
         if (usernameInput) {
           usernameInput.value = session.username || "";
         }
@@ -709,13 +907,10 @@
               setUsernameHint(result.message, "error");
               return;
             }
-            if (/^[a-z0-9._-]{3,24}$/i.test(value)) {
+            if (value) {
               setUsernameHint("Username is available.", "ok");
             } else {
-              setUsernameHint(
-                "Use 3–24 characters: letters, numbers, . _ -",
-                "error",
-              );
+              setUsernameHint("", "error");
             }
           }, 320);
         });
@@ -737,18 +932,19 @@
           }
 
           if (isChangingPassword) {
-            if (!currentPassword) {
+            // For password setup (Google users), don't require current password
+            if (!setupPassword && !currentPassword) {
               showProfileAlert(
                 "Please enter your current password to set a new one.",
               );
               return;
             }
             if (newPassword.length < 6) {
-              showProfileAlert("New password must be at least 6 characters.");
+              showProfileAlert("Password must be at least 6 characters.");
               return;
             }
             if (newPassword !== confirmPassword) {
-              showProfileAlert("New passwords do not match.");
+              showProfileAlert("Passwords do not match.");
               return;
             }
           }
@@ -756,10 +952,18 @@
           if (saveBtn) saveBtn.disabled = true;
 
           if (isChangingPassword) {
-            const passResult = await MatiAuth.updatePasswordWithCurrent(
-              currentPassword,
-              newPassword,
-            );
+            let passResult;
+            if (setupPassword) {
+              // For Google users setting up password for first time
+              passResult = await MatiSupabaseAuth.createPasswordForLinkedAccount(newPassword);
+            } else {
+              // For existing users changing password
+              passResult = await MatiAuth.updatePasswordWithCurrent(
+                currentPassword,
+                newPassword,
+              );
+            }
+            
             if (!passResult.ok) {
               showProfileAlert(
                 passResult.message || "Could not update password.",
@@ -768,7 +972,7 @@
               return;
             }
             // Password updated, now update profile.
-            showProfileAlert("Password updated successfully.", "success");
+            showProfileAlert("Password set successfully.", "success");
           }
 
           const result = await MatiAuth.updateProfile({
@@ -786,12 +990,16 @@
             return;
           }
 
-          showProfileAlert(
-            isChangingPassword
-              ? "Profile and password updated."
-              : "Profile updated successfully.",
-            "success",
-          );
+          let successMessage;
+          if (isChangingPassword) {
+            successMessage = "Profile and password updated.";
+          } else if (setupPassword) {
+            successMessage = "Password set successfully!";
+          } else {
+            successMessage = "Username updated successfully.";
+          }
+          
+          showProfileAlert(successMessage, "success");
 
           // Update username display
           const usernameDisplay = document.getElementById(
@@ -801,7 +1009,22 @@
             usernameDisplay.textContent = result.user.username;
           }
 
+          // Update header username immediately
+          const headerUsername = document.querySelector(".site-profile__name, .visitor-auth-name, [data-username]");
+          if (headerUsername) {
+            headerUsername.textContent = result.user.username;
+          }
+
+          // Also update any username displays in the header
+          document.querySelectorAll("[data-username]").forEach(el => {
+            el.textContent = result.user.username;
+          });
+
           if (typeof MatiVisitorAuth !== "undefined") {
+            // Update username display immediately
+            if (MatiVisitorAuth.updateUsernameDisplay) {
+              MatiVisitorAuth.updateUsernameDisplay(result.user.username);
+            }
             void MatiVisitorAuth.refresh();
           }
 
@@ -814,7 +1037,13 @@
             // This ensures the new username appears without duplication
           }
 
-          if (isChangingPassword) {
+          if (setupPassword && isChangingPassword) {
+            // Redirect to target page after password setup
+            showProfileAlert("Password set successfully! Redirecting...", "success");
+            setTimeout(() => {
+              window.location.href = redirectTarget;
+            }, 1500);
+          } else if (isChangingPassword) {
             currentPasswordInput.value = "";
             newPasswordInput.value = "";
             confirmPasswordInput.value = "";
@@ -889,6 +1118,18 @@
                   avatar.src = avatarUrl;
                 }
 
+                // Update header avatar immediately
+                const headerAvatar = document.querySelector(".site-profile__avatar");
+                if (headerAvatar) {
+                  headerAvatar.src = avatarUrl;
+                  headerAvatar.dataset.avatarUrl = avatarUrl;
+                }
+
+                // Also refresh visitor auth to sync other components
+                if (typeof MatiVisitorAuth !== "undefined") {
+                  void MatiVisitorAuth.refresh();
+                }
+
                 showProfileAlert("Avatar updated successfully!", "success");
               } else {
                 // Local storage fallback
@@ -912,6 +1153,18 @@
                   // Update avatar display
                   if (avatar) {
                     avatar.src = avatarUrl;
+                  }
+
+                  // Update header avatar immediately
+                  const headerAvatar = document.querySelector(".site-profile__avatar");
+                  if (headerAvatar) {
+                    headerAvatar.src = avatarUrl;
+                    headerAvatar.dataset.avatarUrl = avatarUrl;
+                  }
+
+                  // Also refresh visitor auth to sync other components
+                  if (typeof MatiVisitorAuth !== "undefined") {
+                    void MatiVisitorAuth.refresh();
                   }
 
                   showProfileAlert("Avatar updated successfully!", "success");

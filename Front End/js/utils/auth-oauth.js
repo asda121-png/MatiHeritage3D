@@ -22,6 +22,16 @@ const MatiAuthOAuth = (() => {
 
     await MatiAuth.restoreSession?.();
 
+    // Check if user has email/password credential
+    const hasEmailPassword = oauthResult.hasEmailPasswordCredential;
+    
+    // If user doesn't have email/password credential, redirect to account.html to set password
+    if (!hasEmailPassword) {
+      const accountUrl = `account.html?setup=password&redirect=${encodeURIComponent(redirectTarget)}`;
+      window.location.href = accountUrl;
+      return user;
+    }
+
     const nextTarget =
       redirectTarget || oauthResult.redirectTarget || "index.html";
 

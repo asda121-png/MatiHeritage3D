@@ -1843,7 +1843,19 @@
 .auth-portal-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   margin-top: -0.1rem;
+}
+
+.auth-portal-link {
+  color: #047857;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.auth-portal-link:hover {
+  color: #065f46;
 }
 
 .auth-portal-check {

@@ -3318,7 +3318,7 @@
             >
               <div class="quest-tab__label">EASY</div>
               <div class="text-sm text-[var(--ink-soft)]">6 pairs</div>
-              <div class="journal-font text-sm text-[var(--teal)]">90 sec</div>
+              <div class="journal-font text-sm text-[var(--teal)]">1:00</div>
             </button>
             <button
               type="button"
@@ -3328,7 +3328,7 @@
             >
               <div class="quest-tab__label">MEDIUM</div>
               <div class="text-sm text-[var(--ink-soft)]">8 pairs</div>
-              <div class="journal-font text-sm text-[var(--teal)]">60 sec</div>
+              <div class="journal-font text-sm text-[var(--teal)]">1:30</div>
             </button>
             <button
               type="button"
@@ -3338,7 +3338,7 @@
             >
               <div class="quest-tab__label">HARD</div>
               <div class="text-sm text-[var(--ink-soft)]">12 pairs</div>
-              <div class="journal-font text-sm text-[var(--teal)]">45 sec</div>
+              <div class="journal-font text-sm text-[var(--teal)]">2:00</div>
             </button>
           </div>
 
@@ -3489,7 +3489,7 @@
             >
               Play again
             </button>
-            <a href="game.html" class="results-card__link">Back to Games</a>
+            <a id="results-back-link" href="game.html" class="results-card__link">Back to Games</a>
           </div>
         </section>
 
@@ -3520,28 +3520,40 @@
               <thead>
                 <tr>
                   <th>Difficulty</th>
+                  <th>Rounds</th>
                   <th>Pairs</th>
                   <th>Cards</th>
+                  <th>Time</th>
+                  <th>Max score</th>
                   <th>Good for</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th scope="row">Easy</th>
+                  <td>1</td>
                   <td>6</td>
                   <td>12</td>
+                  <td>0:30</td>
+                  <td>100</td>
                   <td>A short, relaxed game</td>
                 </tr>
                 <tr>
                   <th scope="row">Medium</th>
+                  <td>2</td>
                   <td>8</td>
                   <td>16</td>
+                  <td>1:00</td>
+                  <td>150</td>
                   <td>A balanced game</td>
                 </tr>
                 <tr>
                   <th scope="row">Hard</th>
+                  <td>3</td>
                   <td>12</td>
                   <td>24</td>
+                  <td>1:30</td>
+                  <td>200</td>
                   <td>For a bigger challenge</td>
                 </tr>
               </tbody>
@@ -3721,7 +3733,7 @@
           name: "MFGR Park & Baywalk",
           category: "built",
           emoji: "🌊",
-          img: "assets/data/Built Heritage/MFGR Park and Baywalk/Map/map_baywalk.jpg",
+          img: "assets/data/Built Heritage/MFGR Park and Baywalk/Photographs/image 4.jpg",
           fact: "Mayor Francisco G. Rabat Park overlooks Pujada Bay — a favorite sunset promenade.",
         },
         {
@@ -3815,22 +3827,25 @@
           cols: 4,
           pairs: 6,
           cardScale: 1,
-          time: 120,
+          time: 30,
           maxScore: 100,
+          rounds: 1,
         },
         medium: {
           cols: 4,
           pairs: 8,
           cardScale: Math.SQRT1_2,
-          time: 180,
-          maxScore: 150,
+          time: 60,
+          maxScore: 75,
+          rounds: 2,
         },
         hard: {
           cols: 6,
           pairs: 12,
           cardScale: Math.SQRT1_2,
-          time: 300,
-          maxScore: 200,
+          time: 90,
+          maxScore: 67,
+          rounds: 3,
         },
       };
 
@@ -3838,6 +3853,10 @@
       let cards = [];
       let flippedCards = [];
       let matchedPairs = 0;
+      let boardPairs = 0;
+      let currentRound = 1;
+      let sessionScore = 0;
+      let nextRoundTimer = null;
       let score = 0;
       let moves = 0;
       let elapsedSeconds = 0;
@@ -4114,7 +4133,7 @@
         const settings = CONFIG[difficulty];
         const fill = document.getElementById("pairs-progress-fill");
         if (!fill) return;
-        fill.style.width = `${(matchedPairs / settings.pairs) * 100}%`;
+        fill.style.width = `${(matchedPairs / (boardPairs || settings.pairs)) * 100}%`;
       }
 
       function spawnScoreFloat(amount, sourceEl) {
@@ -4259,7 +4278,7 @@
         )
           return;
 
-        const totalCards = settings.pairs * 2;
+        const totalCards = (boardPairs || settings.pairs) * 2;
         const gap = window.innerWidth <= 640 ? 8 : 12;
         const aspect = 0.72;
 
@@ -4313,11 +4332,39 @@
           }
         }
 
-        const picked = shuffle(deck).slice(0, settings.pairs);
+        // Pick unique items with distinct images so no two pairs look identical
+        const seenImgs = new Set();
+        const seenIds = new Set();
+        const picked = [];
+        const tryPick = (pool) => {
+          for (const item of shuffle(pool)) {
+            if (picked.length >= settings.pairs) return;
+            if (!item || !item.id || seenIds.has(item.id)) continue;
+            const imgKey = item.img || "";
+            if (imgKey && /map[._/-]/i.test(imgKey)) continue;
+            if (imgKey && seenImgs.has(imgKey)) continue;
+            seenIds.add(item.id);
+            if (imgKey) seenImgs.add(imgKey);
+            picked.push(item);
+          }
+        };
+        tryPick(deck);
+        if (picked.length < settings.pairs) tryPick(HERITAGE_DECK);
+        // Last resort: allow duplicate images rather than an unwinnable board
+        if (picked.length < settings.pairs) {
+          for (const item of shuffle(deck)) {
+            if (picked.length >= settings.pairs) break;
+            if (item && item.id && !seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              picked.push(item);
+            }
+          }
+        }
+        boardPairs = picked.length || settings.pairs;
         console.log("Picked cards:", picked);
         cards = shuffle([...picked, ...picked]);
 
-        document.getElementById("total-pairs").textContent = settings.pairs;
+        document.getElementById("total-pairs").textContent = boardPairs;
         document.getElementById("pairs-count").textContent = "0";
         document.getElementById("score-display").textContent = "0";
         document.getElementById("moves-display").textContent = "0";
@@ -4396,7 +4443,7 @@
         matchedPairs++;
         const settings = CONFIG[difficulty];
         score = Math.round(
-          (matchedPairs / settings.pairs) * settings.maxScore,
+          (matchedPairs / (boardPairs || settings.pairs)) * settings.maxScore,
         );
 
         document.getElementById("score-display").textContent =
@@ -4419,7 +4466,7 @@
               `${item.emoji} ${item.name} — ${CATEGORY_LABELS[item.category]}`,
             );
           });
-          if (matchedPairs === CONFIG[difficulty].pairs) endGame();
+          if (matchedPairs === (boardPairs || settings.pairs)) endGame();
         }, 320);
       }
 
@@ -4517,6 +4564,10 @@
         if (!gameActive) return;
         gameActive = false;
         window.MatiGameSessionLock.release();
+
+        const settings = CONFIG[difficulty];
+        const isLastRound = currentRound >= settings.rounds;
+        const sessionOver = isLastRound || (!completed && !endedEarly);
         clearInterval(timerInterval);
         if (timerVisibilityHandler) {
           document.removeEventListener("visibilitychange", timerVisibilityHandler);
@@ -4527,11 +4578,22 @@
         timerEl?.classList.remove("is-urgent");
         document.getElementById("end-game-btn").hidden = true;
 
-        const settings = CONFIG[difficulty];
-        const totalEarned = completed
+        const roundEarned = completed
           ? settings.maxScore
           : Number(score.toFixed(2));
-        score = completed ? settings.maxScore : score;
+        sessionScore += roundEarned;
+        score = roundEarned;
+        const totalEarned = sessionScore;
+        const sessionDone = sessionOver || endedEarly;
+        const replayBtn = document.getElementById("replay-btn");
+        if (replayBtn) {
+          replayBtn.dataset.nextRound = sessionDone ? "0" : "1";
+          replayBtn.textContent = sessionDone
+            ? "Play Again"
+            : `Next Round (${currentRound + 1}/${settings.rounds})`;
+        }
+        const backLink = document.getElementById("results-back-link");
+        if (backLink) backLink.hidden = !sessionDone;
 
         // Hide only the card grid so header and controls remain visible
         document.getElementById("card-grid").classList.add("hidden");
@@ -4550,18 +4612,22 @@
         finalEl.classList.add("final-score-pop");
 
         document.getElementById("result-title").textContent = completed
-          ? "Every pair matched!"
+          ? sessionOver
+            ? "Every pair matched!"
+            : `Round ${currentRound} complete!`
           : "Memory ended";
         document.getElementById("result-msg").textContent =
           completed
-            ? "Great memory! You matched every pair from Mati's heritage."
+            ? sessionOver
+              ? "Great memory! You matched every pair from Mati's heritage."
+              : `Round ${currentRound}/${settings.rounds} complete — ${formatScore(sessionScore)} pts`
             : endedEarly
               ? `You ended the game early. No heritage points were awarded.`
-              : `You matched ${matchedPairs} of ${settings.pairs} pairs. Your earned score has been saved.`;
+              : `Time's up — ${matchedPairs}/${boardPairs || settings.pairs} pairs · ${formatScore(sessionScore)} pts total`;
         const resultDetailEl = document.getElementById("result-detail");
         if (completed) {
           const resultDetail =
-            `${moves} moves · ${matchedPairs}/${settings.pairs} pairs matched`;
+            `${moves} moves · ${matchedPairs}/${boardPairs || settings.pairs} pairs matched`;
           resultDetailEl.textContent = resultDetail;
           resultDetailEl.classList.remove("hidden");
         } else {
@@ -4576,22 +4642,18 @@
         }
         updateBestDisplay();
 
-        if (!endedEarly) {
+        if (sessionOver && !endedEarly) {
           if (typeof MatiHeritagePoints !== "undefined") {
             void MatiHeritagePoints.add(totalEarned);
-          } else {
-            const currentTotal = parseInt(
-              localStorage.getItem("totalHeritagePoints") || "0",
-              10,
-            );
-            localStorage.setItem(
-              "totalHeritagePoints",
-              String(currentTotal + totalEarned),
-            );
-            const pointsEl = document.getElementById("header-total-points");
-            if (pointsEl)
-              pointsEl.textContent = String(currentTotal + totalEarned);
           }
+        } else if (!endedEarly && completed) {
+          clearTimeout(nextRoundTimer);
+          nextRoundTimer = setTimeout(() => {
+            const resultsEl = document.getElementById("results-screen");
+            if (resultsEl && !resultsEl.classList.contains("hidden")) {
+              void startGame({ nextRound: true });
+            }
+          }, 2600);
         }
 
       }
@@ -4607,6 +4669,8 @@
         window.MatiGameSessionLock.release();
         matchedPairs = 0;
         score = 0;
+        sessionScore = 0;
+        currentRound = 1;
         moves = 0;
         flippedCards = [];
         document.getElementById("results-screen").classList.add("hidden");
@@ -4618,8 +4682,17 @@
         showIntroScreen();
       }
 
-      async function startGame() {
+      async function startGame({ nextRound = false } = {}) {
+        clearTimeout(nextRoundTimer);
+        nextRoundTimer = null;
         if (!(await window.MatiGameSessionLock.acquire("Memory Pairs"))) return;
+        if (!nextRound) {
+          currentRound = 1;
+          sessionScore = 0;
+          moves = 0;
+        } else {
+          currentRound += 1;
+        }
         // Initialize audio context for sound effects
         const audioCtx = getChronicleAudioCtx();
         if (audioCtx && audioCtx.state === "suspended") {
@@ -4633,7 +4706,6 @@
         }
         matchedPairs = 0;
         score = 0;
-        moves = 0;
         flippedCards = [];
         gameActive = false;
         clearInterval(timerInterval);
@@ -4643,6 +4715,10 @@
         // Reset result detail visibility
         document.getElementById("result-detail").classList.remove("hidden");
 
+        if (!nextRound) {
+          const replayBtn = document.getElementById("replay-btn");
+          if (replayBtn) replayBtn.textContent = "Play Again";
+        }
         const overlay = document.getElementById("dealing-overlay");
         document.getElementById("game-screen").classList.remove("hidden");
         document.body.classList.add("is-playing");
@@ -4657,7 +4733,12 @@
         syncBoardLayout();
         gameActive = true;
         document.getElementById("end-game-btn").hidden = false;
-        resetElapsedTimer();
+        if (!nextRound) {
+          resetElapsedTimer();
+        } else {
+          timerStarted = false;
+          updateElapsedTimeDisplay();
+        }
       }
 
       document.getElementById("end-game-btn").addEventListener("click", () => {
@@ -4665,7 +4746,8 @@
       });
 
       document.getElementById("replay-btn").addEventListener("click", () => {
-        void startGame();
+        const btn = document.getElementById("replay-btn");
+        void startGame({ nextRound: btn?.dataset.nextRound === "1" });
       });
 
       // Leave game modal logic

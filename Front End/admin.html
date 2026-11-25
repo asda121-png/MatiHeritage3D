@@ -99,6 +99,7 @@
           </span>
         </div>
         <nav class="admin-nav" aria-label="Admin sections">
+          <p class="admin-nav__label">Main menu</p>
           <button
             type="button"
             class="admin-nav__btn is-active"
@@ -110,79 +111,90 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
             </svg>
             Dashboard
           </button>
 
-          <button
-            type="button"
-            class="admin-nav__btn"
-            data-view="heritage"
-            data-category="built"
-          >
-            <svg
-              class="admin-nav__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-              />
-            </svg>
-            Built Heritage
-          </button>
+          <p class="admin-nav__label">Heritage management</p>
+              <button
+                type="button"
+                class="admin-nav__btn admin-nav__btn--sub"
+                data-view="heritage"
+                data-category="built"
+              >
+                <svg
+                  class="admin-nav__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                  <path d="M10 6h4" />
+                  <path d="M10 10h4" />
+                  <path d="M10 14h4" />
+                  <path d="M10 18h4" />
+                </svg>
+                Built Heritage
+              </button>
+              <button
+                type="button"
+                class="admin-nav__btn admin-nav__btn--sub"
+                data-view="heritage"
+                data-category="intangible"
+              >
+                <svg
+                  class="admin-nav__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+                Intangible Cultural Heritage
+              </button>
+              <button
+                type="button"
+                class="admin-nav__btn admin-nav__btn--sub"
+                data-view="heritage"
+                data-category="natural"
+              >
+                <svg
+                  class="admin-nav__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                </svg>
+                Natural Heritage
+              </button>
 
-          <button
-            type="button"
-            class="admin-nav__btn"
-            data-view="heritage"
-            data-category="intangible"
-          >
-            <svg
-              class="admin-nav__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            Intangible cultural heritage
-          </button>
-
-          <button
-            type="button"
-            class="admin-nav__btn"
-            data-view="heritage"
-            data-category="natural"
-          >
-            <svg
-              class="admin-nav__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                d="M12 22v-8m0 0c-4 0-7-3-7-7 0-1 .2-2 .6-3 3.3 0 5.5 1 6.4 3 .9-2 3.1-3 6.4-3 .4 1 .6 2 .6 3 0 4-3 7-7 7zm-4 8h8"
-              />
-            </svg>
-            Natural heritage
-          </button>
-
+          <p class="admin-nav__label">Reporting</p>
           <button type="button" class="admin-nav__btn" data-view="reports">
             <svg
               class="admin-nav__icon"
@@ -190,53 +202,22 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path
-                stroke-linecap="round"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
+              <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
             </svg>
             Reports
           </button>
 
-          <button type="button" class="admin-nav__btn" data-view="settings">
-            <svg
-              class="admin-nav__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-            Settings
-          </button>
+
         </nav>
 
-        <div class="admin-sidebar__foot">
-          <button type="button" id="admin-logout-legacy" class="admin-nav__btn">
-            <svg
-              class="admin-nav__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-              />
-            </svg>
-            <span data-logout-label>Logout</span>
-          </button>
-        </div>
+
       </aside>
 
       <div class="admin-content">
@@ -254,6 +235,7 @@
                 <img data-admin-profile-image alt="" hidden />
                 <span data-admin-profile-avatar-fallback>M</span>
               </span>
+
             </button>
             <div id="admin-profile-menu" class="admin-profile__menu" hidden>
               <div class="admin-profile__signed-in">
@@ -317,220 +299,328 @@
               class="dashboard-container is-loading"
               aria-busy="true"
             >
-              <div
-                class="dashboard-loader"
-                id="dashboard-loader"
-                aria-live="polite"
-                aria-busy="true"
-              >
-                <div class="dashboard-loader__spinner" aria-hidden="true"></div>
-                <span class="dashboard-loader__text">Loading dashboard...</span>
+              <!-- Skeleton Loading -->
+              <div id="dashboard-skeleton" class="dashboard-skeleton">
+                <!-- Heritage Statistics Cards Skeleton -->
+                <section
+                  class="dashboard-section"
+                  aria-labelledby="heritage-stats-heading-skeleton"
+                >
+                  <h2
+                    id="heritage-stats-heading-skeleton"
+                    class="dashboard-section__title"
+                  >
+                    Heritage Categories
+                  </h2>
+                  <div class="stats-grid stats-grid--heritage">
+                    <article class="stat-card stat-card--skeleton">
+                      <div class="stat-card__bg-image stat-card__bg-image--skeleton"></div>
+                      <div class="stat-card__content">
+                        <p class="stat-card__label stat-card__label--skeleton"></p>
+                        <p class="stat-card__value stat-card__value--skeleton"></p>
+                      </div>
+                    </article>
+                    <article class="stat-card stat-card--skeleton">
+                      <div class="stat-card__bg-image stat-card__bg-image--skeleton"></div>
+                      <div class="stat-card__content">
+                        <p class="stat-card__label stat-card__label--skeleton"></p>
+                        <p class="stat-card__value stat-card__value--skeleton"></p>
+                      </div>
+                    </article>
+                    <article class="stat-card stat-card--skeleton">
+                      <div class="stat-card__bg-image stat-card__bg-image--skeleton"></div>
+                      <div class="stat-card__content">
+                        <p class="stat-card__label stat-card__label--skeleton"></p>
+                        <p class="stat-card__value stat-card__value--skeleton"></p>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <!-- Multimedia Summary Table Skeleton -->
+                <section
+                  class="dashboard-section dashboard-section--table"
+                  aria-labelledby="multimedia-heading-skeleton"
+                >
+                  <div class="section-header">
+                    <div class="section-header__content">
+                      <h2 id="multimedia-heading-skeleton" class="section-header__title">
+                        Multimedia by Collection
+                      </h2>
+                      <p class="section-header__description">
+                        Photographs, videos, audio recordings, and 3D Models
+                        recorded per heritage category
+                      </p>
+                    </div>
+                  </div>
+                  <div class="table-container">
+                    <table class="data-table" aria-describedby="multimedia-heading-skeleton">
+                      <thead>
+                        <tr>
+                          <th scope="col">Collection</th>
+                          <th scope="col">Sites</th>
+                          <th scope="col">Photos</th>
+                          <th scope="col">Videos</th>
+                          <th scope="col">Audio</th>
+                          <th scope="col">3D Models</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><div class="dashboard-skeleton-cell dashboard-skeleton-cell--wide"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                        </tr>
+                        <tr>
+                          <td><div class="dashboard-skeleton-cell dashboard-skeleton-cell--wide"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                        </tr>
+                        <tr>
+                          <td><div class="dashboard-skeleton-cell dashboard-skeleton-cell--wide"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                        </tr>
+                        <tr>
+                          <td><div class="dashboard-skeleton-cell dashboard-skeleton-cell--wide"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td><div class="dashboard-skeleton-cell dashboard-skeleton-cell--wide"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                          <td><div class="dashboard-skeleton-cell"></div></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </section>
               </div>
 
-              <!-- Heritage Statistics Cards -->
-              <section
-                class="dashboard-section"
-                aria-labelledby="heritage-stats-heading"
-              >
-                <h2
-                  id="heritage-stats-heading"
-                  class="dashboard-section__title"
+              <!-- Real Content (hidden until loaded) -->
+              <div id="dashboard-content" hidden>
+                <!-- Heritage Statistics Cards -->
+                <section
+                  class="dashboard-section"
+                  aria-labelledby="heritage-stats-heading"
                 >
-                  Heritage Categories
-                </h2>
-                <div
-                  id="dashboard-heritage-cards"
-                  class="stats-grid stats-grid--heritage"
-                ></div>
-              </section>
-
-              <!-- KPI Summary Cards -->
-              <section
-                class="dashboard-section"
-                aria-labelledby="kpi-heading"
-                hidden
-              >
-                <h2 id="kpi-heading" class="dashboard-section__title">
-                  Key Performance Indicators
-                </h2>
-                <div class="analytics-kpi-grid">
-                  <article class="kpi-card kpi-card--users">
-                    <div class="kpi-card__icon-wrapper">
-                      <svg
-                        class="kpi-card__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path
-                          d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
-                        ></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                      </svg>
-                    </div>
-                    <div class="kpi-card__content">
-                      <p class="kpi-card__label">Total Users</p>
-                      <p class="kpi-card__value" id="kpi-total-users">0</p>
-                      <p class="kpi-card__trend">Registered accounts</p>
-                    </div>
-                  </article>
-
-                  <article class="kpi-card kpi-card--today">
-                    <div class="kpi-card__icon-wrapper">
-                      <svg
-                        class="kpi-card__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <rect
-                          x="3"
-                          y="4"
-                          width="18"
-                          height="18"
-                          rx="2"
-                          ry="2"
-                        ></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                      </svg>
-                    </div>
-                    <div class="kpi-card__content">
-                      <p class="kpi-card__label">Today's Visitors</p>
-                      <p class="kpi-card__value" id="kpi-today-visitors">0</p>
-                      <p class="kpi-card__trend">Daily page views</p>
-                    </div>
-                  </article>
-
-                  <article class="kpi-card kpi-card--active">
-                    <div class="kpi-card__icon-wrapper">
-                      <svg
-                        class="kpi-card__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg>
-                    </div>
-                    <div class="kpi-card__content">
-                      <p class="kpi-card__label">Active Users</p>
-                      <p class="kpi-card__value" id="kpi-active-users">0</p>
-                      <p class="kpi-card__trend">Currently online</p>
-                    </div>
-                  </article>
-
-                  <article class="kpi-card kpi-card--total-views">
-                    <div class="kpi-card__icon-wrapper">
-                      <svg
-                        class="kpi-card__icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path
-                          d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                        ></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                      </svg>
-                    </div>
-                    <div class="kpi-card__content">
-                      <p class="kpi-card__label">Total Page Views</p>
-                      <p class="kpi-card__value" id="kpi-total-views">0</p>
-                      <p class="kpi-card__trend">All time visits</p>
-                    </div>
-                  </article>
-                </div>
-              </section>
-
-              <!-- Analytics Charts -->
-              <section
-                class="dashboard-section"
-                aria-labelledby="analytics-heading"
-                hidden
-              >
-                <h2 id="analytics-heading" class="dashboard-section__title">
-                  Analytics Overview
-                </h2>
-                <div class="analytics-charts-grid">
-                  <!-- Visitor Trends Line Chart -->
-                  <article class="chart-card chart-card--line">
-                    <div class="chart-card__header">
-                      <h3 class="chart-card__title">Visitor Trends</h3>
-                      <div class="chart-card__controls">
-                        <select
-                          class="chart-period-select"
-                          id="visitor-period-select"
-                        >
-                          <option value="7">7 Days</option>
-                          <option value="30">30 Days</option>
-                          <option value="90">3 Months</option>
-                          <option value="180">6 Months</option>
-                          <option value="365">1 Year</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="chart-card__body">
-                      <canvas id="visitor-trends-chart"></canvas>
-                    </div>
-                  </article>
-
-                  <!-- Most Visited Pages Bar Chart -->
-                  <article class="chart-card chart-card--bar">
-                    <div class="chart-card__header">
-                      <h3 class="chart-card__title">Most Visited Pages</h3>
-                    </div>
-                    <div class="chart-card__body">
-                      <canvas id="page-visits-chart"></canvas>
-                    </div>
-                  </article>
-                </div>
-              </section>
-
-              <!-- Multimedia Summary Table -->
-              <section
-                class="dashboard-section dashboard-section--table"
-                aria-labelledby="multimedia-heading"
-              >
-                <div class="section-header">
-                  <div class="section-header__content">
-                    <h2 id="multimedia-heading" class="section-header__title">
-                      Multimedia by Collection
-                    </h2>
-                    <p class="section-header__description">
-                      Photographs, videos, audio recordings, and 3D Models
-                      recorded per heritage category
-                    </p>
-                  </div>
-                </div>
-                <div class="table-container">
-                  <table
-                    class="data-table"
-                    aria-describedby="multimedia-heading"
+                  <h2
+                    id="heritage-stats-heading"
+                    class="dashboard-section__title"
                   >
-                    <thead>
-                      <tr>
-                        <th scope="col">Collection</th>
-                        <th scope="col">Sites</th>
-                        <th scope="col">Photos</th>
-                        <th scope="col">Videos</th>
-                        <th scope="col">Audio</th>
-                        <th scope="col">3D Models</th>
-                      </tr>
-                    </thead>
-                    <tbody id="dashboard-summary-body"></tbody>
-                    <tfoot id="dashboard-summary-foot"></tfoot>
-                  </table>
-                </div>
-              </section>
+                    Heritage Categories
+                  </h2>
+                  <div
+                    id="dashboard-heritage-cards"
+                    class="stats-grid stats-grid--heritage"
+                  ></div>
+                </section>
+
+                <!-- KPI Summary Cards -->
+                <section
+                  class="dashboard-section"
+                  aria-labelledby="kpi-heading"
+                  hidden
+                >
+                  <h2 id="kpi-heading" class="dashboard-section__title">
+                    Key Performance Indicators
+                  </h2>
+                  <div class="analytics-kpi-grid">
+                    <article class="kpi-card kpi-card--users">
+                      <div class="kpi-card__icon-wrapper">
+                        <svg
+                          class="kpi-card__icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                          ></path>
+                          <circle cx="9" cy="7" r="4"></circle>
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                      </div>
+                      <div class="kpi-card__content">
+                        <p class="kpi-card__label">Total Users</p>
+                        <p class="kpi-card__value" id="kpi-total-users">0</p>
+                        <p class="kpi-card__trend">Registered accounts</p>
+                      </div>
+                    </article>
+
+                    <article class="kpi-card kpi-card--today">
+                      <div class="kpi-card__icon-wrapper">
+                        <svg
+                          class="kpi-card__icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <rect
+                            x="3"
+                            y="4"
+                            width="18"
+                            height="18"
+                            rx="2"
+                            ry="2"
+                          ></rect>
+                          <line x1="16" y1="2" x2="16" y2="6"></line>
+                          <line x1="8" y1="2" x2="8" y2="6"></line>
+                          <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                      </div>
+                      <div class="kpi-card__content">
+                        <p class="kpi-card__label">Today's Visitors</p>
+                        <p class="kpi-card__value" id="kpi-today-visitors">0</p>
+                        <p class="kpi-card__trend">Daily page views</p>
+                      </div>
+                    </article>
+
+                    <article class="kpi-card kpi-card--active">
+                      <div class="kpi-card__icon-wrapper">
+                        <svg
+                          class="kpi-card__icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                      </div>
+                      <div class="kpi-card__content">
+                        <p class="kpi-card__label">Active Users</p>
+                        <p class="kpi-card__value" id="kpi-active-users">0</p>
+                        <p class="kpi-card__trend">Currently online</p>
+                      </div>
+                    </article>
+
+                    <article class="kpi-card kpi-card--total-views">
+                      <div class="kpi-card__icon-wrapper">
+                        <svg
+                          class="kpi-card__icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          ></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      </div>
+                      <div class="kpi-card__content">
+                        <p class="kpi-card__label">Total Page Views</p>
+                        <p class="kpi-card__value" id="kpi-total-views">0</p>
+                        <p class="kpi-card__trend">All time visits</p>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <!-- Analytics Charts -->
+                <section
+                  class="dashboard-section"
+                  aria-labelledby="analytics-heading"
+                  hidden
+                >
+                  <h2 id="analytics-heading" class="dashboard-section__title">
+                    Analytics Overview
+                  </h2>
+                  <div class="analytics-charts-grid">
+                    <!-- Visitor Trends Line Chart -->
+                    <article class="chart-card chart-card--line">
+                      <div class="chart-card__header">
+                        <h3 class="chart-card__title">Visitor Trends</h3>
+                        <div class="chart-card__controls">
+                          <select
+                            class="chart-period-select"
+                            id="visitor-period-select"
+                          >
+                            <option value="7">7 Days</option>
+                            <option value="30">30 Days</option>
+                            <option value="90">3 Months</option>
+                            <option value="180">6 Months</option>
+                            <option value="365">1 Year</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="chart-card__body">
+                        <canvas id="visitor-trends-chart"></canvas>
+                      </div>
+                    </article>
+
+                    <!-- Most Visited Pages Bar Chart -->
+                    <article class="chart-card chart-card--bar">
+                      <div class="chart-card__header">
+                        <h3 class="chart-card__title">Most Visited Pages</h3>
+                      </div>
+                      <div class="chart-card__body">
+                        <canvas id="page-visits-chart"></canvas>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <!-- Multimedia Summary Table -->
+                <section
+                  class="dashboard-section dashboard-section--table"
+                  aria-labelledby="multimedia-heading"
+                >
+                  <div class="section-header">
+                    <div class="section-header__content">
+                      <h2 id="multimedia-heading" class="section-header__title">
+                        Multimedia by Collection
+                      </h2>
+                      <p class="section-header__description">
+                        Photographs, videos, audio recordings, and 3D Models
+                        recorded per heritage category
+                      </p>
+                    </div>
+                  </div>
+                  <div class="table-container">
+                    <table
+                      class="data-table"
+                      aria-describedby="multimedia-heading"
+                    >
+                      <thead>
+                        <tr>
+                          <th scope="col">Collection</th>
+                          <th scope="col">Sites</th>
+                          <th scope="col">Photos</th>
+                          <th scope="col">Videos</th>
+                          <th scope="col">Audio</th>
+                          <th scope="col">3D Models</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashboard-summary-body"></tbody>
+                      <tfoot id="dashboard-summary-foot"></tfoot>
+                    </table>
+                  </div>
+                </section>
+              </div>
             </div>
           </section>
 
@@ -608,7 +698,7 @@
                     >
                       <path stroke-linecap="round" d="M12 5v14M5 12h14" />
                     </svg>
-                    Add Built heritage
+                    Add
                   </button>
                 </div>
                 <div class="admin-built__filters">
@@ -664,8 +754,31 @@
                     class="admin-btn admin-btn--primary admin-built__add"
                     data-admin-add-site-category="natural"
                   >
-                    Add site
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span class="admin-built__add-label">Add site</span>
                   </button>
+                </div>
+                <div
+                  class="admin-built__filters"
+                  id="heritage-other-filters"
+                  hidden
+                >
+                  <label>
+                    <span>Barangay</span>
+                    <select id="other-heritage-barangay">
+                      <option value="all">All barangays</option>
+                    </select>
+                  </label>
                 </div>
                 <div id="heritage-table-wrap" class="admin-built__table-wrap">
                   <div class="admin-built__table-scroll">
@@ -779,6 +892,30 @@
 
           <!-- Reports -->
           <section id="view-reports" class="admin-view" hidden>
+            <div class="admin-print-only admin-print-header">
+              <div class="letterhead-container">
+                <div class="letterhead__logo letterhead__logo--left">
+                  <img
+                    src="assets/logos/Flag_of_Mati,_Davao_Oriental.png"
+                    alt="Flag of Mati, Davao Oriental"
+                  />
+                </div>
+                <div class="letterhead__content">
+                  <p class="letterhead__line">Republic of the Philippines</p>
+                  <p class="letterhead__line">Province of Davao Oriental</p>
+                  <p class="letterhead__line">City of Mati</p>
+                  <p class="letterhead__office">
+                    CITY TOURISM AND PROMOTIONS OFFICE
+                  </p>
+                </div>
+                <div class="letterhead__logo letterhead__logo--right">
+                  <img
+                    src="assets/logos/City of Mati Tourism and Promotions Office.png"
+                    alt="City of Mati Tourism and Promotions Office Logo"
+                  />
+                </div>
+              </div>
+            </div>
             <div class="admin-reports">
               <header class="admin-reports__head">
                 <div class="admin-reports__intro">
@@ -809,7 +946,7 @@
                         d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"
                       />
                     </svg>
-                    Generate Report
+                    Generate
                     <span
                       id="report-loading-indicator"
                       class="report-loading-indicator"
@@ -839,6 +976,29 @@
                     </svg>
                     Export CSV
                   </button>
+                  <button
+                    type="button"
+                    id="btn-print-report"
+                    class="admin-btn admin-btn--ghost"
+                    disabled
+                    aria-describedby="report-status"
+                  >
+                    <svg
+                      class="admin-btn__icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+                      />
+                    </svg>
+                    Print
+                  </button>
                 </div>
               </header>
 
@@ -847,11 +1007,77 @@
                 class="admin-reports__status-panel"
                 role="status"
                 aria-live="polite"
+                hidden
               >
                 <span id="report-status"
-                  >Generate a report to load the latest system statistics.</span
+                  >Loading the latest system statistics...</span
                 >
                 <time id="report-generated-at" hidden></time>
+              </div>
+
+              <div id="report-skeleton" class="admin-reports__skeleton" hidden>
+                <div class="report-stats-grid">
+                  <div class="report-stat-card report-stat-card--skeleton">
+                    <div class="report-stat-card__top">
+                      <span class="report-stat-card__label report-stat-card__label--skeleton"></span>
+                    </div>
+                    <strong class="report-stat-card__value report-stat-card__value--skeleton"></strong>
+                  </div>
+                  <div class="report-stat-card report-stat-card--skeleton">
+                    <div class="report-stat-card__top">
+                      <span class="report-stat-card__label report-stat-card__label--skeleton"></span>
+                    </div>
+                    <strong class="report-stat-card__value report-stat-card__value--skeleton"></strong>
+                  </div>
+                  <div class="report-stat-card report-stat-card--skeleton">
+                    <div class="report-stat-card__top">
+                      <span class="report-stat-card__label report-stat-card__label--skeleton"></span>
+                    </div>
+                    <strong class="report-stat-card__value report-stat-card__value--skeleton"></strong>
+                  </div>
+                  <div class="report-stat-card report-stat-card--skeleton">
+                    <div class="report-stat-card__top">
+                      <span class="report-stat-card__label report-stat-card__label--skeleton"></span>
+                    </div>
+                    <strong class="report-stat-card__value report-stat-card__value--skeleton"></strong>
+                  </div>
+                  <div class="report-stat-card report-stat-card--skeleton">
+                    <div class="report-stat-card__top">
+                      <span class="report-stat-card__label report-stat-card__label--skeleton"></span>
+                    </div>
+                    <strong class="report-stat-card__value report-stat-card__value--skeleton"></strong>
+                  </div>
+                </div>
+                <div class="admin-reports__chart-grid">
+                  <section class="admin-reports__chart admin-reports__chart--skeleton">
+                    <div class="admin-reports__chart-heading">
+                      <div class="admin-reports__chart-title admin-reports__chart-title--skeleton"></div>
+                      <div class="admin-reports__chart-description admin-reports__chart-description--skeleton"></div>
+                    </div>
+                    <div class="admin-reports__chart-container admin-reports__chart-container--skeleton"></div>
+                  </section>
+                  <section class="admin-reports__chart admin-reports__chart--skeleton">
+                    <div class="admin-reports__chart-heading">
+                      <div class="admin-reports__chart-title admin-reports__chart-title--skeleton"></div>
+                      <div class="admin-reports__chart-description admin-reports__chart-description--skeleton"></div>
+                    </div>
+                    <div class="admin-reports__chart-container admin-reports__chart-container--skeleton"></div>
+                  </section>
+                  <section class="admin-reports__chart admin-reports__chart--skeleton">
+                    <div class="admin-reports__chart-heading">
+                      <div class="admin-reports__chart-title admin-reports__chart-title--skeleton"></div>
+                      <div class="admin-reports__chart-description admin-reports__chart-description--skeleton"></div>
+                    </div>
+                    <div class="admin-reports__table-wrap admin-reports__table-wrap--skeleton"></div>
+                  </section>
+                  <section class="admin-reports__chart admin-reports__chart--skeleton">
+                    <div class="admin-reports__chart-heading">
+                      <div class="admin-reports__chart-title admin-reports__chart-title--skeleton"></div>
+                      <div class="admin-reports__chart-description admin-reports__chart-description--skeleton"></div>
+                    </div>
+                    <div class="admin-reports__table-wrap admin-reports__table-wrap--skeleton"></div>
+                  </section>
+                </div>
               </div>
 
               <div id="report-results" hidden>
@@ -863,20 +1089,6 @@
                   <div class="report-stats-grid">
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
-                        <span class="report-stat-card__icon" aria-hidden="true">
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M15 12v.01M15 15v.01M15 18v.01"
-                            />
-                          </svg>
-                        </span>
                         <span class="report-stat-card__label"
                           >Built Heritage</span
                         >
@@ -887,20 +1099,6 @@
                     </div>
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
-                        <span class="report-stat-card__icon" aria-hidden="true">
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M9 18V5l12-2v13M9 18c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2zm12-2c0 1.1-1.34 2-3 2s-3-.9-3-2 1.34-2 3-2 3 .9 3 2zM9 9l12-2"
-                            />
-                          </svg>
-                        </span>
                         <span class="report-stat-card__label">
                           Intangible Cultural Heritage
                         </span>
@@ -913,20 +1111,6 @@
                     </div>
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
-                        <span class="report-stat-card__icon" aria-hidden="true">
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M12 22v-8m0 0c-4 0-7-3-7-7 0-1 .2-2 .6-3 3.3 0 5.5 1 6.4 3 .9-2 3.1-3 6.4-3 .4 1 .6 2 .6 3 0 4-3 7-7 7zm-4 8h8"
-                            />
-                          </svg>
-                        </span>
                         <span class="report-stat-card__label"
                           >Natural Heritage</span
                         >
@@ -937,20 +1121,6 @@
                     </div>
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
-                        <span class="report-stat-card__icon" aria-hidden="true">
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m18 0v-2a4 4 0 00-3-3.87M9 11a4 4 0 100-8 4 4 0 000 8zm12-4a4 4 0 01-3 3.87"
-                            />
-                          </svg>
-                        </span>
                         <span class="report-stat-card__label"
                           >Registered Users</span
                         >
@@ -961,20 +1131,6 @@
                     </div>
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
-                        <span class="report-stat-card__icon" aria-hidden="true">
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M8 21h8m-4-4v4m-5-18h10v5a5 5 0 01-10 0V3zM7 5H4v2a4 4 0 004 4m9-6h3v2a4 4 0 01-4 4"
-                            />
-                          </svg>
-                        </span>
                         <span class="report-stat-card__label"
                           >Leaderboard Records</span
                         >
@@ -1044,6 +1200,34 @@
                     </div>
                   </section>
 
+                  <section class="admin-reports__chart admin-reports__chart--leaderboard admin-reports__chart--points">
+                    <div class="admin-reports__chart-heading">
+                      <div>
+                        <h3 class="admin-reports__chart-title">
+                          Leaderboard Points
+                        </h3>
+                        <p class="admin-reports__chart-description">
+                          Heritage points by player rank
+                        </p>
+                      </div>
+                    </div>
+                    <div class="admin-reports__chart-container">
+                      <canvas
+                        id="report-leaderboard-chart"
+                        role="img"
+                        aria-label="Bar chart of top participants by heritage points"
+                      ></canvas>
+                      <p
+                        id="report-leaderboard-chart-empty"
+                        class="admin-reports__chart-empty"
+                        hidden
+                      >
+                        No leaderboard records are available yet.
+                      </p>
+                    </div>
+                  </section>
+
+                  
                   <section
                     class="admin-reports__chart admin-reports__chart--leaderboard"
                   >
@@ -1077,10 +1261,44 @@
                       </p>
                     </div>
                   </section>
+
+                  <section
+                    class="admin-reports__chart admin-reports__chart--leaderboard"
+                  >
+                    <div class="admin-reports__chart-heading">
+                      <div>
+                        <h3 class="admin-reports__chart-title">
+                          Registered Users
+                        </h3>
+                        <p class="admin-reports__chart-description">
+                          All registered user accounts
+                        </p>
+                      </div>
+                    </div>
+                    <div class="admin-reports__table-wrap">
+                      <table class="admin-reports__table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Username</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Registered Date</th>
+                          </tr>
+                        </thead>
+                        <tbody id="report-users-rows"></tbody>
+                      </table>
+                      <p
+                        id="report-users-empty"
+                        class="admin-reports__table-empty"
+                        hidden
+                      >
+                        No registered users yet.
+                      </p>
+                    </div>
+                  </section>
                 </div>
               </div>
 
-              <div id="report-initial-empty" class="admin-reports__empty">
+              <div id="report-initial-empty" class="admin-reports__empty" hidden>
                 <span class="admin-reports__empty-icon" aria-hidden="true">
                   <svg
                     viewBox="0 0 24 24"
@@ -1095,13 +1313,17 @@
                     />
                   </svg>
                 </span>
-                <h3>Ready to generate your report?</h3>
+                <h3>Could not load report data</h3>
                 <p>
-                  Generate a fresh snapshot to see current heritage,
-                  registration, and leaderboard statistics.
+                  Check your database connection and try refreshing the report.
                 </p>
               </div>
             </div>
+            <footer class="admin-print-only admin-print-footer">
+              <p>Municipality/City of Mati</p>
+              <p>Province of Davao Oriental</p>
+              <p>Region XI</p>
+            </footer>
           </section>
 
           <!-- Settings -->
@@ -1199,6 +1421,120 @@
             id="admin-confirm-ok"
           >
             Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="site-unsaved-modal"
+      class="admin-modal admin-confirm-modal"
+      hidden
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="site-unsaved-title"
+      aria-describedby="site-unsaved-message"
+    >
+      <div class="admin-modal__dialog admin-confirm-modal__dialog">
+        <h2 id="site-unsaved-title" class="admin-confirm-modal__title">
+          Save changes?
+        </h2>
+        <p id="site-unsaved-message" class="admin-confirm-modal__message">
+          You have unsaved changes to this heritage record. Do you want to save
+          them before closing?
+        </p>
+        <div class="admin-modal__actions admin-confirm-modal__actions">
+          <button
+            type="button"
+            class="admin-btn admin-btn--ghost"
+            id="site-unsaved-keep"
+          >
+            Keep editing
+          </button>
+          <button
+            type="button"
+            class="admin-btn admin-btn--danger"
+            id="site-unsaved-discard"
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            class="admin-btn admin-btn--primary"
+            id="site-unsaved-save"
+          >
+            Save changes
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="report-generate-modal"
+      class="admin-modal admin-report-modal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-generate-modal-title"
+      aria-describedby="report-generate-modal-status"
+    >
+      <div class="admin-modal__dialog admin-report-modal__dialog">
+        <div class="admin-report-modal__icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"
+            />
+          </svg>
+        </div>
+        <h2 id="report-generate-modal-title" class="admin-report-modal__title">
+          Generating report...
+        </h2>
+        <p
+          id="report-generate-modal-status"
+          class="admin-report-modal__status"
+          aria-live="polite"
+        >
+          Preparing report data...
+        </p>
+        <div
+          class="admin-report-modal__progress"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Report generation progress"
+        >
+          <div
+            id="report-generate-modal-bar"
+            class="admin-report-modal__progress-bar"
+          ></div>
+        </div>
+        <p class="admin-report-modal__percent-row">
+          <span id="report-generate-modal-percent">0%</span>
+        </p>
+        <p
+          id="report-generate-modal-error"
+          class="admin-report-modal__error"
+          role="alert"
+          hidden
+        ></p>
+        <div
+          class="admin-modal__actions"
+          id="report-generate-modal-actions"
+          hidden
+        >
+          <button
+            type="button"
+            class="admin-btn admin-btn--ghost"
+            id="report-generate-modal-close"
+          >
+            Close
           </button>
         </div>
       </div>
@@ -1385,6 +1721,16 @@
       </div>
     </div>
 
+    <div id="admin-desktop-only" class="admin-desktop-only">
+      <div class="admin-desktop-only__card">
+        <h1 class="admin-desktop-only__title">Desktop view required</h1>
+        <p class="admin-desktop-only__text">
+          The admin console is designed for desktop screens. Please open this
+          page on a computer or resize your browser window to continue.
+        </p>
+      </div>
+    </div>
+
     <!-- Site editor modal -->
     <div
       id="site-modal"
@@ -1395,26 +1741,83 @@
       aria-labelledby="site-modal-title"
     >
       <div class="admin-modal__dialog admin-modal__dialog--wide">
-        <div class="admin-modal__head">
-          <div>
+        <div class="admin-modal__head admin-editor__head">
+          <div class="admin-editor__heading">
+            <nav class="admin-editor__crumb" aria-label="Breadcrumb">
+              <span id="site-editor-category">Heritage</span>
+              <span class="admin-editor__crumb-sep" aria-hidden="true">/</span>
+              <span id="site-editor-crumb-page">Edit Heritage</span>
+            </nav>
             <h2 id="site-modal-title">Manage Site</h2>
-            <p class="admin-modal__description">
-              Update the site details, location, and media in one place.
+            <p class="admin-modal__description" id="site-modal-description">
+              Update heritage information, location, and associated media.
             </p>
           </div>
           <button
-            type="button"
-            class="admin-modal__close"
-            data-close-modal
-            aria-label="Close"
+            type="submit"
+            form="site-form"
+            id="btn-save-site"
+            class="admin-btn admin-btn--primary admin-editor__save"
           >
-            &times;
+            <svg
+              class="admin-btn__icon"
+              data-btn-icon="save"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <path d="M17 21v-8H7v8" />
+              <path d="M7 3v5h8" />
+            </svg>
+            <svg
+              class="admin-btn__icon is-hidden"
+              data-btn-icon="add"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span id="btn-save-site-label">Save and Update</span>
           </button>
         </div>
         <form id="site-form" class="admin-site-form">
           <input type="hidden" id="site-id" />
 
-          <div class="admin-site-form__body">
+          <div class="admin-editor__tabs" role="tablist" aria-label="Editor sections">
+            <button
+              type="button"
+              class="admin-editor__tab is-active"
+              data-editor-tab="main"
+              role="tab"
+              aria-selected="true"
+            >
+              Main
+            </button>
+            <button
+              type="button"
+              class="admin-editor__tab"
+              data-editor-tab="media"
+              role="tab"
+              aria-selected="false"
+            >
+              Media Library
+            </button>
+          </div>
+
+          <div class="admin-editor__layout">
+            <div class="admin-site-form__body admin-editor__content">
+            <div class="admin-editor__panels">
+            <div class="admin-editor__panel" data-editor-panel="main">
             <div
               id="site-built-preview"
               class="admin-site-preview"
@@ -1424,6 +1827,7 @@
 
             <section
               class="admin-form-section admin-form-section--card admin-site-section"
+              id="editor-sec-info"
               aria-labelledby="site-information-heading"
             >
               <h3
@@ -1432,8 +1836,8 @@
               >
                 Site information
               </h3>
-              <div class="admin-site-fields admin-site-fields--two">
-                <div class="admin-field">
+              <div class="admin-site-fields admin-site-fields--grid">
+                <div class="admin-field admin-field--span-2">
                   <label
                     class="admin-label"
                     id="site-name-label"
@@ -1444,113 +1848,57 @@
                     id="site-name"
                     class="admin-input"
                     placeholder="Heritage name"
-                    required
                   />
                 </div>
                 <div class="admin-field" id="site-category-built-wrap" hidden>
                   <span class="admin-label">Category</span>
                   <p class="admin-readonly-value">Built Heritage</p>
                 </div>
-                <div class="admin-field" id="site-category-select-wrap">
-                  <label class="admin-label" for="site-category-select"
-                    >Classification</label
-                  >
-                  <input
-                    id="site-category-select"
-                    class="admin-input"
-                    placeholder="Enter classification"
-                  />
-                </div>
-                <input type="hidden" id="site-category" value="built" />
-              </div>
-              <div class="admin-site-fields admin-site-fields--two">
                 <div class="admin-field" id="site-heritage-type-field" hidden>
                   <label class="admin-label" for="site-heritage-type"
                     >Heritage type</label
                   >
                   <input
                     id="site-heritage-type"
-                    class="admin-input"
+                    class="admin-input admin-input--readonly"
                     placeholder="e.g. Monument, Sites/Park, Museum"
-                    required
+                    readonly
                   />
+                </div>
+                <div class="admin-field" id="site-category-select-wrap">
+                  <label class="admin-label" for="site-category-select"
+                    >Site category</label
+                  >
+                  <input
+                    id="site-category-select"
+                    class="admin-input"
+                    list="site-classification-list"
+                    placeholder="Enter site category"
+                  />
+                  <datalist id="site-classification-list"></datalist>
                 </div>
                 <div class="admin-field" id="site-ownership-field" hidden>
                   <label class="admin-label" for="site-ownership"
                     >Ownership</label
                   >
-                  <input
-                    id="site-ownership"
-                    class="admin-input"
-                    placeholder="e.g. Government Property, Private Property"
-                    required
-                  />
+                  <select id="site-ownership" class="admin-select">
+                    <option value="" disabled selected>
+                      Select ownership
+                    </option>
+                    <option value="Private Property">Private Property</option>
+                    <option value="Government Property">
+                      Government Property
+                    </option>
+                  </select>
                 </div>
+                <input type="hidden" id="site-category" value="built" />
               </div>
             </section>
 
-            <section
-              class="admin-form-section admin-form-section--card admin-site-section"
-              aria-labelledby="site-location-heading"
-            >
-              <h3 class="admin-site-section__title" id="site-location-heading">
-                Location
-              </h3>
-              <div class="admin-field">
-                <label
-                  class="admin-label"
-                  id="site-location-label"
-                  for="site-location"
-                  >Location</label
-                >
-                <input
-                  id="site-location"
-                  class="admin-input"
-                  placeholder="Barangay, address, or area"
-                  required
-                />
-              </div>
-              <div
-                class="admin-site-fields admin-site-fields--two"
-                id="site-coordinates-wrap"
-              >
-                <div class="admin-field" id="site-lat-field">
-                  <label class="admin-label" for="site-lat">Latitude</label>
-                  <input
-                    id="site-lat"
-                    class="admin-input"
-                    type="number"
-                    step="any"
-                    placeholder="6.952258"
-                    required
-                  />
-                  <p
-                    id="site-lat-dms"
-                    class="admin-coordinate-preview"
-                    aria-live="polite"
-                  ></p>
-                </div>
-                <div class="admin-field" id="site-lng-field">
-                  <label class="admin-label" for="site-lng">Longitude</label>
-                  <input
-                    id="site-lng"
-                    class="admin-input"
-                    type="number"
-                    step="any"
-                    placeholder="126.216889"
-                    required
-                  />
-                  <p
-                    id="site-lng-dms"
-                    class="admin-coordinate-preview"
-                    aria-live="polite"
-                  ></p>
-                </div>
-              </div>
-            </section>
 
             <section
               class="admin-form-section admin-form-section--card admin-site-section"
+              id="editor-sec-history"
               aria-labelledby="site-description-heading"
             >
               <h3
@@ -1566,10 +1914,128 @@
                   class="admin-textarea admin-textarea--grow"
                   rows="1"
                   placeholder="Brief history or significance…"
-                  required
                 ></textarea>
               </div>
             </section>
+
+            <section
+              class="admin-form-section admin-form-section--card admin-site-section"
+              id="editor-sec-location"
+              aria-labelledby="site-location-info-heading"
+            >
+              <h3
+                class="admin-site-section__title"
+                id="site-location-info-heading"
+              >
+                Location information
+              </h3>
+              <div
+                class="admin-site-fields admin-site-fields--grid admin-site-fields--grid--pairs"
+              >
+                <div class="admin-field">
+                  <label
+                    class="admin-label"
+                    id="site-location-label"
+                    for="site-location"
+                    >Location</label
+                  >
+                  <input
+                    id="site-location"
+                    class="admin-input"
+                    placeholder="Barangay, address, or area"
+                  />
+                </div>
+                <div class="admin-field">
+                  <label class="admin-label" for="site-barangay">Barangay</label>
+                  <input
+                    id="site-barangay"
+                    class="admin-input admin-input--readonly"
+                    readonly
+                    tabindex="-1"
+                    placeholder="—"
+                  />
+                </div>
+                <div class="admin-field" id="site-lng-field">
+                  <label class="admin-label" for="site-lng">Longitude</label>
+                  <input
+                    id="site-lng"
+                    class="admin-input"
+                    type="number"
+                    step="any"
+                    placeholder="126.216889"
+                  />
+                  <p
+                    id="site-lng-dms"
+                    class="admin-coordinate-preview"
+                    aria-live="polite"
+                  ></p>
+                </div>
+                <div class="admin-field" id="site-lat-field">
+                  <label class="admin-label" for="site-lat">Latitude</label>
+                  <input
+                    id="site-lat"
+                    class="admin-input"
+                    type="number"
+                    step="any"
+                    placeholder="6.952258"
+                  />
+                  <p
+                    id="site-lat-dms"
+                    class="admin-coordinate-preview"
+                    aria-live="polite"
+                  ></p>
+                </div>
+                <div class="admin-field">
+                  <label class="admin-label" for="site-province">Province</label>
+                  <input
+                    id="site-province"
+                    class="admin-input admin-input--readonly"
+                    value="Davao Oriental"
+                    readonly
+                    tabindex="-1"
+                  />
+                </div>
+                <div class="admin-field">
+                  <label class="admin-label" for="site-region">Region</label>
+                  <input
+                    id="site-region"
+                    class="admin-input admin-input--readonly"
+                    value="Davao Region (Region XI)"
+                    readonly
+                    tabindex="-1"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section
+              class="admin-form-section admin-form-section--card admin-site-section"
+              id="site-map-section"
+              aria-labelledby="site-map-heading"
+              hidden
+            >
+              <h3 class="admin-site-section__title" id="site-map-heading">
+                Location map
+              </h3>
+              <div class="admin-site-map-wrap">
+                <div
+                  id="site-location-map"
+                  class="admin-site-map"
+                  aria-label="Site location map"
+                ></div>
+                <button
+                  type="button"
+                  id="site-map-locate"
+                  class="admin-site-map__locate"
+                  hidden
+                >
+                  ◎ Back to location
+                </button>
+              </div>
+            </section>
+
+            </div>
+            <div class="admin-editor__panel" data-editor-panel="media" hidden>
 
             <section
               class="admin-form-section admin-form-section--card"
@@ -1584,7 +2050,7 @@
                   >
                     Media library
                   </h3>
-                  <p class="admin-site-media__description">
+                  <p class="admin-site-media__description" hidden>
                     Preview and manage this site’s photographs, video, audio,
                     maps, and 3D assets.
                   </p>
@@ -1628,23 +2094,9 @@
                 </button>
               </div>
             </section>
-          </div>
-
-          <div class="admin-modal__actions">
-            <button
-              type="button"
-              class="admin-btn admin-btn--ghost"
-              data-close-modal
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              id="btn-save-site"
-              class="admin-btn admin-btn--primary"
-            >
-              Update
-            </button>
+            </div>
+            </div>
+            </div>
           </div>
         </form>
       </div>
@@ -1693,8 +2145,20 @@
             class="admin-btn admin-btn--primary"
             id="btn-add-site-media"
           >
-            Add photographs
+            <svg
+              class="admin-btn__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span id="btn-add-site-media-label">Add photographs</span>
           </button>
+
         </div>
       </div>
     </div>
@@ -1872,6 +2336,9 @@
                   <p class="admin-model-upload-area__format">
                     Supported format: .glb
                   </p>
+                  <p class="admin-model-upload-area__format">
+                    Alternative: use a link from Sketchfab
+                  </p>
                   <div
                     id="media-selected-model"
                     class="admin-model-selected"
@@ -1904,6 +2371,23 @@
                     The new model will replace the current model after
                     confirmation.
                   </p>
+                  <div class="admin-field admin-model-url-field">
+                    <label class="admin-label" for="media-model-url"
+                      >Or paste a 3D model link</label
+                    >
+                    <input
+                      id="media-model-url"
+                      class="admin-input"
+                      type="url"
+                      placeholder="https://…/model.glb"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <p class="admin-hint">
+                      Alternative to uploading a file — use a direct .glb link
+                      or a Sketchfab model link.
+                    </p>
+                  </div>
                 </div>
             </div>
             <div id="media-upload-drop-area" class="admin-media-upload" hidden>
@@ -1963,16 +2447,89 @@
               placeholder="assets/data/… or https://…"
             />
           </div>
+          <div class="admin-field" id="media-video-link-field" hidden>
+            <label class="admin-label" for="media-video-link"
+              >Or paste a video link</label
+            >
+            <input
+              id="media-video-link"
+              class="admin-input"
+              type="url"
+              placeholder="https://youtube.com/... or https://facebook.com/..."
+            />
+          </div>
           <div class="admin-field" id="media-title-field">
-            <label class="admin-label" for="media-title">Title</label>
+            <label class="admin-label" for="media-title" id="media-title-label">Title</label>
             <input id="media-title" class="admin-input" />
+            <p class="admin-hint" id="media-title-hint" hidden></p>
+          </div>
+          <div class="admin-field" id="media-source-field" hidden>
+            <label class="admin-label" for="media-source"
+              >Source (Website / URL)</label
+            >
+            <input
+              id="media-source"
+              class="admin-input"
+              type="url"
+              placeholder="https://…"
+              autocomplete="off"
+              spellcheck="false"
+            />
           </div>
           <div class="admin-field" id="media-caption-field">
-            <label class="admin-label" for="media-caption"
+
+            <label class="admin-label" for="media-caption" id="media-caption-label"
+
               >Caption (optional)</label
+
             >
-            <input id="media-caption" class="admin-input" />
-            <p id="media-caption-hint" class="admin-hint" hidden></p>
+
+            <textarea
+              id="media-caption"
+              class="admin-textarea admin-textarea--grow"
+              rows="2"
+              placeholder="Add a caption…"
+            ></textarea>
+
+          </div>
+
+          <div id="media-photo-meta" hidden>
+            <div class="admin-field">
+              <label class="admin-label" for="media-author" id="media-author-label"
+                >Author</label
+              >
+              <input id="media-author" class="admin-input" autocomplete="off" />
+            </div>
+            <div class="admin-field">
+              <label class="admin-label" for="media-date" id="media-date-label"
+                >Date Taken / Published</label
+              >
+              <input
+                id="media-date"
+                class="admin-input"
+                placeholder="2022 or 2022-12-07"
+                autocomplete="off"
+                spellcheck="false"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="admin-field" id="media-file-size-field">
+              <label class="admin-label" for="media-file-size">File Size</label>
+              <input id="media-file-size" class="admin-input" readonly />
+              <p class="admin-hint">Automatically generated by the system.</p>
+            </div>
+            <div class="admin-field" id="media-lyrics-field" hidden>
+              <label class="admin-label" for="media-lyrics"
+                >Lyrics (optional)</label
+              >
+              <textarea
+                id="media-lyrics"
+                class="admin-textarea"
+                rows="6"
+                placeholder="Verse:&#10;Line one&#10;Line two&#10;&#10;Chorus:&#10;Line one"
+                spellcheck="false"
+              ></textarea>
+            </div>
           </div>
           <div class="admin-modal__actions">
             <button
@@ -2072,9 +2629,11 @@
     <script src="_backend/supabase-config.js"></script>
     <script src="_backend/supabase-client.js"></script>
     <script src="_backend/supabase-api.js"></script>
+    <script src="js/utils/media-chronology.js"></script>
     <script src="_backend/supabase-auth.js"></script>
     <script src="js/utils/heritage/heritage-realtime.js"></script>
     <script src="assets/data/mati-city-boundary.js"></script>
+    <script src="assets/data/mati-barangays.js"></script>
     <script src="js/pages/gallery-data.js"></script>
     <!-- <script src="js/pages/admin/admin-heritage-base.js"></script> -->
     <!-- <script src="js/pages/admin/admin-built-media.js"></script> -->

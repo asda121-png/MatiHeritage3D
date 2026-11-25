@@ -4,6 +4,38 @@ const MatiSupabaseApi = (() => {
     return MatiSupabase?.getClient?.() || null;
   }
 
+  function isAuthError(error) {
+    if (!error) return false;
+    const status = error.status ?? error.statusCode;
+    const code = String(error.code || "");
+    const message = String(error.message || "");
+    return (
+      status === 401 ||
+      status === 403 ||
+      code === "42501" ||
+      code === "PGRST301" ||
+      /jwt|token.*expired|row-level security|invalid claim/i.test(message)
+    );
+  }
+
+  // Supabase access tokens expire (~1h); a stale token makes writes fail with
+  // 403 even though the UI still looks logged in. Refresh once and retry.
+  async function withAuthRetry(run) {
+    const sb = client();
+    let result = await run();
+    if (!isAuthError(result?.error) || !sb?.auth?.refreshSession) {
+      return result;
+    }
+    try {
+      const { error: refreshError } = await sb.auth.refreshSession();
+      if (refreshError) return result;
+    } catch {
+      return result;
+    }
+    result = await run();
+    return result;
+  }
+
   function siteFromRow(row) {
     if (!row) return null;
     return {
@@ -56,6 +88,9 @@ const MatiSupabaseApi = (() => {
       // Gallery UI reads author; seed/credit both land in credit column.
       author: credit,
       date: row.year || "",
+      sourceUrl: row.source_url || "",
+      fileSize: row.file_size == null ? null : Number(row.file_size),
+      lyrics: row.lyrics || null,
       sortOrder: row.sort_order == null ? null : Number(row.sort_order),
     };
   }
@@ -70,6 +105,12 @@ const MatiSupabaseApi = (() => {
       caption: item.caption || "",
       credit: item.credit || item.author || "",
       year: item.year || item.date || "",
+      source_url: item.sourceUrl || "",
+      file_size:
+        item.fileSize != null && Number.isFinite(Number(item.fileSize))
+          ? Number(item.fileSize)
+          : null,
+      ...(item.lyrics !== undefined ? { lyrics: item.lyrics } : {}),
       is_deleted: false,
     };
     if (item.sortOrder != null && Number.isFinite(Number(item.sortOrder))) {
@@ -100,11 +141,13 @@ const MatiSupabaseApi = (() => {
     const sb = client();
     if (!sb) return null;
 
-    const { data, error } = await sb
-      .from("heritage_sites")
-      .upsert(siteToRow(site), { onConflict: "id" })
-      .select("*")
-      .single();
+    const { data, error } = await withAuthRetry(() =>
+      sb
+        .from("heritage_sites")
+        .upsert(siteToRow(site), { onConflict: "id" })
+        .select("*")
+        .single(),
+    );
 
     if (error) throw error;
     return siteFromRow(data);
@@ -114,7 +157,9 @@ const MatiSupabaseApi = (() => {
     const sb = client();
     if (!sb) return null;
 
-    const { error } = await sb.from("heritage_sites").delete().eq("id", siteId);
+    const { error } = await withAuthRetry(() =>
+      sb.from("heritage_sites").delete().eq("id", siteId),
+    );
 
     if (error) throw error;
     return true;
@@ -138,15 +183,30 @@ const MatiSupabaseApi = (() => {
     return (data || []).map(mediaFromRow);
   }
 
+  async function listDeletedMediaIds() {
+    const sb = client();
+    if (!sb) return [];
+
+    const { data, error } = await sb
+      .from("heritage_media")
+      .select("id")
+      .eq("is_deleted", true);
+
+    if (error) throw error;
+    return (data || []).map((row) => row.id);
+  }
+
   async function upsertMedia(item) {
     const sb = client();
     if (!sb) return null;
 
-    const { data, error } = await sb
-      .from("heritage_media")
-      .upsert(mediaToRow(item), { onConflict: "id" })
-      .select("*")
-      .single();
+    const { data, error } = await withAuthRetry(() =>
+      sb
+        .from("heritage_media")
+        .upsert(mediaToRow(item), { onConflict: "id" })
+        .select("*")
+        .single(),
+    );
 
     if (error) throw error;
     return mediaFromRow(data);
@@ -156,10 +216,12 @@ const MatiSupabaseApi = (() => {
     const sb = client();
     if (!sb) return null;
 
-    const { error } = await sb
-      .from("heritage_media")
-      .update({ is_deleted: true })
-      .eq("id", mediaId);
+    const { error } = await withAuthRetry(() =>
+      sb
+        .from("heritage_media")
+        .update({ is_deleted: true })
+        .eq("id", mediaId),
+    );
 
     if (error) throw error;
     return true;
@@ -169,11 +231,13 @@ const MatiSupabaseApi = (() => {
     const sb = client();
     if (!sb) return null;
 
-    const { data, error } = await sb.rpc("set_heritage_media_sort_order", {
-      p_site_id: siteId,
-      p_type: type,
-      p_ordered_ids: orderedIds,
-    });
+    const { data, error } = await withAuthRetry(() =>
+      sb.rpc("set_heritage_media_sort_order", {
+        p_site_id: siteId,
+        p_type: type,
+        p_ordered_ids: orderedIds,
+      }),
+    );
 
     if (error) throw error;
     return Number(data) || 0;
@@ -241,20 +305,48 @@ const MatiSupabaseApi = (() => {
       .limit(limit);
 
     if (!primary.error) {
+      // Filter out entries for users that no longer exist in profiles
+      const entries = primary.data || [];
+      const usernames = entries.map((e) => e.username).filter(Boolean);
+      
+      if (usernames.length === 0) {
+        return mergeProfileAvatars([]);
+      }
+
+      // Check which usernames still exist in profiles (excluding admins)
+      const { data: existingProfiles } = await sb
+        .from("profiles")
+        .select("username, role")
+        .in("username", usernames);
+
+      const existingUsernames = new Set(
+        (existingProfiles || [])
+          .filter(
+            (p) => String(p.role || "").trim().toLowerCase() !== "admin"
+          )
+          .map((p) => p.username.toLowerCase())
+      );
+
+      const filteredEntries = entries.filter((e) =>
+        existingUsernames.has(e.username.toLowerCase())
+      );
+
       return mergeProfileAvatars(
-        (primary.data || []).map(mapLeaderboardRow)
+        filteredEntries.map(mapLeaderboardRow)
       );
     }
 
     const { data, error } = await sb
       .from("profiles")
-      .select("username, display_name, heritage_points, avatar_url, updated_at")
+      .select("username, display_name, heritage_points, avatar_url, updated_at, role")
       .gt("heritage_points", 0)
       .order("heritage_points", { ascending: false })
       .limit(limit);
 
     if (error) throw error;
-    return (data || []).map(mapLeaderboardRow);
+    return (data || [])
+      .filter((row) => String(row.role || "").trim().toLowerCase() !== "admin")
+      .map(mapLeaderboardRow);
   }
 
   async function syncHeritagePoints({ username, points, displayName } = {}) {
@@ -266,11 +358,13 @@ const MatiSupabaseApi = (() => {
       .toLowerCase();
     if (!cleanUsername) return null;
 
-    const { data, error } = await sb.rpc("sync_heritage_points", {
-      p_username: cleanUsername,
-      p_points: Math.max(0, Number(points) || 0),
-      p_display_name: displayName || cleanUsername,
-    });
+    const { data, error } = await withAuthRetry(() =>
+      sb.rpc("sync_heritage_points", {
+        p_username: cleanUsername,
+        p_points: Math.max(0, Number(points) || 0),
+        p_display_name: displayName || cleanUsername,
+      }),
+    );
 
     if (error) throw error;
     return mapLeaderboardRow(
@@ -479,13 +573,29 @@ const MatiSupabaseApi = (() => {
         "Tus-Resumable": "1.0.0",
       });
       if (response.status < 200 || response.status >= 300) {
-        throw new Error(`Could not resume upload (${response.status}).`);
+        const error = new Error(
+          `Could not resume upload (${response.status}).`,
+        );
+        error.status = response.status;
+        throw error;
       }
       return Number(response.getResponseHeader("Upload-Offset") || 0);
     };
 
     return (async () => {
       let uploadUrl = storedUrl;
+      const wasResume = Boolean(uploadUrl);
+      const restartFresh = () => {
+        try {
+          sessionStorage.removeItem(sessionKey);
+        } catch {
+          /* ignore */
+        }
+        return uploadFileWithProgress(bucket, path, file, {
+          ...options,
+          _tusRetried: true,
+        });
+      };
       if (!uploadUrl) {
         const created = await request("POST", endpoint, {
           "Tus-Resumable": "1.0.0",
@@ -516,7 +626,21 @@ const MatiSupabaseApi = (() => {
         }
       }
 
-      let offset = await readOffset(uploadUrl);
+      let offset;
+      try {
+        offset = await readOffset(uploadUrl);
+      } catch (resumeError) {
+        // Any HTTP failure while resuming means the stored session is dead —
+        // discard it and start a fresh upload instead of looping on Resume.
+        if (
+          wasResume &&
+          resumeError?.status >= 400 &&
+          !options._tusRetried
+        ) {
+          return restartFresh();
+        }
+        throw resumeError;
+      }
       if (typeof options.onProgress === "function" && offset > 0) {
         options.onProgress(Math.round((offset / file.size) * 100), offset);
       }
@@ -543,9 +667,53 @@ const MatiSupabaseApi = (() => {
           },
         );
         if (response.status < 200 || response.status >= 300) {
+          // HTTP failure on a resumed session = dead session — restart fresh once.
+          if (wasResume && response.status >= 400 && !options._tusRetried) {
+            return restartFresh();
+          }
+          // Fresh-session 409 = object already exists; TUS can't overwrite it.
+          // Fall back to the standard upload endpoint which supports upsert.
+          if (response.status === 409) {
+            try {
+              const objectPath = path
+                .split("/")
+                .map((segment) => encodeURIComponent(segment))
+                .join("/");
+              const std = await request(
+                "POST",
+                `${baseUrl}/storage/v1/object/${bucket}/${objectPath}`,
+                {
+                  "Content-Type":
+                    file.type || options.contentType || "application/octet-stream",
+                  "x-upsert": "true",
+                  "cache-control": "3600",
+                },
+                file,
+              );
+              if (std.status >= 200 && std.status < 300) {
+                try {
+                  sessionStorage.removeItem(sessionKey);
+                } catch {
+                  /* ignore */
+                }
+                if (typeof options.onProgress === "function") {
+                  options.onProgress(100, file.size);
+                }
+                return path;
+              }
+              console.warn(
+                "Standard upload fallback failed:",
+                std.status,
+                std.responseText?.slice(0, 300),
+              );
+            } catch (fallbackError) {
+              console.warn("Standard upload fallback error:", fallbackError);
+            }
+          }
           const error = new Error(
             `Resumable upload failed (${response.status}).`,
           );
+          error.status = response.status;
           error.resumeAvailable = true;
           throw error;
         }
@@ -651,6 +819,7 @@ const MatiSupabaseApi = (() => {
     upsertSite,
     softDeleteSite,
     listMedia,
+    listDeletedMediaIds,
     upsertMedia,
     softDeleteMedia,
     removeSiteMediaObject,

@@ -19,12 +19,12 @@ const ADMIN_HERITAGE_SCOPE = {
   },
   intangible: {
     label: "Intangible Cultural Heritage",
-    mediaTypes: ["photo", "video", "audio"],
+    mediaTypes: ["photo", "video", "audio", "link"],
     siteIds: ["pujada-festival", "sambuokan", "dioscoro"],
   },
   natural: {
     label: "Natural Heritage",
-    mediaTypes: ["photo", "video"],
+    mediaTypes: ["photo", "video", "link"],
     siteIds: [
       "mamacao",
       "taytay-daga",

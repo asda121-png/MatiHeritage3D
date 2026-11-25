@@ -420,7 +420,7 @@
 
           if (result.field === "username") {
             setFieldHint(usernameHint, result.message, "error");
-          } else if (username && /^[a-z0-9._-]{3,24}$/i.test(username)) {
+          } else if (username) {
             setFieldHint(usernameHint, "Username is available.", "ok");
           } else {
             setFieldHint(usernameHint, "");
@@ -505,7 +505,35 @@
             return;
           }
 
-          window.location.href = redirectTarget;
+          // Show success message and stay on page until email is verified
+          if (result.needsVerification || !result.session) {
+            showAlert("Registration successful! Please check your email to verify your account. You will be able to login after verification.", "success");
+            // Disable form and show verification pending state
+            const form = document.getElementById("register-form");
+            const submitBtn = document.getElementById("register-submit");
+            if (form) form.classList.add("hidden");
+            if (submitBtn) submitBtn.disabled = true;
+            
+            // Show verification pending message
+            const pendingMsg = document.createElement("div");
+            pendingMsg.className = "auth-portal-fields";
+            pendingMsg.innerHTML = `
+              <div class="auth-alert auth-alert--success" style="margin-bottom:1rem;">
+                <strong>Check your email!</strong><br>
+                We've sent a verification link to <strong>${document.getElementById("register-email")?.value}</strong>.<br>
+                Please click the link in the email to verify your account, then you can login.<br>
+                <small style="display:block;margin-top:0.5rem;color:#666;">
+                  Didn't receive it? Check your spam/junk folder.
+                </small>
+              </div>
+            `;
+            form?.parentNode?.appendChild(pendingMsg);
+          } else {
+            showAlert("Registration successful! Redirecting...", "success");
+            setTimeout(() => {
+              window.location.href = redirectTarget;
+            }, 2000);
+          }
         });
       })();
     </script>

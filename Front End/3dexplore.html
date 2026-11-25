@@ -31,6 +31,7 @@
       type="module"
       src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
     ></script>
+    <script src="https://sketchfab.com/viewer-api/v1.12.0/sketchfab-viewer-api.min.js"></script>
     <script>
       tailwind.config = {
         theme: {
@@ -244,18 +245,109 @@
         display: none !important;
       }
 
+      .heritage-site-story__gallery-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .heritage-site-story__gallery-head .heritage-year-filter {
+        margin: 0;
+      }
+
       .heritage-site-story__gallery-title {
-        margin: 0 0 1rem;
+        margin: 0;
         color: #44372e;
         font-family: "Cormorant Garamond", Georgia, serif;
         font-size: 1.55rem;
         font-weight: 700;
       }
 
+      .heritage-year-filter {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: -0.5rem 0 1rem;
+      }
+
+      .heritage-year-filter[hidden] {
+        display: none !important;
+      }
+
+      .heritage-year-filter__label {
+        color: #6b5d4f;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .heritage-year-filter__select {
+        appearance: none;
+        border: 1px solid #d8c9b8;
+        border-radius: 999px;
+        background-color: #fff;
+        color: #44372e;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 0.5rem 2rem 0.5rem 1.1rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b5d4f' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.7rem center;
+        cursor: pointer;
+      }
+
+      .heritage-year-filter__select:focus,
+      .heritage-year-filter__select:focus-visible {
+        outline: none;
+      }
+
       .heritage-site-story__gallery-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.75rem;
+      }
+
+      .heritage-site-story__gallery-grid[hidden],
+      .heritage-site-story__gallery-skeleton[hidden] {
+        display: none !important;
+      }
+
+      .heritage-site-story__gallery-loading {
+        margin: 0 0 0.75rem;
+        color: #8a7a68;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .heritage-site-story__gallery-skeleton .heritage-site-story__gallery-item.placeholder {
+        background: linear-gradient(
+          100deg,
+          #e8eee5 40%,
+          #f6f9f4 50%,
+          #e8eee5 60%
+        );
+        background-size: 200% 100%;
+        animation: heritage-story-skeleton-shimmer 1.4s ease-in-out infinite;
+      }
+
+      @keyframes heritage-story-skeleton-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      .heritage-site-story__gallery-empty {
+        margin: 0;
+        color: #8a7a68;
+        font-size: 0.9rem;
+      }
+
+      .heritage-site-story__gallery-empty[hidden] {
+        display: none !important;
       }
 
       .heritage-site-story__gallery-pagination {
@@ -307,6 +399,30 @@
         border-radius: 0.65rem;
         background: #e8eee5;
         cursor: zoom-in;
+      }
+
+      .heritage-site-story__gallery-item[hidden] {
+        display: none !important;
+      }
+
+      .heritage-site-story__gallery-item.is-loading {
+        background: #e2e8f0;
+        animation: heritage-story-skeleton-pulse 1.5s ease-in-out infinite;
+      }
+
+      .heritage-site-story__gallery-item.is-loading img {
+        visibility: hidden;
+      }
+
+      .heritage-site-story__gallery-item.placeholder {
+        background: #e2e8f0;
+        animation: heritage-story-skeleton-pulse 1.5s ease-in-out infinite;
+        cursor: default;
+      }
+
+      @keyframes heritage-story-skeleton-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
       }
 
       .heritage-site-story__gallery-item img {
@@ -501,6 +617,35 @@
 
       .heritage-site-story__model-help[hidden] {
         display: none !important;
+      }
+
+      .model-help-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .model-help-list li {
+        margin-bottom: 0.5rem;
+        padding-left: 1.25rem;
+        position: relative;
+      }
+
+      .model-help-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .model-help-list li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: #10b981;
+        font-weight: bold;
+      }
+
+      .model-help-list strong {
+        color: #fff;
+        font-weight: 600;
       }
 
       .heritage-site-story__aside {
@@ -1017,6 +1162,43 @@
         background: transparent;
       }
 
+      .explore3d-photo-gallery__skeleton {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.75rem), 1fr));
+        gap: clamp(0.75rem, 1.5vw, 1rem);
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+      }
+
+      .explore3d-photo-gallery__skeleton-item {
+        aspect-ratio: 1 / 1;
+        background: #e2e8f0;
+        border-radius: 0.75rem;
+        animation: explore3d-skeleton-pulse 1.5s ease-in-out infinite;
+      }
+
+      @media (max-width: 640px) {
+        .explore3d-photo-gallery__skeleton {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .explore3d-photo-gallery__skeleton-item {
+          aspect-ratio: 4 / 3;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .explore3d-photo-gallery__skeleton {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @keyframes explore3d-skeleton-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
       .explore3d-media-overlay {
         position: fixed;
         inset: 0;
@@ -1232,6 +1414,36 @@
         height: 100%;
         object-fit: cover;
         display: block;
+      }
+
+      .explore3d-instagram-embed {
+        width: 100%;
+        height: 100%;
+        min-height: 280px;
+        border: 0;
+        display: block;
+        background: #fff;
+      }
+
+      .explore3d-instagram-embed--lightbox {
+        width: min(540px, 100%);
+        height: 640px;
+        max-height: 85vh;
+      }
+
+      .js-instagram-embed-fallback {
+        width: 100%;
+        height: 100%;
+        min-height: 280px;
+        border: 0;
+        display: block;
+        background: #fff;
+      }
+
+      #explore-photo-grid iframe,
+      .heritage-site-story__gallery-item iframe,
+      .gal-media-item iframe {
+        pointer-events: none;
       }
 
       .explore3d-site-map {
@@ -1543,6 +1755,50 @@
 
       model-viewer::part(default-progress-bar) {
         display: none;
+      }
+
+      .experience-3d-model.sketchfab-model-embed,
+      .sketchfab-model-embed {
+        width: 100%;
+        height: 100%;
+        min-height: 600px;
+        max-height: 750px;
+        border: 0;
+        display: block;
+        background: #101418;
+      }
+
+      .sketchfab-model-embed--story {
+        min-height: 340px;
+        height: clamp(22rem, 52vw, 38rem);
+      }
+
+      .experience-3d-model[hidden],
+      .sketchfab-model-embed[hidden],
+      .heritage-site-story__model-viewer model-viewer[hidden] {
+        display: none !important;
+      }
+
+      .is-sketchfab .viewer-control-button,
+      .is-sketchfab .zoom-controls-group,
+      .is-sketchfab .controls-help-btn,
+      .is-sketchfab .fullscreen-controls-help {
+        display: none !important;
+      }
+
+      .explore3d-panel:has(.is-sketchfab),
+      .heritage-model-panel:has(.is-sketchfab),
+      .heritage-model-container:has(.is-sketchfab),
+      .is-sketchfab,
+      .is-sketchfab .sketchfab-model-embed,
+      .is-sketchfab .experience-3d-model {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .heritage-model-container.is-sketchfab {
+        background: #101418 !important;
       }
 
       .explore3d-loading-overlay {
@@ -2598,6 +2854,7 @@
         top: 1rem;
         right: 1rem;
         z-index: 30;
+        pointer-events: auto; /* Ensure button is clickable */
       }
 
       .fullscreen-controls-help:hover {
@@ -2632,6 +2889,7 @@
         box-shadow:
           0 8px 32px rgba(0, 0, 0, 0.3),
           0 0 0 1px rgba(255, 255, 255, 0.05);
+        pointer-events: auto; /* Ensure overlay is interactive */
       }
 
       .fullscreen-controls-help-overlay.visible {
@@ -4037,12 +4295,57 @@
               aria-labelledby="heritage-site-story-gallery-title"
               hidden
             >
-              <h2
-                class="heritage-site-story__gallery-title"
-                id="heritage-site-story-gallery-title"
+              <div
+                class="heritage-site-story__gallery-head"
               >
-                Photographs
-              </h2>
+                <h2
+                  class="heritage-site-story__gallery-title"
+                  id="heritage-site-story-gallery-title"
+                >
+                  Photographs
+                </h2>
+                <div
+                  class="heritage-year-filter"
+                  id="heritage-story-year-filter-bar"
+                  hidden
+                >
+                  <select
+                    class="heritage-year-filter__select"
+                    id="heritage-story-year-filter"
+                    aria-label="Filter photographs by year"
+                  ></select>
+                </div>
+              </div>
+              <div
+                class="heritage-site-story__gallery-skeleton"
+                id="heritage-story-gallery-skeleton"
+                hidden
+              >
+                <p
+                  class="heritage-site-story__gallery-loading"
+                  role="status"
+                >
+                  Loading photographs…
+                </p>
+                <div
+                  class="heritage-site-story__gallery-grid"
+                  aria-hidden="true"
+                >
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                  <div class="heritage-site-story__gallery-item placeholder"></div>
+                </div>
+              </div>
+              <p
+                class="heritage-site-story__gallery-empty"
+                id="heritage-story-gallery-empty"
+                hidden
+              >
+                No photographs for the selected year.
+              </p>
               <div
                 class="heritage-site-story__gallery-grid"
                 id="heritage-site-story-gallery-grid"
@@ -4071,7 +4374,7 @@
                   alt=""
                   camera-controls
                   rotation-per-second="14deg"
-                  touch-action="pan-y"
+                  touch-action="manipulation"
                   camera-orbit="0deg 82deg 52%"
                   max-camera-orbit="auto 90deg auto"
                   shadow-intensity="1"
@@ -4081,6 +4384,14 @@
                   reveal="auto"
                   interaction-prompt="none"
                 ></model-viewer>
+                <iframe
+                  id="heritage-site-story-model-sketchfab"
+                  class="sketchfab-model-embed sketchfab-model-embed--story"
+                  title="Heritage 3D model"
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  allowfullscreen
+                  hidden
+                ></iframe>
                 <p
                   class="heritage-site-story__model-status"
                   id="heritage-site-story-model-status"
@@ -4108,8 +4419,12 @@
                   aria-label="3D model controls"
                   hidden
                 >
-                  Drag to rotate. Use the hand tool and drag to pan. Use the
-                  plus and minus buttons to zoom.
+                  <ul class="model-help-list">
+                    <li><strong>Drag</strong> — Rotate the model</li>
+                    <li><strong>Hand tool + drag</strong> — Pan in any direction</li>
+                    <li><strong>Scroll / +/- buttons</strong> — Zoom in or out</li>
+                    <li><strong>Double-click / Double-tap</strong> — Reset camera view</li>
+                  </ul>
                 </div>
                 <div class="heritage-site-story__model-tools">
                   <button
@@ -4408,7 +4723,7 @@
                   alt="Heritage 3D model"
                   rotation-per-second="14deg"
                   camera-controls
-                  touch-action="pan-y"
+                  touch-action="manipulation"
                   camera-orbit="0deg 82deg 52%"
                   max-camera-orbit="auto 90deg auto"
                   shadow-intensity="1"
@@ -4418,6 +4733,14 @@
                   reveal="auto"
                   interaction-prompt="none"
                 ></model-viewer>
+                <iframe
+                  id="heritage-model-sketchfab"
+                  class="experience-3d-model sketchfab-model-embed"
+                  title="Heritage 3D model"
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  allowfullscreen
+                  hidden
+                ></iframe>
                 <button
                   type="button"
                   class="pan-mode-btn viewer-control-button"
@@ -4486,31 +4809,12 @@
                   role="dialog"
                   aria-label="3D model controls help"
                 >
-                  <div class="controls-help-title">3D Model Controls</div>
-                  <div class="controls-help-item">
-                    <span class="controls-help-icon">🖱️</span>
-                    <span class="controls-help-text"
-                      >Drag — Rotate the model</span
-                    >
-                  </div>
-                  <div class="controls-help-item">
-                    <span class="controls-help-icon">✋</span>
-                    <span class="controls-help-text"
-                      >Hand button + drag — Pan in any direction</span
-                    >
-                  </div>
-                  <div class="controls-help-item">
-                    <span class="controls-help-icon">🔍</span>
-                    <span class="controls-help-text"
-                      >Scroll/Buttons — Zoom in or out</span
-                    >
-                  </div>
-                  <div class="controls-help-item">
-                    <span class="controls-help-icon">🖱️🖱️</span>
-                    <span class="controls-help-text"
-                      >Double Click — Reset camera view</span
-                    >
-                  </div>
+                  <ul class="model-help-list">
+                    <li><strong>Drag</strong> — Rotate the model</li>
+                    <li><strong>Hand tool + drag</strong> — Pan in any direction</li>
+                    <li><strong>Scroll / +/- buttons</strong> — Zoom in or out</li>
+                    <li><strong>Double-click / Double-tap</strong> — Reset camera view</li>
+                  </ul>
                 </div>
                 <button
                   type="button"
@@ -4669,6 +4973,30 @@
             id="explore-media-photos-panel"
             hidden
           >
+            <div
+              class="heritage-year-filter"
+              id="explore-photo-year-filter-bar"
+              hidden
+            >
+              <label
+                class="heritage-year-filter__label"
+                for="explore-photo-year-filter"
+                >Year</label
+              >
+              <select
+                class="heritage-year-filter__select"
+                id="explore-photo-year-filter"
+                aria-label="Filter photographs by year"
+              ></select>
+            </div>
+            <div class="explore3d-photo-gallery__skeleton" id="explore-photo-skeleton" hidden>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+              <div class="explore3d-photo-gallery__skeleton-item"></div>
+            </div>
             <div class="gal-media-grid" id="explore-photo-grid" hidden></div>
             <p class="explore3d-details-empty" id="detail-photos-empty" hidden>
               No photographs on file for this site yet.
@@ -4885,23 +5213,12 @@
             role="dialog"
             aria-label="3D model controls help"
           >
-            <div class="controls-help-title">3D Model Controls</div>
-            <div class="controls-help-item">
-              <span class="controls-help-icon">Touch</span>
-              <span class="controls-help-text"
-                >Drag to rotate; pinch to zoom</span
-              >
-            </div>
-            <div class="controls-help-item">
-              <span class="controls-help-icon">Pan</span>
-              <span class="controls-help-text"
-                >Enable pan, then drag to move</span
-              >
-            </div>
-            <div class="controls-help-item">
-              <span class="controls-help-icon">+/-</span>
-              <span class="controls-help-text">Use the buttons to zoom</span>
-            </div>
+            <ul class="model-help-list">
+              <li><strong>Drag</strong> — Rotate the model</li>
+              <li><strong>Hand tool + drag</strong> — Pan in any direction</li>
+              <li><strong>Scroll / +/- buttons</strong> — Zoom in or out</li>
+              <li><strong>Double-click / Double-tap</strong> — Reset camera view</li>
+            </ul>
           </div>
           <button
             type="button"
@@ -4932,7 +5249,7 @@
           alt="Heritage 3D model"
           rotation-per-second="14deg"
           camera-controls
-          touch-action="pan-y"
+          touch-action="manipulation"
           camera-orbit="auto 72deg 88%"
           max-camera-orbit="auto 90deg auto"
           shadow-intensity="1"
@@ -4943,6 +5260,14 @@
           interaction-prompt="none"
           hidden
         ></model-viewer>
+        <iframe
+          id="fullscreen-model-sketchfab"
+          class="heritage-fullscreen__model sketchfab-model-embed"
+          title="Heritage 3D model"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowfullscreen
+          hidden
+        ></iframe>
         <img
           id="fullscreen-photo"
           class="heritage-fullscreen__photo"
@@ -4967,6 +5292,7 @@
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
     <script src="_backend/supabase-client.js"></script>
     <script src="_backend/supabase-api.js"></script>
+    <script src="js/utils/media-chronology.js"></script>
     <script src="_backend/supabase-auth.js"></script>
     <script src="js/utils/auth.js"></script>
     <script src="js/utils/heritage/heritage-points.js"></script>
@@ -5037,18 +5363,10 @@
           lat: 6.9521319,
           lng: 126.2167824,
           official: true,
-          image:
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/New/1000067853.jpg",
-          photos: [
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/New/1000067853.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/New/1000068051.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/New/J1728x1296-00192.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/Old/J6000x4000-00290.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/Old/2008-12-08 22-44.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/Old/J2000x1333-00244.jpg",
-            "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/Old/J6000x4000-00291.jpg",
+          image: "",
+          heroImage:
             "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/Old/J1200x675-00299.jpg",
-          ],
+          photos: [],
           map: "assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Map/map_pathwayofleaders.jpg",
           available: false,
           desc: 'The Centennial Park and Pathway of Leaders, located within the City Hall Compound of Mati on Nazareno Street, Barangay Central, is a significant cultural landmark officially recognized under Resolution No. 61, Series of 2019. Conceptualized by the late Mayor Francisco G. Rabat and completed in 2003, the site serves to commemorate the 110th founding anniversary of the City of Mati while honoring the lineage of leadership that has shaped the community. The architectural centerpiece is a 25-foot clock tower featuring an arched entranceway inscribed with the year "1903" and flanked by full-bodied statues of city founders Hon. Juan Nazareno and Hon. Prudencio Garcia. The Pathway of Leaders is a concrete promenade lined with the bust statues of former elected and appointed mayors, integrated into a landscaped environment that also features a monument to the national hero, Jose Rizal. As a public heritage site, it stands as a testament to the city\'s historical journey, preserved in excellent condition for the inspiration and education of its citizens.',
@@ -5071,13 +5389,10 @@
           lat: 6.9519495,
           lng: 126.2162107,
           official: true,
-          image:
-            "assets/data/Built Heritage/City Hall/Photographs/Old/City Hall.jpg",
-          photos: [
-            "assets/data/Built Heritage/City Hall/Photographs/Old/City Hall.jpg",
-            "assets/data/Built Heritage/City Hall/Photographs/Old/IMG_2282 COY.jpg",
+          image: "",
+          photos: [],
+          heroImage:
             "assets/data/Built Heritage/City Hall/Photographs/Old/2008-10-07 08-37.jpg",
-          ],
           available: false,
           desc: "The City Hall of Mati is the seat of the City Government of Mati, located along Nazareno Street in Barangay Central, Davao Oriental. As the municipal administrative center, it houses the offices responsible for local governance, public service, and community development. The building and its grounds form part of the city\u2019s civic core, together with the Centennial Park and Pathway of Leaders, serving as a focal point for municipal affairs and heritage in the poblacion.",
           specs: heritageSpecs(
@@ -5102,6 +5417,8 @@
           image:
             "assets/data/Built Heritage/MFGR Park and Baywalk/Map/map_baywalk.jpg",
           photos: [],
+          heroImage:
+            "assets/data/Built Heritage/MFGR Park and Baywalk/Photographs/image 4.jpg",
           map: "assets/data/Built Heritage/MFGR Park and Baywalk/Map/map_baywalk.jpg",
           available: false,
           desc: "The Mayor Francisco G. Rabat Park and Baywalk, officially declared as a significant cultural property of the City of Mati under Resolution No. 61, Series of 2019, serves as a premier 3-hectare landmark of historical and socio-economic importance. Situated on a reclaimed area in Barangay Central that once served as the city’s original shoreline, the park was envisioned in 2003 by Mayor Francisco G. Rabat to provide a dedicated venue for public festivities and community engagement. The site features a concrete seawall bench, the iconic “I Love Mati” signage, and an events stage, all set against the aesthetic backdrop of Pujada Bay. As a center for local heritage, the Baywalk continues to function as a vital space for cultural expression, tourism, and economic activity, symbolizing the city's growth and its deep-rooted connection to the sea.",
@@ -5124,18 +5441,10 @@
           lat: 6.955,
           lng: 126.219444,
           official: true,
-          image:
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/Old/Central Gabaldon.jpg",
-          photos: [
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/Old/Central Gabaldon.jpg",
+          image: "",
+          photos: [],
+          heroImage:
             "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00474.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00505.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00504.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00532.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00500.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00525.jpg",
-            "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/Old/J960x720-00477.jpg",
-          ],
           available: false,
           desc: "Established in 1920, the Gabaldon School Building of Rabat-Rocamora Mati Central Elementary School-I stands as a premier architectural landmark in the City of Mati, Davao Oriental. This two-story public structure is a fine example of American-era educational architecture, uniquely blending elements of the traditional bahay kubo with a symmetrical design featuring distinctive arches and a central porch. Constructed from Philippine hardwood with a concrete foundation, the building is designed for optimal natural ventilation and lighting, characterized by high ceilings and large wooden-framed awning windows. The school lot was donated by the heirs of the Sainz, Rocamora, and Rabat families, and in 2006, the institution was renamed to honor the Rabat and Rocamora legacies. Today, this well-maintained heritage site continues its vital role as an active educational facility, preserving more than a century of history while serving the youth of Barangay Sainz.",
           specs: heritageSpecs(
@@ -5157,14 +5466,10 @@
           lat: 6.927318,
           lng: 126.281047,
           official: true,
-          image:
-            "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/New/J6000x4000-00293.jpg",
-          photos: [
-            "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/New/J6000x4000-00293.jpg",
-            "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/New/J6000x4000-00289.jpg",
+          image: "",
+          photos: [],
+          heroImage:
             "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/New/J6000x4000-00292.jpg",
-            "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/Old/2016-05-18 07-50.jpg",
-          ],
           map: "assets/data/Built Heritage/Menzi Visitors Information Center/Map/map_mvic.jpg",
           available: false,
           desc: "The Menzi Visitors Information Center, also known as Menzi Beach, is a 1.5-hectare cultural property situated along the coastal shores of Mayo Bay in Barangay Dahican, City of Mati, Davao Oriental. Formally recognized as a significant cultural property of the City of Mati under Resolution No. 61, Series of 2019, the site serves as a vital landmark for tourism and heritage preservation. The park features a diverse landscape characterized by white sand beaches, crystal blue waters, and indigenous flora such as Narra and coconut trees, complemented by functional structures including an information center, a two-story function hall, and various recreational cottages. Established through a 2011 partnership between the Menzi Trust Fund, Inc. and the City Government of Mati, the center was designed to foster sustainable tourism development while honoring the historical harmony between nature and the area's early Kalagan and Christian settlers. Today, the site stands as a testament to the city’s commitment to environmental protection and the promotion of its unique natural and cultural endowments.",
@@ -5187,26 +5492,10 @@
           lat: 6.866667,
           lng: 126.325,
           official: true,
-          image:
+          image: "",
+          photos: [],
+          heroImage:
             "assets/data/Built Heritage/Noventa Ancestral House/Photographs/2023-09-12 11-22.jpg",
-          photos: [
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/2023-09-12 11-22.jpg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/2023-09-12 11-22-01.jpg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/2023-09-12 11-23.jpg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017443-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017445-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017447-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017448-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017455-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017456-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017457-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017458-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017460-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017462-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/1000017463-01.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/received_810998714366344.jpeg",
-            "assets/data/Built Heritage/Noventa Ancestral House/Photographs/received_976616420095066.jpeg",
-          ],
           available: false,
           desc: "Built between 1943 and 1946, the Noventa Ancestral House is a two-story residential structure in Barangay Bobon, City of Mati, that stands as a well-preserved example of American Colonial-era architecture. Constructed primarily of Philippine hardwood, specifically Molave, the house features a simple rectangular design with a high-ceilinged receiving area, wide windows for natural ventilation, and thick floor planks. While the ground floor traditionally served as a storage area or bodega, the upper floor remains a habitable living space that continues to be lovingly maintained by the heirs of the original owners, Kiakban Magtacpao Noventa and Alberto Noventa. Beyond its physical form, the property holds deep social and aesthetic significance, serving as a living testament to the family's cultural heritage and a harmonious blend of indigenous and colonial influences within a lush 636-square-meter landscape.",
           specs: heritageSpecs(
@@ -5228,17 +5517,10 @@
           lat: 6.84,
           lng: 126.33,
           official: true,
-          image:
+          image: "",
+          photos: [],
+          heroImage:
             "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J2048x1536-00654.jpg",
-          photos: [
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J2048x1536-00654.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J2048x1536-00652.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J2048x1536-00628.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J1920x2740-00616.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J1745x2432-00617.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J2143x3040-00624.jpg",
-            "assets/data/Built Heritage/OMPO sa Tampat sa Baguidan/Photographs/Old/J1627x2328-00618.jpg",
-          ],
           available: false,
           desc: "Ompo na Tampat sa Bagidan is an ancestral burial site of profound historical and cultural significance, situated in the mountainous part of Baguidan, Barangay Bobon, City of Mati, Davao Oriental. This site serves as the final resting place of an Ompo (Chieftain), a prominent figure in the pre-Hispanic history of Mati and an ancestor of the Kalagan tribe. According to historical records, the Ompo was one of seven siblings of the Kapituanon tribe who originally ruled \"Kalagan Island\"—present-day Eastern Mindanao—before the arrival of Spanish expeditions. These siblings founded several of the region's indigenous groups, including the Manobo, Mamanwa, Mansaka, Mandaya, Taga-kaulo, and Mangguangan tribes, with the Ompo’s lineage specifically linked to the Mandagat defenders of the coast. Currently maintained in a fair condition and preserved in its original, unaltered state by the Kalagan people, the site remains a vital link to the region's pre-colonial heritage. Its paramount importance to local history and identity was formally recognized through Resolution No. 148, Series of 2023, which officially declared Ompo na Tampat sa Bagidan as a Significant Cultural Property of the City of Mati.",
           specs: heritageSpecs(
@@ -5260,13 +5542,10 @@
           lat: 6.9483186,
           lng: 126.2271687,
           official: false,
-          image:
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.jpg",
-          photos: [
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.jpg",
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.1.jpg",
-          ],
+          image: "",
+          photos: [],
+          heroImage:
+            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House1.jpg",
           available: false,
           desc: 'The Provincial Capitol of Davao Oriental, popularly known as the "White House," is a majestic three-story edifice that serves as the official seat of the provincial government. Situated atop Capitol Hills, the building holds an imposing presence in the city skyline. Its architectural design draws inspiration from classical Western landmarks, notably patterned after the U.S. White House, while incorporating neoclassical elements reminiscent of St. Peter’s Basilica in Rome. The construction of the New Capitol was a multi-generational project aimed at unifying the politics and people of Davao Oriental. The project commenced during the tenure of former Governor Elena Palma Gil and was brought to completion under the leadership of Governor Corazon N. Malanyaon. It stands as a legacy of the concerted efforts of the provincial leadership and the 11th and 12th Congresses. Since its grand opening in 2010, the building has transitioned from a purely administrative facility into a primary tourist attraction. It symbolizes a new era of public service for the province, replacing the original Old Mansion as the primary seat of power while preserving the long-standing communal spirit of the Capitol Hills area.',
           specs: heritageSpecs(
@@ -5288,12 +5567,10 @@
           lat: 6.9488077,
           lng: 126.22639,
           official: false,
-          image:
-            "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/Old/Capitol Old Mansion.jpg",
-          photos: [
-            "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/Old/Capitol Old Mansion.jpg",
-            "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/New/old masion1.jpeg",
-          ],
+          image: "",
+          photos: [],
+          heroImage:
+            "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/Old/Poster - Executive (Governor's Mansion) 1980.jpg",
           available: false,
           desc: "The Provincial Capitol Old Mansion is a significant heritage structure situated atop the scenic Capitol Hills in Barangay Central. Historically recognized as the Old Governor’s Mansion, this site served as the primary administrative and residential seat for provincial leadership prior to the modernization of the capitol complex. For decades, it remained the center of political and social life in Davao Oriental, maintaining its prominence until the inauguration of the new Provincial Capitol building in 2010. Currently, the mansion stands as a resilient landmark of the city's administrative history. Following the relocation of the provincial seat, the building has been successfully repurposed to house the Professional Regulation Commission (PRC) Office for Region 11, demonstrating an effective adaptive reuse of one of the province's most notable civil structures",
           specs: heritageSpecs(
@@ -5317,16 +5594,10 @@
           official: true,
           modelSrc:
             "assets/data/Built Heritage/Pylon Monument/3D/Pylon Monument.glb",
-          image:
-            "assets/data/Built Heritage/Pylon Monument/Photographs/Old/Pylon.jpg",
-          photos: [
-            "assets/data/Built Heritage/Pylon Monument/Photographs/Old/Pylon.jpg",
-            "assets/data/Built Heritage/Pylon Monument/Photographs/New/J6000x4000-00255.jpg",
-            "assets/data/Built Heritage/Pylon Monument/Photographs/New/2020-05-07 19-20.jpg",
-            "assets/data/Built Heritage/Pylon Monument/Photographs/Old/J1600x1200-00287.jpg",
-            "assets/data/Built Heritage/Pylon Monument/Photographs/New/1000068055.jpg",
-            "assets/data/Built Heritage/Pylon Monument/Photographs/Old/J380x566-00301.jpg",
-          ],
+          image: "",
+          photos: [],
+          heroImage:
+            "assets/data/Built Heritage/Pylon Monument/Photographs/Old/images (5).jpg",
           map: "assets/data/Built Heritage/Pylon Monument/Map/map_pylon.jpg",
           available: true,
           desc: 'The Pylon Monument, located at JP Rizal Street, Barangay Central, City of Mati, Davao Oriental, stands as a premier cultural landmark and the "Point Zero" geographic reference for the province. Originally commissioned in 1979 during the administration of Governor Francisco G. Rabat, the structure was designed by the first Filipino National Artist for Architecture, Juan F. Nakpil, as a tribute to Mayor Luisito G. Rabat. The monument features a 30-foot reinforced concrete and brick tower distinguished by a central glass sphere—crafted from recycled San Miguel Beer bottles—and a steel halo with a crowning luminaire. In 2019, the site underwent a comprehensive aesthetic renovation designed by Architect Cesar Gamalong, which introduced culturally themed ornamentation, a koi pond, and integrated landscaping with a waterfall feature. Formally recognized under Resolution No. 61, Series of 2019, the Pylon remains a testament to the city’s historical heritage and serves as a vital public space symbolizing the faith and resilience of the people of Mati.',
@@ -5349,13 +5620,10 @@
           lat: 6.94425,
           lng: 126.248333,
           official: true,
-          image:
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
-          photos: [
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.jpg",
-            "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.1.jpg",
-          ],
+          image: "",
+          photos: [],
+          heroImage:
+            "assets/data/Built Heritage/Subangan Museum/Photographs/New/images (7).jpg",
           available: true,
           desc: "The Subangan Museum was inaugurated on January 8, 2014. As the flagship project of the provincial government, the museum was designed to centralize and preserve the region's heritage. The concept originated around 2010 after a sperm whale was discovered in the town of Governor Generoso, sparking the initiative to build a permanent home for its remains and other local treasures. Its name is derived from the Cebuano term \"Subangon\", meaning 'east' or 'place of the rising sun,' symbolizing the province's geographic position and cultural identity.",
           specs: heritageSpecs(
@@ -5405,6 +5673,7 @@
         const mapSiteIds = new Set(mapSites.map((site) => site.id));
 
         const mediaBySiteId = new Map();
+        const photoMetaBySiteId = new Map();
         if (
           typeof MatiSupabaseApi !== "undefined" &&
           typeof MatiSupabaseApi.listMedia === "function"
@@ -5413,10 +5682,20 @@
             try {
               const media = await MatiSupabaseApi.listMedia(mapSite.id);
               if (media && media.length > 0) {
-                const photoMedia = media
-                  .filter((item) => item.type === "photo")
-                  .map((item) => item.src);
-                mediaBySiteId.set(mapSite.id, photoMedia);
+                let photoItems = media.filter(
+                  (item) => item.type === "photo",
+                );
+                if (typeof MatiMediaChronology !== "undefined") {
+                  photoItems = MatiMediaChronology.sort(photoItems);
+                }
+                mediaBySiteId.set(
+                  mapSite.id,
+                  photoItems.map((item) => item.src),
+                );
+                photoMetaBySiteId.set(
+                  mapSite.id,
+                  new Map(photoItems.map((item) => [item.src, item])),
+                );
               }
             } catch (error) {
               console.warn(
@@ -5451,6 +5730,8 @@
             const fetchedPhotos = mediaBySiteId.get(mapSite.id);
             if (fetchedPhotos && fetchedPhotos.length > 0) {
               localSite.photos = fetchedPhotos;
+              localSite.photoMeta =
+                photoMetaBySiteId.get(mapSite.id) || null;
             }
             return;
           }
@@ -5472,7 +5753,13 @@
                 : mapSite.image
                   ? [mapSite.image]
                   : [],
-            available: /\.glb$/i.test(String(mapSite.modelSrc || "")),
+            photoMeta:
+              fetchedPhotos && fetchedPhotos.length > 0
+                ? photoMetaBySiteId.get(mapSite.id) || null
+                : null,
+            available:
+              /\.glb$/i.test(String(mapSite.modelSrc || "")) ||
+              Boolean(sketchfabEmbedUrl(mapSite.modelSrc)),
             desc: mapSite.desc || mapSite.name,
             specs: heritageSpecs(
               mapSite.name,
@@ -5542,8 +5829,14 @@
       const viewerBadge = document.getElementById("viewer-badge");
       const previewImage = document.getElementById("preview-image");
       const heritageModel = document.getElementById("heritage-model");
+      const heritageModelSketchfab = document.getElementById(
+        "heritage-model-sketchfab",
+      );
       const heritageStoryModel = document.getElementById(
         "heritage-site-story-model",
+      );
+      const heritageStoryModelSketchfab = document.getElementById(
+        "heritage-site-story-model-sketchfab",
       );
       const heritageStoryModelSection = document.getElementById(
         "heritage-site-story-model-section",
@@ -5592,6 +5885,19 @@
       );
       const modelLoadingText = document.getElementById("model-loading-text");
       const explorePhotoGrid = document.getElementById("explore-photo-grid");
+      const explorePhotoSkeleton = document.getElementById("explore-photo-skeleton");
+      const explorePhotoYearBar = document.getElementById(
+        "explore-photo-year-filter-bar",
+      );
+      const explorePhotoYearSelect = document.getElementById(
+        "explore-photo-year-filter",
+      );
+      const heritageStoryYearBar = document.getElementById(
+        "heritage-story-year-filter-bar",
+      );
+      const heritageStoryYearSelect = document.getElementById(
+        "heritage-story-year-filter",
+      );
       const exploreSiteMap = document.getElementById("explore-site-map");
       const exploreSiteMapImg = document.getElementById("explore-site-map-img");
       const exploreSiteMapBtn = document.getElementById("explore-site-map-btn");
@@ -5640,7 +5946,28 @@
         "explore-geofence-retry",
       );
       let photoLightboxItems = [];
+      let explorePhotoYearFilter = "";
+
+      function handlePhotoYearFilterChange(value) {
+        explorePhotoYearFilter = value || "";
+        [explorePhotoYearSelect, heritageStoryYearSelect].forEach((select) => {
+          if (select) select.value = explorePhotoYearFilter;
+        });
+        heritageStoryGalleryPage = 0;
+        const site = getActiveSite();
+        if (!site) return;
+        renderPhotoGallery(site);
+        renderHeritageStoryGallery(site);
+      }
+
+      explorePhotoYearSelect?.addEventListener("change", (e) => {
+        handlePhotoYearFilterChange(e.target.value);
+      });
+      heritageStoryYearSelect?.addEventListener("change", (e) => {
+        handlePhotoYearFilterChange(e.target.value);
+      });
       let photoLightboxIndex = 0;
+      let photoGalleryRenderToken = 0;
       let activeDetailView = "about";
       const detailType = document.getElementById("detail-type");
       const detailTitle = document.getElementById("detail-title");
@@ -5650,6 +5977,9 @@
       const viewHeritageBtn = document.getElementById("view-heritage-btn");
       const heritageFullscreen = document.getElementById("heritage-fullscreen");
       const fullscreenModel = document.getElementById("fullscreen-model");
+      const fullscreenModelSketchfab = document.getElementById(
+        "fullscreen-model-sketchfab",
+      );
       const fullscreenPhoto = document.getElementById("fullscreen-photo");
       const fullscreenHint = document.getElementById("fullscreen-hint");
       const fullscreenMinimizeBtn = document.getElementById(
@@ -5741,6 +6071,80 @@
         );
         return encodeURI(assetPath);
       }
+
+      function instagramMediaUrl(src) {
+        const match = String(src || "").match(/instagram\.com\/p\/([\w-]+)/i);
+        return match
+          ? `https://www.instagram.com/p/${match[1]}/media/?size=l`
+          : "";
+      }
+
+      function instagramEmbedUrl(src) {
+        const match = String(src || "").match(
+          /instagram\.com\/(p|reel|tv)\/([\w-]+)/i,
+        );
+        return match
+          ? `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed`
+          : "";
+      }
+
+      function instagramEmbedOnly(src) {
+        return /instagram\.com\/(p|reel|tv)\//i.test(String(src || ""));
+      }
+
+      function instagramPhotoSrc(src) {
+        return instagramMediaUrl(src) || src;
+      }
+
+      function instagramImgExtras(src) {
+        const embed = instagramEmbedUrl(src);
+        return embed && !instagramEmbedOnly(src)
+          ? ` data-ig-embed="${embed}"`
+          : "";
+      }
+
+      function instagramIframeHtml(src, className = "") {
+        const embed = instagramEmbedUrl(src);
+        return embed
+          ? `<iframe class="${className}" src="${embed}" loading="lazy" allowtransparency="true" scrolling="no" frameborder="0" title="Instagram post"></iframe>`
+          : "";
+      }
+
+      function facebookPostEmbedUrl(src) {
+        const value = String(src || "").trim();
+        if (!/(?:facebook\.com|fb\.watch)/i.test(value)) return "";
+        if (/\.(jpe?g|png|gif|webp|avif)(\?|#|$)/i.test(value)) return "";
+        return `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(value)}&show_text=false&width=500`;
+      }
+
+      function facebookEmbedOnly(src) {
+        return Boolean(facebookPostEmbedUrl(src));
+      }
+
+      function facebookIframeHtml(src, className = "") {
+        const embed = facebookPostEmbedUrl(src);
+        return embed
+          ? `<iframe class="${className}" src="${embed}" loading="lazy" allowtransparency="true" scrolling="no" frameborder="0" title="Facebook post"></iframe>`
+          : "";
+      }
+
+      document.addEventListener(
+        "error",
+        (e) => {
+          const img = e.target;
+          if (!(img instanceof HTMLImageElement) || !img.dataset?.igEmbed) return;
+          const iframe = document.createElement("iframe");
+          iframe.src = img.dataset.igEmbed;
+          iframe.className = `${img.className || ""} js-instagram-embed-fallback`.trim();
+          iframe.loading = "lazy";
+          iframe.setAttribute("allowtransparency", "true");
+          iframe.setAttribute("scrolling", "no");
+          iframe.setAttribute("frameborder", "0");
+          iframe.title = "Instagram post";
+          img.replaceWith(iframe);
+        },
+        true,
+      );
 
       function hideFullscreenLoading() {
         fullscreenLoading?.setAttribute("hidden", "");
@@ -6060,25 +6464,109 @@
         revealInProgress = false;
       }
 
-      function buildPhotoLightboxItems(site) {
-        const photos = getSitePhotos(site);
-        return photos.map((src, index) => ({
-          src,
-          title: site.name,
-          meta: `Built Heritage · Photograph ${index + 1} of ${photos.length}`,
-        }));
+      function photoYearForSrc(site, src) {
+        const meta =
+          site?.photoMeta instanceof Map ? site.photoMeta.get(src) : null;
+        const raw = String(meta?.year || meta?.date || "").trim();
+        const match = raw.match(/(\d{4})/);
+        return match ? match[1] : "";
+      }
+
+      function collectPhotoYears(site, photos) {
+        const years = new Set();
+        (photos || []).forEach((src) => {
+          const year = photoYearForSrc(site, src);
+          if (year) years.add(year);
+        });
+        return [...years].sort((a, b) => Number(b) - Number(a));
+      }
+
+      function filterPhotosByYear(site, photos) {
+        if (!explorePhotoYearFilter) return photos || [];
+        return (photos || []).filter(
+          (src) => photoYearForSrc(site, src) === explorePhotoYearFilter,
+        );
+      }
+
+      function syncYearFilterSelects(site, photos) {
+        const years = collectPhotoYears(site, photos);
+        if (
+          explorePhotoYearFilter &&
+          !years.includes(explorePhotoYearFilter)
+        ) {
+          explorePhotoYearFilter = "";
+        }
+        [explorePhotoYearSelect, heritageStoryYearSelect].forEach((select) => {
+          if (!select) return;
+          select.innerHTML = "";
+          const allOption = document.createElement("option");
+          allOption.value = "";
+          allOption.textContent = "All years";
+          select.append(allOption);
+          years.forEach((year) => {
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = year;
+            select.append(option);
+          });
+          select.value = explorePhotoYearFilter;
+        });
+        const hasFilter = years.length > 0;
+        if (explorePhotoYearBar) explorePhotoYearBar.hidden = !hasFilter;
+        if (heritageStoryYearBar) heritageStoryYearBar.hidden = !hasFilter;
+      }
+
+      function buildPhotoLightboxItems(site, photos) {
+        const list = Array.isArray(photos) ? photos : getSitePhotos(site);
+        const meta =
+          site.photoMeta instanceof Map ? site.photoMeta : null;
+        return list.map((src, index) => {
+          const details = meta?.get(src) || null;
+          return {
+            src,
+            title: site.name,
+            meta: `Built Heritage · Photograph ${index + 1} of ${list.length}`,
+            caption: details?.caption || "",
+            author: details?.author || details?.credit || "",
+            year: details?.year || details?.date || "",
+            sourceUrl: details?.sourceUrl || "",
+          };
+        });
       }
 
       function showPhotoLightbox() {
         const item = photoLightboxItems[photoLightboxIndex];
         if (!item || !galLightbox || !galLightboxMedia) return;
 
-        galLightboxMedia.innerHTML = `<img src="${escapeHtml(mediaUrl(item.src))}" alt="${escapeHtml(item.title)}" />`;
+        galLightboxMedia.innerHTML = instagramEmbedOnly(item.src)
+          ? `<div class="gal-lightbox-player-wrap">${instagramIframeHtml(item.src, "explore3d-instagram-embed explore3d-instagram-embed--lightbox")}</div>`
+          : facebookEmbedOnly(item.src)
+            ? `<div class="gal-lightbox-player-wrap">${facebookIframeHtml(item.src, "explore3d-instagram-embed explore3d-instagram-embed--lightbox")}</div>`
+            : `<img src="${escapeHtml(mediaUrl(instagramPhotoSrc(item.src)))}" alt="${escapeHtml(item.title)}" ${instagramImgExtras(item.src)} />`;
         if (galLightboxTitle) galLightboxTitle.textContent = item.title;
         if (galLightboxMeta) galLightboxMeta.textContent = item.meta;
         if (galLightboxCitation) {
-          galLightboxCitation.innerHTML = "";
-          galLightboxCitation.hidden = true;
+          const parts = [];
+          if (item.caption) {
+            parts.push(
+              `<p class="gal-lightbox-citation__figure"><span class="gal-lightbox-citation__label">Photograph Caption:</span> ${escapeHtml(item.caption)}</p>`,
+            );
+          }
+          if (item.author) {
+            parts.push(
+              `<p class="gal-lightbox-citation__source"><span class="gal-lightbox-citation__label">Photographer/Publisher:</span> ${escapeHtml(item.author)}</p>`,
+            );
+          }
+          parts.push(
+            `<p class="gal-lightbox-citation__event"><span class="gal-lightbox-citation__label">Date Taken:</span> ${escapeHtml(item.year || "Year Unknown")}.</p>`,
+          );
+          if (item.sourceUrl) {
+            parts.push(
+              `<p class="gal-lightbox-citation__source"><span class="gal-lightbox-citation__label">Source:</span> <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceUrl)}</a></p>`,
+            );
+          }
+          galLightboxCitation.innerHTML = parts.join("");
+          galLightboxCitation.hidden = !parts.length;
         }
 
         const showNav = photoLightboxItems.length > 1;
@@ -6134,26 +6622,34 @@
 
       function getSiteMarkerImage(site) {
         if (!site) return "";
+        if (site.heroImage) return site.heroImage;
         const photos = getSitePhotos(site);
         const image = site.image && site.image !== site.map ? site.image : "";
         return photos[0] || image || "";
       }
 
       function renderPhotoGallery(site) {
-        const photos = getSitePhotos(site);
+        const allPhotos = getSitePhotos(site);
         if (!explorePhotoGrid) return;
 
-        if (!photos.length) {
+        syncYearFilterSelects(site, allPhotos);
+        const photos = filterPhotosByYear(site, allPhotos);
+
+        if (!allPhotos.length) {
+          photoGalleryRenderToken++;
           explorePhotoGrid.innerHTML = "";
           explorePhotoGrid.hidden = true;
+          explorePhotoSkeleton?.setAttribute("hidden", "");
           detailPhotosEmpty?.removeAttribute("hidden");
           photoLightboxItems = [];
           return;
         }
 
         detailPhotosEmpty?.setAttribute("hidden", "");
-        explorePhotoGrid.hidden = false;
-        photoLightboxItems = buildPhotoLightboxItems(site);
+        explorePhotoGrid.hidden = true;
+        explorePhotoSkeleton?.removeAttribute("hidden");
+        photoLightboxItems = buildPhotoLightboxItems(site, photos);
+        const renderToken = ++photoGalleryRenderToken;
 
         explorePhotoGrid.innerHTML = photos
           .map(
@@ -6165,10 +6661,29 @@
             style="--gal-i: ${index}"
             aria-label="${escapeHtml(site.name)} — photograph ${index + 1}"
           >
-            <img src="${escapeHtml(mediaUrl(src))}" alt="" loading="lazy" decoding="async" />
+            ${instagramEmbedOnly(src) ? instagramIframeHtml(src, "explore3d-instagram-embed") : facebookEmbedOnly(src) ? facebookIframeHtml(src, "explore3d-instagram-embed") : `<img src="${escapeHtml(mediaUrl(instagramPhotoSrc(src)))}" alt="" loading="lazy" decoding="async" ${instagramImgExtras(src)} />`}
           </button>`,
           )
           .join("");
+
+        // Reveal the grid once the first image has loaded
+        const revealGrid = () => {
+          if (renderToken !== photoGalleryRenderToken) return;
+          explorePhotoSkeleton?.setAttribute("hidden", "");
+          explorePhotoGrid.hidden = false;
+        };
+        const firstImg = explorePhotoGrid.querySelector("img");
+        if (firstImg) {
+          if (firstImg.complete && firstImg.naturalWidth > 0) {
+            revealGrid();
+          } else {
+            firstImg.addEventListener("load", revealGrid, { once: true });
+            firstImg.addEventListener("error", revealGrid, { once: true });
+            setTimeout(revealGrid, 4000);
+          }
+        } else {
+          revealGrid();
+        }
 
         explorePhotoGrid
           .querySelectorAll("[data-photo-index]")
@@ -6191,8 +6706,14 @@
           fullscreenModel.hidden = true;
           fullscreenModel.autoRotate = false;
         }
+        heritageFullscreen?.classList.remove("is-sketchfab");
+        if (fullscreenModelSketchfab) {
+          fullscreenModelSketchfab.hidden = true;
+          fullscreenModelSketchfab.removeAttribute("src");
+        }
 
-        fullscreenPhoto.src = photoSrc;
+        fullscreenPhoto.src = mediaUrl(instagramPhotoSrc(photoSrc));
+        fullscreenPhoto.dataset.igEmbed = instagramEmbedUrl(photoSrc) || "";
         fullscreenPhoto.alt = options.isMap
           ? `${site.name} site map`
           : site.name;
@@ -6244,27 +6765,53 @@
         document.body.classList.add("heritage-fullscreen-open");
 
         if (site.modelSrc && fullscreenModel) {
+          const sketchfabSrc = sketchfabEmbedUrl(site.modelSrc);
           fullscreenPhoto.hidden = true;
-          fullscreenModel.hidden = false;
-          fullscreenModel.setAttribute("alt", `${site.name} 3D model`);
-          fullscreenModel.autoRotate = autoRotateEnabled;
-          updateAutoRotateButton(fullscreenAutoRotateBtn, autoRotateEnabled);
-          if (isMobileViewerDevice()) {
-            heritageFullscreen
-              .requestFullscreen?.({ navigationUI: "hide" })
-              ?.then(() => window.screen.orientation?.lock?.("landscape"))
-              .catch(() => {});
+          if (sketchfabSrc && fullscreenModelSketchfab) {
+            heritageFullscreen.classList.add("is-sketchfab");
+            fullscreenModel.hidden = true;
+            fullscreenModel.autoRotate = false;
+            if (
+              fullscreenModelSketchfab.getAttribute("src") !== sketchfabSrc
+            ) {
+              fullscreenModelSketchfab.setAttribute("src", sketchfabSrc);
+            }
+            fullscreenModelSketchfab.hidden = false;
+            bindSketchfabViewer(fullscreenModelSketchfab);
+            hideFullscreenLoading();
+          } else {
+            heritageFullscreen.classList.remove("is-sketchfab");
+            if (fullscreenModelSketchfab) {
+              fullscreenModelSketchfab.hidden = true;
+              fullscreenModelSketchfab.removeAttribute("src");
+            }
+            fullscreenModel.hidden = false;
+            fullscreenModel.setAttribute("alt", `${site.name} 3D model`);
+            fullscreenModel.autoRotate = autoRotateEnabled;
+            updateAutoRotateButton(fullscreenAutoRotateBtn, autoRotateEnabled);
+            if (isMobileViewerDevice()) {
+              heritageFullscreen
+                .requestFullscreen?.({ navigationUI: "hide" })
+                ?.then(() => window.screen.orientation?.lock?.("landscape"))
+                .catch(() => {});
+            }
+            waitForFullscreenModel(site, sourceModel);
           }
-          waitForFullscreenModel(site, sourceModel);
         } else if (fullscreenModel) {
           hideFullscreenLoading();
+          heritageFullscreen.classList.remove("is-sketchfab");
           fullscreenModel.hidden = true;
           fullscreenModel.autoRotate = false;
+          if (fullscreenModelSketchfab) {
+            fullscreenModelSketchfab.hidden = true;
+            fullscreenModelSketchfab.removeAttribute("src");
+          }
           const photos = getSitePhotos(site);
           const mapSrc = getSiteMap(site);
           const photoSrc = photos[0];
           if (photoSrc) {
-            fullscreenPhoto.src = photoSrc;
+            fullscreenPhoto.src = mediaUrl(instagramPhotoSrc(photoSrc));
+            fullscreenPhoto.dataset.igEmbed = instagramEmbedUrl(photoSrc) || "";
             fullscreenPhoto.alt = site.name;
             fullscreenPhoto.hidden = false;
             if (fullscreenHint) {
@@ -6304,6 +6851,49 @@
         });
       }
 
+      function sketchfabEmbedUrl(src) {
+        const value = String(src || "").trim();
+        const match = value.match(
+          /sketchfab\.com\/(?:models|3d-models)\/(?:embed\/)?(?:[^/?#\s]*-)?([a-f0-9]{32})(?:[/?#]|$)/i,
+        );
+        return match ? `https://sketchfab.com/models/${match[1]}/embed` : "";
+      }
+
+      const sketchfabViewerApis = new Map();
+
+      function bindSketchfabViewer(iframe) {
+        if (
+          !iframe ||
+          typeof window.SketchfabViewerAPI === "undefined" ||
+          sketchfabViewerApis.has(iframe)
+        ) {
+          return;
+        }
+        try {
+          const api = new window.SketchfabViewerAPI(iframe);
+          sketchfabViewerApis.set(iframe, api);
+          api.addEventListener("viewerready", () => {
+            try {
+              api.setAutoRotate?.(autoRotateEnabled);
+            } catch (error) {
+              /* auto-rotate unsupported for this embed */
+            }
+          });
+        } catch (error) {
+          console.warn("Sketchfab viewer API unavailable:", error);
+        }
+      }
+
+      function setSketchfabAutoRotate(enabled) {
+        sketchfabViewerApis.forEach((api) => {
+          try {
+            api.setAutoRotate?.(enabled);
+          } catch (error) {
+            /* ignore */
+          }
+        });
+      }
+
       function updateViewer(site, options = {}) {
         const hasModel = Boolean(site.modelSrc && heritageModel);
         const siteImage = options.showSiteImage ? getSiteMarkerImage(site) : "";
@@ -6326,12 +6916,18 @@
 
         if (siteImage) {
           heritageViewerPanel?.classList.add("is-photo");
+          heritageViewerPanel?.classList.remove("is-sketchfab");
           heritageModel.hidden = true;
           heritageModel.autoRotate = false;
+          if (heritageModelSketchfab) {
+            heritageModelSketchfab.hidden = true;
+            heritageModelSketchfab.removeAttribute("src");
+          }
           modelLoadingOverlay?.setAttribute("hidden", "");
           modelLoadingOverlay?.setAttribute("aria-busy", "false");
           viewerEmpty?.setAttribute("hidden", "");
-          previewImage.src = mediaUrl(siteImage);
+          previewImage.src = mediaUrl(instagramPhotoSrc(siteImage));
+          previewImage.dataset.igEmbed = instagramEmbedUrl(siteImage) || "";
           previewImage.alt = `${site.name} heritage site`;
           previewImage.hidden = false;
           if (viewerHint) {
@@ -6339,6 +6935,33 @@
             viewerHint.hidden = false;
           }
         } else if (hasModel) {
+          const sketchfabSrc = sketchfabEmbedUrl(site.modelSrc);
+          if (sketchfabSrc) {
+            heritageViewerPanel?.classList.add("is-sketchfab");
+            heritageModel.hidden = true;
+            heritageModel.autoRotate = false;
+            if (heritageModelSketchfab) {
+              if (
+                heritageModelSketchfab.getAttribute("src") !== sketchfabSrc
+              ) {
+                heritageModelSketchfab.setAttribute("src", sketchfabSrc);
+              }
+              heritageModelSketchfab.hidden = false;
+              bindSketchfabViewer(heritageModelSketchfab);
+            }
+            modelLoadingOverlay?.setAttribute("hidden", "");
+            modelLoadingOverlay?.setAttribute("aria-busy", "false");
+            viewerEmpty?.setAttribute("hidden", "");
+            if (viewerHint) {
+              viewerHint.textContent = "Interactive 3D model · Sketchfab";
+              viewerHint.hidden = false;
+            }
+          } else {
+            heritageViewerPanel?.classList.remove("is-sketchfab");
+            if (heritageModelSketchfab) {
+              heritageModelSketchfab.hidden = true;
+              heritageModelSketchfab.removeAttribute("src");
+            }
           viewerEmpty?.setAttribute("hidden", "");
           heritageModel.hidden = false;
 
@@ -6381,8 +7004,7 @@
 
           const handleError = () => {
             if (modelLoadingText) {
-              modelLoadingText.textContent =
-                "Unable to load the 3D model. Please try again.";
+              modelLoadingText.textContent = "Checking 3D Model...";
             }
             if (modelLoadingOverlay) {
               modelLoadingOverlay.setAttribute("aria-busy", "false");
@@ -6403,7 +7025,13 @@
           if (viewerHint) {
             viewerHint.hidden = false;
           }
+          }
         } else {
+          heritageViewerPanel?.classList.remove("is-sketchfab");
+          if (heritageModelSketchfab) {
+            heritageModelSketchfab.hidden = true;
+            heritageModelSketchfab.removeAttribute("src");
+          }
           if (heritageModel) {
             heritageModel.hidden = true;
             heritageModel.autoRotate = false;
@@ -6550,6 +7178,7 @@
         if (!heritageModel) return;
         heritageModel.autoRotate = enabled;
         heritageModel.toggleAttribute("auto-rotate", enabled);
+        setSketchfabAutoRotate(enabled);
         if (fullscreenModel) fullscreenModel.autoRotate = enabled;
         if (heritageStoryModel) {
           heritageStoryModel.autoRotate = heritageStoryModelAutoRotate;
@@ -6568,7 +7197,9 @@
 
       function syncHeritageAutoRotate() {
         if (!heritageModel) return;
-        setHeritageAutoRotate(autoRotateEnabled && !heritageModel.hidden);
+        const modelVisible =
+          !heritageModel.hidden || !heritageModelSketchfab?.hidden;
+        setHeritageAutoRotate(autoRotateEnabled && modelVisible);
         updateAutoRotateButton(autoRotateBtn, heritageModel.autoRotate);
       }
 
@@ -6740,6 +7371,67 @@
 
       function enableModelPanning(viewer) {
         let drag = null;
+        let modelBounds = null;
+
+        // Get model bounding box for dynamic panning limits
+        function getModelBounds() {
+          if (!viewer.loaded) return null;
+          try {
+            // Try multiple methods to get model dimensions
+            let sizeX = 0, sizeY = 0, sizeZ = 0;
+            
+            // Method 1: Try model.getBoundingBox()
+            if (viewer.model && viewer.model.getBoundingBox) {
+              const bbox = viewer.model.getBoundingBox();
+              sizeX = bbox.max.x - bbox.min.x;
+              sizeY = bbox.max.y - bbox.min.y;
+              sizeZ = bbox.max.z - bbox.min.z;
+            }
+            
+            // Method 2: Try to get from scene if available
+            if (!sizeX && viewer.scene) {
+              try {
+                const box = new THREE.Box3().setFromObject(viewer.scene);
+                sizeX = box.max.x - box.min.x;
+                sizeY = box.max.y - box.min.y;
+                sizeZ = box.max.z - box.min.z;
+              } catch (e) {}
+            }
+            
+            // Method 3: Fallback to camera orbit radius
+            if (!sizeX) {
+              const orbit = viewer.getCameraOrbit();
+              const estimatedSize = orbit.radius * 0.3; // Conservative estimate
+              sizeX = estimatedSize;
+              sizeY = estimatedSize * 0.7;
+              sizeZ = estimatedSize;
+            }
+            
+            const maxSize = Math.max(sizeX, sizeY, sizeZ);
+            // Ensure minimum size for very small models
+            const safeSize = Math.max(maxSize, 1);
+            
+            return {
+              sizeX: safeSize,
+              sizeY: Math.max(sizeY, safeSize * 0.5),
+              sizeZ: safeSize,
+              centerX: 0,
+              centerY: sizeY / 2,
+              centerZ: 0,
+            };
+          } catch (e) {
+            console.warn("Could not get model bounds:", e);
+            // Fallback to conservative fixed limits
+            return {
+              sizeX: 2,
+              sizeY: 1.5,
+              sizeZ: 2,
+              centerX: 0,
+              centerY: 0.75,
+              centerZ: 0,
+            };
+          }
+        }
 
         const finishDrag = (event) => {
           if (!drag || (event && event.pointerId !== drag.pointerId)) return;
@@ -6754,6 +7446,8 @@
             if (!panModeEnabled || !viewer.loaded || event.button !== 0) return;
 
             const bounds = viewer.getBoundingClientRect();
+            // Get model bounds for panning limits
+            modelBounds = getModelBounds();
             drag = {
               pointerId: event.pointerId,
               startX: event.clientX,
@@ -6781,7 +7475,8 @@
 
             const theta = drag.orbit.theta;
             const phi = drag.orbit.phi;
-            const scale = (drag.orbit.radius * 2) / drag.height;
+            // Slower panning - reduce scale by 50%
+            const scale = (drag.orbit.radius * 1.0) / drag.height;
             const dx = event.clientX - drag.startX;
             const dy = event.clientY - drag.startY;
             const rightX = Math.cos(theta);
@@ -6790,12 +7485,14 @@
             const upY = Math.sin(phi);
             const upZ = -Math.cos(theta) * Math.cos(phi);
 
-            const targetX =
+            // Calculate new target position
+            let targetX =
               drag.target.x - dx * scale * rightX + dy * scale * upX;
-            const targetY = drag.target.y + dy * scale * upY;
-            const targetZ =
+            let targetY = drag.target.y + dy * scale * upY;
+            let targetZ =
               drag.target.z - dx * scale * rightZ + dy * scale * upZ;
 
+            // No panning limits - allow free movement
             viewer.cameraTarget = `${targetX}m ${targetY}m ${targetZ}m`;
           },
           true,
@@ -6818,39 +7515,123 @@
       enableModelPanning(fullscreenModel);
       enableModelPanning(heritageStoryModel);
 
+      // Double-click/double-tap to reset camera position
+      function setupDoubleClickReset(viewer) {
+        let initialCameraOrbit = null;
+        let initialCameraTarget = null;
+        let lastTap = 0;
+
+        // Store initial camera position when model loads
+        viewer.addEventListener("load", () => {
+          try {
+            initialCameraOrbit = viewer.getCameraOrbit();
+            initialCameraTarget = viewer.getCameraTarget();
+          } catch (e) {
+            console.warn("Could not store initial camera position:", e);
+          }
+        });
+
+        function resetCamera() {
+          if (!viewer.loaded) return;
+          
+          try {
+            if (initialCameraOrbit && initialCameraTarget) {
+              viewer.cameraOrbit = `${initialCameraOrbit.theta}rad ${initialCameraOrbit.phi}rad ${initialCameraOrbit.radius}m`;
+              viewer.cameraTarget = `${initialCameraTarget.x}m ${initialCameraTarget.y}m ${initialCameraTarget.z}m`;
+            } else {
+              // Fallback: reset to default orbit
+              viewer.cameraOrbit = "0rad 0.8rad 3m";
+              viewer.cameraTarget = "0m 0m 0m";
+            }
+          } catch (e) {
+            console.error("Error resetting camera:", e);
+          }
+        }
+
+        // Desktop: double-click
+        viewer.addEventListener("dblclick", (event) => {
+          event.preventDefault();
+          resetCamera();
+        });
+
+        // Mobile: double-tap
+        viewer.addEventListener("touchend", (event) => {
+          const now = Date.now();
+          const timeDiff = now - lastTap;
+          
+          if (timeDiff < 300 && timeDiff > 0) {
+            // Double-tap detected
+            event.preventDefault();
+            resetCamera();
+          }
+          
+          lastTap = now;
+        });
+      }
+
+      setupDoubleClickReset(model);
+      setupDoubleClickReset(fullscreenModel);
+      setupDoubleClickReset(heritageStoryModel);
+
       function zoomHeritageModel(direction, viewer = model) {
         if (!viewer?.loaded) return;
 
         try {
           const currentOrbit = viewer.getCameraOrbit();
-          const zoomFactor = direction < 0 ? 0.8 : 1.25;
+          
+          // Much more aggressive zoom for closer inspection
+          const zoomFactor = direction < 0 ? 0.2 : 2.0; // Zoom in 80% closer, zoom out 2x
+          const maxRadius = 2000;
+          const minRadius = 0.001; // Can zoom extremely close
           const newRadius = Math.min(
-            Math.max(currentOrbit.radius * zoomFactor, 0.1),
-            100,
+            Math.max(currentOrbit.radius * zoomFactor, minRadius),
+            maxRadius,
           );
 
-          // Scale the current camera distance, like Blender's dolly zoom,
-          // while preserving the current viewing angle and rotation state.
+          // Temporarily disable camera controls to prevent conflicts
+          const hadCameraControls = viewer.cameraControls;
+          viewer.cameraControls = false;
+          
+          // Set camera orbit
           viewer.cameraOrbit = `${currentOrbit.theta}rad ${currentOrbit.phi}rad ${newRadius}m`;
+          
+          // Force immediate update
+          viewer.requestUpdate?.();
+          
+          // Re-enable camera controls after a frame
+          requestAnimationFrame(() => {
+            viewer.cameraControls = hadCameraControls;
+          });
         } catch (error) {
           console.error("Error zooming model:", error);
         }
       }
 
-      modelZoomIn?.addEventListener("click", () => zoomHeritageModel(-1));
-      modelZoomOut?.addEventListener("click", () => zoomHeritageModel(1));
-      fullscreenModelZoomIn?.addEventListener("click", () =>
-        zoomHeritageModel(-1, fullscreenModel),
-      );
-      fullscreenModelZoomOut?.addEventListener("click", () =>
-        zoomHeritageModel(1, fullscreenModel),
-      );
-      heritageStoryModelZoomIn?.addEventListener("click", () =>
-        zoomHeritageModel(-1, heritageStoryModel),
-      );
-      heritageStoryModelZoomOut?.addEventListener("click", () =>
-        zoomHeritageModel(1, heritageStoryModel),
-      );
+      // Use pointerdown for instant response on zoom buttons
+      modelZoomIn?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(-1);
+      });
+      modelZoomOut?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(1);
+      });
+      fullscreenModelZoomIn?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(-1, fullscreenModel);
+      });
+      fullscreenModelZoomOut?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(1, fullscreenModel);
+      });
+      heritageStoryModelZoomIn?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(-1, heritageStoryModel);
+      });
+      heritageStoryModelZoomOut?.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        zoomHeritageModel(1, heritageStoryModel);
+      });
       heritageStoryModelRotateButton?.addEventListener("click", () => {
         heritageStoryModelAutoRotate = !heritageStoryModelAutoRotate;
         autoRotateEnabled = heritageStoryModelAutoRotate;
@@ -6955,6 +7736,7 @@
       let heritageStoryGalleryPhotos = [];
       let heritageStoryGalleryPage = 0;
       let heritageStoryGallerySiteId = null;
+      let heritageCatalogHydrated = false;
 
       function renderHeritageStoryMap(site) {
         const mapElement = document.getElementById("heritage-site-story-map");
@@ -6997,6 +7779,28 @@
         requestAnimationFrame(() => heritageStoryMap.invalidateSize());
       }
 
+      function renderStoryGallerySkeleton(count) {
+        const skeleton = document.getElementById(
+          "heritage-story-gallery-skeleton",
+        );
+        if (!skeleton) return;
+        skeleton.replaceChildren();
+        const label = document.createElement("p");
+        label.className = "heritage-site-story__gallery-loading";
+        label.setAttribute("role", "status");
+        label.textContent = "Loading photographs…";
+        const gridEl = document.createElement("div");
+        gridEl.className = "heritage-site-story__gallery-grid";
+        gridEl.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < count; i += 1) {
+          const item = document.createElement("div");
+          item.className = "heritage-site-story__gallery-item placeholder";
+          item.setAttribute("aria-hidden", "true");
+          gridEl.append(item);
+        }
+        skeleton.append(label, gridEl);
+      }
+
       function renderHeritageStoryGallery(site) {
         const gallery = document.getElementById("heritage-site-story-gallery");
         const grid = document.getElementById(
@@ -7005,18 +7809,39 @@
         const pagination = document.getElementById(
           "heritage-site-story-gallery-pagination",
         );
+        const skeleton = document.getElementById(
+          "heritage-story-gallery-skeleton",
+        );
         if (!gallery || !grid || !pagination) return;
 
-        const photos = getSitePhotos(site);
+        const allPhotos = getSitePhotos(site);
+        syncYearFilterSelects(site, allPhotos);
+        const photos = filterPhotosByYear(site, allPhotos);
         if (heritageStoryGallerySiteId !== site.id) {
           heritageStoryGallerySiteId = site.id;
           heritageStoryGalleryPage = 0;
         }
         heritageStoryGalleryPhotos = photos;
-        photoLightboxItems = buildPhotoLightboxItems(site);
+        photoLightboxItems = buildPhotoLightboxItems(site, photos);
         grid.replaceChildren();
         pagination.replaceChildren();
-        gallery.hidden = photos.length === 0;
+        const emptyNote = document.getElementById(
+          "heritage-story-gallery-empty",
+        );
+        const awaitingPhotos =
+          allPhotos.length === 0 && !heritageCatalogHydrated;
+        gallery.hidden = allPhotos.length === 0 && heritageCatalogHydrated;
+        if (skeleton) {
+          skeleton.hidden = gallery.hidden;
+          if (!gallery.hidden) {
+            renderStoryGallerySkeleton(HERITAGE_STORY_GALLERY_PAGE_SIZE);
+          }
+        }
+        grid.hidden = true;
+        pagination.hidden = true;
+        if (emptyNote) {
+          emptyNote.hidden = !(allPhotos.length > 0 && photos.length === 0);
+        }
         if (!photos.length) return;
 
         const pageCount = Math.ceil(
@@ -7038,6 +7863,7 @@
         while (displayItems.length < HERITAGE_STORY_GALLERY_PAGE_SIZE) {
           displayItems.push(null); // Add null placeholders
         }
+        renderStoryGallerySkeleton(displayItems.length);
 
         displayItems.forEach((src, visibleIndex) => {
           if (src === null) {
@@ -7052,7 +7878,8 @@
           const photoIndex = pageStart + visibleIndex;
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "heritage-site-story__gallery-item";
+          button.className =
+            "heritage-site-story__gallery-item is-loading";
           button.dataset.photoIndex = String(photoIndex);
           button.setAttribute(
             "aria-label",
@@ -7062,18 +7889,42 @@
             openPhotoLightbox(Number(button.dataset.photoIndex)),
           );
 
-          const image = document.createElement("img");
-          image.src = mediaUrl(src);
-          image.alt = `${site.name} — photograph ${photoIndex + 1}`;
-          image.loading = "lazy";
-          image.decoding = "async";
-          image.addEventListener("error", () => {
-            const failedIndex = Number(button.dataset.photoIndex);
-            if (heritageStoryGalleryPhotos[failedIndex] !== src) return;
-            heritageStoryGalleryPhotos.splice(failedIndex, 1);
-            photoLightboxItems.splice(failedIndex, 1);
-            renderHeritageStoryGallery(site);
-          });
+          const isIgEmbed = instagramEmbedOnly(src);
+          const image = document.createElement(isIgEmbed ? "iframe" : "img");
+          if (isIgEmbed) {
+            image.src = instagramEmbedUrl(src);
+            image.className = "explore3d-instagram-embed";
+            image.setAttribute("allowtransparency", "true");
+            image.setAttribute("scrolling", "no");
+            image.setAttribute("frameborder", "0");
+            image.title = "Instagram post";
+            button.classList.remove("is-loading");
+          } else {
+            image.src = mediaUrl(instagramPhotoSrc(src));
+            const igEmbed = instagramEmbedUrl(src);
+            if (igEmbed) image.dataset.igEmbed = igEmbed;
+            image.alt = `${site.name} — photograph ${photoIndex + 1}`;
+            image.loading = "lazy";
+            image.decoding = "async";
+            if (image.complete && image.naturalWidth > 0) {
+              button.classList.remove("is-loading");
+            } else {
+              image.addEventListener("load", () => {
+                button.classList.remove("is-loading");
+              });
+            }
+            image.addEventListener("error", () => {
+              if (image.dataset.igEmbed) {
+                button.classList.remove("is-loading");
+                return;
+              }
+              const failedIndex = Number(button.dataset.photoIndex);
+              if (heritageStoryGalleryPhotos[failedIndex] !== src) return;
+              heritageStoryGalleryPhotos.splice(failedIndex, 1);
+              photoLightboxItems.splice(failedIndex, 1);
+              renderHeritageStoryGallery(site);
+            });
+          }
 
           button.append(image);
           grid.append(button);
@@ -7108,9 +7959,22 @@
           });
 
           pagination.append(previous, pageLabel, next);
-          pagination.hidden = false;
+        }
+
+        const revealGallery = () => {
+          if (skeleton) skeleton.hidden = true;
+          grid.hidden = false;
+          pagination.hidden = pageCount <= 1;
+        };
+        const firstImage = grid.querySelector("img");
+        if (
+          !firstImage ||
+          (firstImage.complete && firstImage.naturalWidth > 0)
+        ) {
+          revealGallery();
         } else {
-          pagination.hidden = true;
+          firstImage.addEventListener("load", revealGallery, { once: true });
+          firstImage.addEventListener("error", revealGallery, { once: true });
         }
       }
 
@@ -7139,9 +8003,40 @@
         }
         if (!modelPath) {
           heritageStoryModelSource = "";
+          heritageStoryModelSection?.classList.remove("is-sketchfab");
           heritageStoryModel.removeAttribute("src");
+          if (heritageStoryModelSketchfab) {
+            heritageStoryModelSketchfab.hidden = true;
+            heritageStoryModelSketchfab.removeAttribute("src");
+          }
           return;
         }
+
+        const storySketchfabSrc = sketchfabEmbedUrl(modelPath);
+        if (storySketchfabSrc && heritageStoryModelSketchfab) {
+          heritageStoryModelSource = "";
+          heritageStoryModelSection?.classList.add("is-sketchfab");
+          heritageStoryModel.removeAttribute("src");
+          heritageStoryModel.hidden = true;
+          if (
+            heritageStoryModelSketchfab.getAttribute("src") !==
+            storySketchfabSrc
+          ) {
+            heritageStoryModelSketchfab.setAttribute(
+              "src",
+              storySketchfabSrc,
+            );
+          }
+          heritageStoryModelSketchfab.hidden = false;
+          heritageStoryModelStatus.hidden = true;
+          return;
+        }
+        if (heritageStoryModelSketchfab) {
+          heritageStoryModelSketchfab.hidden = true;
+          heritageStoryModelSketchfab.removeAttribute("src");
+        }
+        heritageStoryModelSection?.classList.remove("is-sketchfab");
+        heritageStoryModel.hidden = false;
 
         heritageStoryModel.alt = `${site.name} 3D model`;
         heritageStoryModel.autoRotate = heritageStoryModelAutoRotate;
@@ -7205,7 +8100,7 @@
             if (resolveToken === heritageStoryModelResolveToken) {
               heritageStoryModelStatus.classList.add("is-error");
               heritageStoryModelStatusMessage.textContent =
-                `Unable to open the saved 3D model for ${site.name}.`;
+                `Checking 3D Model for ${site.name}...`;
               heritageStoryModelStatus.hidden = false;
             }
             return;
@@ -7263,7 +8158,7 @@
         heritageStoryModelStatus.classList.add("is-error");
         if (heritageStoryModelStatusMessage) {
           heritageStoryModelStatusMessage.textContent =
-            `Unable to load the 3D model for ${heritageStoryModelSite.name}. Please try again later.`;
+            `Checking 3D Model for ${heritageStoryModelSite.name}...`;
         }
         heritageStoryModelStatus.hidden = false;
       });
@@ -7320,8 +8215,12 @@
           image.hidden = true;
           hero.classList.add("has-no-image");
         };
-        if (featuredImage) image.src = mediaUrl("assets/data/Built Heritage/Pylon Monument/Photographs/Old/images (5).jpg");
-        else image.removeAttribute("src");
+        if (featuredImage) {
+          image.src = mediaUrl(instagramPhotoSrc(featuredImage));
+          image.dataset.igEmbed = instagramEmbedUrl(featuredImage) || "";
+        } else {
+          image.removeAttribute("src");
+        }
 
         const siteFacts = Array.isArray(site.specs)
           ? site.specs
@@ -7654,6 +8553,7 @@
           }
         }
 
+        heritageCatalogHydrated = true;
         const initialSite =
           getActiveSite() ||
           HERITAGE_3D_SITES.find((site) => site.modelSrc) ||

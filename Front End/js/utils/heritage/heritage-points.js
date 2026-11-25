@@ -1,36 +1,27 @@
 /**
- * Local + Supabase heritage points sync for games and leaderboards.
- * localStorage remains the device total; Supabase drives shared live rankings.
+ * Heritage points stored in Supabase database.
+ * Points are tied to the logged-in user account and synced to Supabase.
  */
 const MatiHeritagePoints = (() => {
-  const STORAGE_KEY = "totalHeritagePoints";
-
-  function readLocal() {
-    return Math.max(
-      0,
-      parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0,
-    );
-  }
-
-  function writeLocal(total) {
-    const next = Math.max(0, Number(total) || 0);
-    localStorage.setItem(STORAGE_KEY, String(next));
-    const pointsEl = document.getElementById("header-total-points");
-    if (pointsEl) pointsEl.textContent = String(next);
-    return next;
-  }
+  let cachedPoints = 0;
+  let cacheUser = null;
 
   function currentPlayer() {
     const session =
       typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() : null;
     if (!session?.username || session.role === "admin") return null;
     return {
-      username: String(session.username).trim().toLowerCase(),
+      username: String(session.username).trim(),
       displayName: session.displayName || session.username,
     };
   }
 
-  async function syncToCloud(total = readLocal()) {
+  function updatePointsDisplay(total) {
+    const pointsEl = document.getElementById("header-total-points");
+    if (pointsEl) pointsEl.textContent = String(total);
+  }
+
+  async function syncToCloud(total = cachedPoints) {
     const player = currentPlayer();
     if (!player) return null;
     if (
@@ -41,11 +32,15 @@ const MatiHeritagePoints = (() => {
     }
 
     try {
-      return await MatiSupabaseApi.syncHeritagePoints({
+      const result = await MatiSupabaseApi.syncHeritagePoints({
         username: player.username,
         displayName: player.displayName,
         points: Math.max(0, Number(total) || 0),
       });
+      cachedPoints = Math.max(0, Number(total) || 0);
+      cacheUser = player.username;
+      updatePointsDisplay(cachedPoints);
+      return result;
     } catch (error) {
       console.warn("MatiHeritagePoints: cloud sync failed", error);
       return null;
@@ -54,11 +49,16 @@ const MatiHeritagePoints = (() => {
 
   async function hydrateFromCloud() {
     const player = currentPlayer();
-    if (!player) return readLocal();
+    if (!player) {
+      cachedPoints = 0;
+      cacheUser = null;
+      updatePointsDisplay(0);
+      return 0;
+    }
 
     const sb =
       typeof MatiSupabase !== "undefined" ? MatiSupabase.getClient?.() : null;
-    if (!sb) return readLocal();
+    if (!sb) return cachedPoints;
 
     try {
       const { data, error } = await sb
@@ -69,33 +69,49 @@ const MatiHeritagePoints = (() => {
 
       if (error) throw error;
 
-      const cloudPoints = Math.max(0, Number(data?.heritage_points) || 0);
-      const local = readLocal();
-      const merged = Math.max(local, cloudPoints);
-      writeLocal(merged);
-
-      if (merged > cloudPoints) {
-        await syncToCloud(merged);
-      }
-
-      return merged;
+      cachedPoints = Math.max(0, Number(data?.heritage_points) || 0);
+      cacheUser = player.username;
+      updatePointsDisplay(cachedPoints);
+      return cachedPoints;
     } catch (error) {
       console.warn("MatiHeritagePoints: hydrate failed", error);
-      return readLocal();
+      return cachedPoints;
     }
   }
 
   async function add(delta) {
     const gained = Math.max(0, Number(delta) || 0);
-    const next = writeLocal(readLocal() + gained);
+    const player = currentPlayer();
+    if (!player) return cachedPoints;
+
+    // Get current points from cloud first
+    await hydrateFromCloud();
+    const next = cachedPoints + gained;
+    cachedPoints = next;
+    updatePointsDisplay(next);
     await syncToCloud(next);
     return next;
   }
 
   async function setTotal(total) {
-    const next = writeLocal(total);
+    const player = currentPlayer();
+    if (!player) return cachedPoints;
+
+    const next = Math.max(0, Number(total) || 0);
+    cachedPoints = next;
+    updatePointsDisplay(next);
     await syncToCloud(next);
     return next;
+  }
+
+  function readLocal() {
+    return cachedPoints;
+  }
+
+  function writeLocal(total) {
+    cachedPoints = Math.max(0, Number(total) || 0);
+    updatePointsDisplay(cachedPoints);
+    return cachedPoints;
   }
 
   return {

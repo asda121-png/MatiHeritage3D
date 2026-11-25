@@ -36,6 +36,13 @@ const MatiAdminStore = (() => {
       remoteCommunityStats = community;
       supabaseReady = true;
 
+      // Retry media deletes that failed to reach Supabase earlier —
+      // local deletedMediaIds hides them in admin, but visitors still
+      // see them until is_deleted is actually set remotely.
+      retryPendingMediaDeletes().catch((error) =>
+        console.warn("Pending media delete retry failed:", error),
+      );
+
       const byCategory = Object.fromEntries(
         HERITAGE_CATEGORIES.map((category) => [
           category,
@@ -163,6 +170,30 @@ const MatiAdminStore = (() => {
       console.warn("Supabase media sync failed:", error);
       return { ok: false, error };
     }
+  }
+
+  async function retryPendingMediaDeletes() {
+    if (!supabaseEnabled() || !remoteMedia?.length) return;
+
+    const pending = readStore().deletedMediaIds || [];
+    if (!pending.length) return;
+
+    const activeIds = new Set(remoteMedia.map((item) => item.id));
+    const targets = pending.filter((id) => activeIds.has(id));
+    if (!targets.length) return;
+
+    const results = await Promise.allSettled(
+      targets.map((id) => syncDeleteMediaToSupabase(id)),
+    );
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.warn(
+          "Supabase media delete still failing for",
+          targets[index],
+          result.reason,
+        );
+      }
+    });
   }
 
   async function syncDeleteMediaToSupabase(mediaId) {
@@ -766,6 +797,11 @@ const MatiAdminStore = (() => {
       credit: item.credit?.trim() || "",
       author: item.author?.trim() || "",
       year: item.year?.trim() || "",
+      sourceUrl: item.sourceUrl?.trim() || "",
+      fileSize: Number.isFinite(Number(item.fileSize))
+        ? Number(item.fileSize)
+        : null,
+      ...(item.lyrics !== undefined ? { lyrics: item.lyrics } : {}),
       updatedAt: new Date().toISOString(),
     };
 
@@ -809,6 +845,83 @@ const MatiAdminStore = (() => {
     return deleteMediaMany([mediaId]);
   }
 
+  /**
+   * Push any static gallery catalog entries (GALLERY_SITES / GALLERY_MEDIA
+   * from gallery-data.js) that are missing from Supabase. Idempotent —
+   * existing remote rows are left untouched so admin edits are preserved.
+   */
+  async function syncGalleryCatalogToSupabase() {
+    if (!supabaseEnabled()) return { ok: false, reason: "not_configured" };
+
+    const sites =
+      typeof GALLERY_SITES !== "undefined" && Array.isArray(GALLERY_SITES)
+        ? GALLERY_SITES
+        : [];
+    const media =
+      typeof GALLERY_MEDIA !== "undefined" && Array.isArray(GALLERY_MEDIA)
+        ? GALLERY_MEDIA
+        : [];
+    if (!sites.length && !media.length) {
+      return { ok: true, sites: 0, media: 0, failed: 0 };
+    }
+
+    let sitesSynced = 0;
+    let mediaSynced = 0;
+    let failed = 0;
+    const knownSiteIds = remoteSiteIds();
+
+    for (const site of sites) {
+      if (!site?.id || knownSiteIds.has(site.id)) continue;
+      try {
+        await syncSiteToSupabase({ ...site });
+        knownSiteIds.add(site.id);
+        sitesSynced += 1;
+      } catch (error) {
+        failed += 1;
+        console.warn("Gallery site sync failed:", site?.id, error);
+      }
+    }
+
+    const knownMediaIds = new Set((remoteMedia || []).map((m) => m.id));
+    // Respect pending local deletes as well.
+    try {
+      readStore().deletedMediaIds.forEach((id) => knownMediaIds.add(id));
+    } catch {
+      /* ignore */
+    }
+    // Rows soft-deleted in Supabase must stay deleted — don't re-seed them.
+    if (typeof MatiSupabaseApi.listDeletedMediaIds === "function") {
+      try {
+        const deletedIds = await MatiSupabaseApi.listDeletedMediaIds();
+        (deletedIds || []).forEach((id) => knownMediaIds.add(id));
+      } catch (error) {
+        console.warn("Could not load deleted media ids:", error);
+      }
+    }
+    for (const item of media) {
+      if (!item?.id || knownMediaIds.has(item.id)) continue;
+      try {
+        const site = getSiteById(item.siteId);
+        await MatiSupabaseApi.upsertMedia({
+          ...item,
+          siteName: site?.name || item.siteName || "",
+          category: site?.category || item.category || "",
+        });
+        knownMediaIds.add(item.id);
+        mediaSynced += 1;
+      } catch (error) {
+        failed += 1;
+        console.warn("Gallery media sync failed:", item?.id, error);
+      }
+    }
+
+    if (sitesSynced || mediaSynced) {
+      await initFromSupabase();
+    }
+
+    return { ok: failed === 0, sites: sitesSynced, media: mediaSynced, failed };
+  }
+
   async function deleteMediaMany(mediaIds) {
     const store = readStore();
     const unique = [...new Set(mediaIds.filter(Boolean))];
@@ -840,12 +953,16 @@ const MatiAdminStore = (() => {
   function getSiteStats(siteId) {
     const media = getSiteMedia(siteId);
     const audio = media.filter((m) => m.type === "audio").length;
+    const links = media.filter((m) => m.type === "link");
     return {
       photos: media.filter((m) => m.type === "photo").length,
-      videos: media.filter((m) => m.type === "video").length,
+      // Visitor gallery shows link media inside the Videos slideshow,
+      // so links count toward the videos total.
+      videos:
+        media.filter((m) => m.type === "video").length + links.length,
       audio,
       recordings: audio,
-      links: media.filter((m) => m.type === "link").length,
+      links: links.length,
       models: media.filter((m) => m.type === "model3d").length,
       total: media.length,
     };
@@ -881,7 +998,8 @@ const MatiAdminStore = (() => {
       intangible: sites.filter((s) => s.category === "intangible").length,
       natural: sites.filter((s) => s.category === "natural").length,
       photos: media.filter((m) => m.type === "photo").length,
-      videos: media.filter((m) => m.type === "video").length,
+      videos:
+        media.filter((m) => m.type === "video" || m.type === "link").length,
       audio: media.filter((m) => m.type === "audio").length,
       models:
         media.filter((m) => m.type === "model3d").length +
@@ -963,6 +1081,7 @@ const MatiAdminStore = (() => {
       createdAt: u.createdAt,
       points: u.heritagePoints ?? 0,
       avatarUrl: u.avatarUrl || null,
+      role: u.role || null,
     }));
   }
 
@@ -994,7 +1113,7 @@ const MatiAdminStore = (() => {
     const sessionPts =
       typeof MatiHeritagePoints !== "undefined"
         ? MatiHeritagePoints.readLocal()
-        : parseInt(localStorage.getItem("totalHeritagePoints") || "0", 10);
+        : 0;
     const session =
       typeof MatiAuth !== "undefined" ? MatiAuth.getSession() : null;
     if (session && sessionPts > 0) {
@@ -1276,8 +1395,7 @@ const MatiAdminStore = (() => {
 
   function formatLciMultimedia(stats, site) {
     const models = stats.models || (site.modelSrc ? 1 : 0);
-    const total =
-      stats.photos + stats.videos + stats.audio + stats.links + models;
+    const total = stats.photos + stats.videos + stats.audio + models;
     return total > 0 ? String(total) : "";
   }
 
@@ -1489,6 +1607,7 @@ const MatiAdminStore = (() => {
     isSupabaseReady,
     getRemoteSiteCount,
     importBuiltCatalogToSupabase,
+    syncGalleryCatalogToSupabase,
     getAllSites,
     getSiteById,
     getSitesByCategory,

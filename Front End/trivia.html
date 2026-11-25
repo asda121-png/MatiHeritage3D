@@ -3261,18 +3261,6 @@
         if (!endedEarly) {
           if (typeof MatiHeritagePoints !== "undefined") {
             void MatiHeritagePoints.add(score);
-          } else {
-            let totalHeritagePoints = parseInt(
-              localStorage.getItem("totalHeritagePoints") || "0",
-              10,
-            );
-            totalHeritagePoints += score;
-            localStorage.setItem(
-              "totalHeritagePoints",
-              String(totalHeritagePoints),
-            );
-            const pointsEl = document.getElementById("header-total-points");
-            if (pointsEl) pointsEl.textContent = totalHeritagePoints;
           }
         }
 

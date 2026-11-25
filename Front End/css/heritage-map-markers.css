@@ -46,6 +46,10 @@
   color: var(--sky);
 }
 
+.heritage-photo-marker.intangible {
+  color: #d97706;
+}
+
 .heritage-photo-marker path {
   fill: currentColor;
   stroke: #fff;

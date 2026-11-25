@@ -203,6 +203,21 @@
                   ></span>
                   <span>Keep me signed in</span>
                 </label>
+                <a href="forgot-password.html" class="auth-portal-link">Forgot Password?</a>
+              </div>
+
+              <div class="auth-portal-actions">
+                <button
+                  type="submit"
+                  id="login-submit"
+                  class="auth-portal-btn auth-portal-btn--primary"
+                >
+                  <span class="auth-portal-btn__label">Login</span>
+                  <span
+                    class="auth-portal-btn__spinner"
+                    aria-hidden="true"
+                  ></span>
+                </button>
               </div>
 
               <div class="auth-portal-oauth hidden" data-auth-oauth-section>
@@ -235,25 +250,7 @@
                   <span>Continue with Google</span>
                 </button>
               </div>
-
-              <div class="auth-portal-actions">
-                <button
-                  type="submit"
-                  id="login-submit"
-                  class="auth-portal-btn auth-portal-btn--primary"
-                >
-                  <span class="auth-portal-btn__label">Login</span>
-                  <span
-                    class="auth-portal-btn__spinner"
-                    aria-hidden="true"
-                  ></span>
-                </button>
-              </div>
             </form>
-
-            <p class="auth-portal-foot">
-              <a href="forgot-password.html">Forgot Password?</a>
-            </p>
           </div>
         </main>
       </div>
@@ -287,15 +284,31 @@
 
         // Show loading overlay if OAuth redirect is in progress
         const params = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        
+        console.log("Login page loaded with params:", Object.fromEntries(params));
+        console.log("Hash params:", Object.fromEntries(hashParams));
+        
+        // Show loading overlay for OAuth callback (when returning from Google)
         if (params.get("oauth") === "1") {
-          document.body.classList.add("auth-body--loading");
-          const loadingOverlay = document.createElement("div");
-          loadingOverlay.className = "auth-oauth-loading";
-          loadingOverlay.innerHTML = `
-            <div class="auth-oauth-loading__spinner"></div>
-            <p>Logging you in...</p>
-          `;
-          document.body.appendChild(loadingOverlay);
+          // Check if we have actual OAuth data or if this is just the initial load
+          const hasOAuthData = params.get("code") || hashParams.get("access_token") || hashParams.get("refresh_token");
+          
+          if (hasOAuthData) {
+            // OAuth callback with data - show loading
+            document.body.classList.add("auth-body--loading");
+            const loadingOverlay = document.createElement("div");
+            loadingOverlay.className = "auth-oauth-loading";
+            loadingOverlay.innerHTML = `
+              <div class="auth-oauth-loading__spinner"></div>
+              <p>Logging you in...</p>
+            `;
+            document.body.appendChild(loadingOverlay);
+            console.log("OAuth callback detected with data, completing...");
+          } else {
+            // Initial load with oauth=1 but no data - this is the redirect URL setup
+            console.log("OAuth param present but no data - this is initial load");
+          }
         }
 
         if (
@@ -315,6 +328,21 @@
         }
 
         const redirectTarget = params.get("redirect") || "game.html";
+
+        // Handle email confirmation callback
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+        const type = hashParams.get("type");
+
+        // Only clear hash for email confirmation, not OAuth callbacks
+        if (accessToken && refreshToken && type === "signup") {
+          // Email confirmation successful - clear hash and show success
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          showAlert("Email verified successfully! You can now login.", "success");
+        } else if (accessToken && refreshToken && params.get("oauth") !== "1") {
+          // Other auth callbacks (password reset, etc.) - but not OAuth
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
 
         void MatiAuthOAuth.handleRedirectIfNeeded(redirectTarget);
         MatiAuthOAuth.bindGoogleButton("google-signin-btn", redirectTarget);

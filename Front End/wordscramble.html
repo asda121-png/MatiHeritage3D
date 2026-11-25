@@ -1823,7 +1823,7 @@
                 <th scope="col">Words</th>
                 <th scope="col">Round time</th>
                 <th scope="col">Word type</th>
-                <th scope="col">Score per correct answer</th>
+                <th scope="col">Max score</th>
                 <th scope="col">Good for</th>
               </tr>
             </thead>
@@ -1831,25 +1831,25 @@
               <tr>
                 <th scope="row">Easy</th>
                 <td>10</td>
-                <td>90 seconds</td>
+                <td>1 minute</td>
                 <td>Mostly one-word names</td>
-                <td>10</td>
+                <td>100</td>
                 <td>A short, relaxed game</td>
               </tr>
               <tr>
                 <th scope="row">Medium</th>
                 <td>5</td>
-                <td>1 minute</td>
+                <td>40 seconds</td>
                 <td>Two-word names</td>
-                <td>30</td>
+                <td>150</td>
                 <td>A balanced game</td>
               </tr>
               <tr>
                 <th scope="row">Hard</th>
                 <td>3</td>
-                <td>45 seconds</td>
+                <td>30 seconds</td>
                 <td>Longer names and phrases</td>
-                <td>66.67</td>
+                <td>200</td>
                 <td>For a bigger challenge</td>
               </tr>
             </tbody>
@@ -2024,9 +2024,9 @@
 
         function getRoundSettings() {
           return {
-            easy: { wordCount: 10, time: 90 },
-            medium: { wordCount: 5, time: 60 },
-            hard: { wordCount: 3, time: 45 },
+            easy: { wordCount: 10, time: 60 },
+            medium: { wordCount: 5, time: 40 },
+            hard: { wordCount: 3, time: 30 },
           }[gameState.difficulty];
         }
 
@@ -2748,18 +2748,6 @@
           if (!endedEarly) {
             if (typeof MatiHeritagePoints !== "undefined") {
               void MatiHeritagePoints.add(totalEarned);
-            } else {
-              let totalHeritagePoints = parseInt(
-                localStorage.getItem("totalHeritagePoints") || "0",
-                10,
-              );
-              totalHeritagePoints += totalEarned;
-              localStorage.setItem(
-                "totalHeritagePoints",
-                String(totalHeritagePoints),
-              );
-              const pointsEl = document.getElementById("header-total-points");
-              if (pointsEl) pointsEl.textContent = totalHeritagePoints;
             }
           }
 
