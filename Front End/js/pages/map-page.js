@@ -234,7 +234,7 @@
         icon: createHeritagePhotoIcon(site),
         siteId: site.id,
       });
-      marker.on("click", () => selectSite(site, false));
+      marker.on("click", () => selectSite(site, true));
       marker.addTo(markers);
 
       const row = document.createElement("button");
