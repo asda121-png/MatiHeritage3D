@@ -13,6 +13,21 @@ body {
   color: var(--ink);
   background: #ebe8df;
   font-family: "Source Sans 3", sans-serif;
+  --forest: #00509d;
+  --forest-dark: #00296b;
+  --forest-light: #3d7bc4;
+  --sky: #003f88;
+  --sky-light: #4a7fd4;
+  --amber: #ffd500;
+  --amber-light: #ffe27a;
+  --amber-dark: #e0b400;
+  --mint: #eef3fb;
+  --mint-deep: #dce8f6;
+  --ice: #eef3fb;
+  --warm: #fffdf2;
+  --glow-emerald: rgba(0, 80, 157, 0.4);
+  --glow-sky: rgba(0, 63, 136, 0.35);
+  --glow-amber: rgba(255, 213, 0, 0.4);
 }
 
 .map-main {
@@ -26,7 +41,7 @@ body {
   align-items: center;
   overflow: hidden;
   isolation: isolate;
-  background: #123c35;
+  background: #001226;
 }
 
 .map-hero::after {
@@ -34,9 +49,9 @@ body {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(8, 35, 31, 0.88) 0%,
-    rgba(8, 35, 31, 0.58) 48%,
-    rgba(8, 35, 31, 0.12) 100%
+    rgba(0, 18, 38, 0.88) 0%,
+    rgba(0, 18, 38, 0.58) 48%,
+    rgba(0, 18, 38, 0.12) 100%
   );
   content: "";
   inset: 0;
@@ -64,7 +79,7 @@ body {
 
 .map-hero__eyebrow {
   margin: 0 0 0.5rem;
-  color: #fcd78a;
+  color: #ffd500;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -116,7 +131,7 @@ body {
 }
 
 .map-page-nav a span {
-  color: #66836e;
+  color: #5b7290;
   font-size: 0.85rem;
 }
 
@@ -206,7 +221,7 @@ body {
 
 .map-search input:focus,
 .map-filter select:focus {
-  outline: 2px solid rgba(4, 120, 87, 0.25);
+  outline: 2px solid rgba(0, 80, 157, 0.25);
   border-color: var(--forest);
 }
 
@@ -233,11 +248,11 @@ body {
 
 .map-site-row:hover,
 .map-site-row[aria-pressed="true"] {
-  background: #ecfdf5;
+  background: #eef3fb;
 }
 
 .map-site-row__number {
-  color: #66836e;
+  color: #5b7290;
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -323,7 +338,7 @@ body {
   overflow: hidden;
   border: 1px solid #e2e8f0;
   border-radius: 1.25rem;
-  background: #dce7e3;
+  background: #dce8f6;
 }
 
 #mati-map {
@@ -389,11 +404,11 @@ body {
 }
 
 .map-legend__marker--built {
-  background: #047857;
+  background: #ffd500;
 }
 
 .map-legend__marker--natural {
-  background: #0284c7;
+  background: #003f88;
 }
 
 .map-canvas .heritage-marker-label {
@@ -495,7 +510,7 @@ body {
   height: 3rem;
   place-items: center;
   border-radius: 50%;
-  background: #047857;
+  background: #00509d;
   color: #ffffff;
   font-size: 1.45rem;
   font-weight: 700;
@@ -712,7 +727,7 @@ body {
 
 .barangay-distribution__label[fill="#ffffff"],
 .barangay-distribution__count[fill="#ffffff"] {
-  stroke: rgba(6, 60, 45, 0.6);
+  stroke: rgba(0, 18, 38, 0.6);
 }
 
 .barangay-distribution__count {
@@ -725,7 +740,7 @@ body {
   display: grid;
   gap: 0.2rem;
   padding: 0.7rem 0.95rem;
-  border: 1px solid rgba(4, 120, 87, 0.3);
+  border: 1px solid rgba(0, 80, 157, 0.3);
   border-radius: 0.6rem;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
@@ -742,7 +757,7 @@ body {
 }
 
 .barangay-distribution__tooltip strong {
-  color: #047857;
+  color: #00509d;
   font-size: 1.05rem;
 }
 

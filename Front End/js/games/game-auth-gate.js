@@ -20,6 +20,14 @@ const MatiGameAuthGate = (() => {
   let allowed = false;
 
   function ensureAuthStyles() {
+    if (!document.querySelector('link[href*="Cormorant+Garamond"]')) {
+      const fonts = document.createElement("link");
+      fonts.rel = "stylesheet";
+      fonts.href =
+        "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";
+      document.head.appendChild(fonts);
+    }
+
     if (!document.getElementById(AUTH_CSS_ID)) {
       const palette = document.createElement("link");
       palette.rel = "stylesheet";
@@ -43,7 +51,7 @@ const MatiGameAuthGate = (() => {
     style.textContent = `
       .game-auth-gate {
         --portal-navy: #0c2340;
-        --portal-forest: #047857;
+        --portal-forest: #003f88;
         position: fixed;
         inset: 0;
         z-index: 12000;
@@ -122,7 +130,7 @@ const MatiGameAuthGate = (() => {
         margin: 0 0 0.75rem;
         font-family: "Cormorant Garamond", Georgia, serif;
         font-size: clamp(2.5rem, 7vw, 3.25rem);
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1;
         color: var(--portal-navy);
@@ -175,8 +183,8 @@ const MatiGameAuthGate = (() => {
       }
 
       .game-auth-gate__dialog .auth-portal-btn--primary:hover:not(:disabled) {
-        background: #065f46;
-        border-color: #065f46;
+        background: #00296b;
+        border-color: #00296b;
       }
 
       .game-auth-gate__dialog .auth-portal-btn--outline {
@@ -186,7 +194,7 @@ const MatiGameAuthGate = (() => {
       }
 
       .game-auth-gate__dialog .auth-portal-btn--outline:hover {
-        background: #ecfdf5;
+        background: #eff6ff;
         border-color: var(--portal-forest);
       }
 

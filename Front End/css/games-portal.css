@@ -3170,7 +3170,7 @@
 
 .games-arcade__showcase-game:focus-visible {
   z-index: 4;
-  outline: 3px solid #17684d;
+  outline: 3px solid #003f88;
   outline-offset: 3px;
 }
 
@@ -3225,7 +3225,7 @@
 
 .games-arcade__intro .games-arcade__eyebrow {
   margin-bottom: 0.75rem;
-  color: #b45309;
+  color: #ca8a04;
 }
 
 .games-arcade__intro-heading h2 {
@@ -3284,7 +3284,7 @@
 
 .arcade-card:hover,
 .arcade-card:focus-within {
-  border-color: rgba(4, 120, 87, 0.3);
+  border-color: rgba(0, 41, 107, 0.3);
   box-shadow: 0 7px 20px rgba(51, 37, 29, 0.07);
 }
 
@@ -3401,7 +3401,7 @@
 }
 
 .arcade-card__play:hover {
-  color: var(--forest-dark);
+  color: #003f88;
 }
 
 .arcade-card__play:focus-visible {

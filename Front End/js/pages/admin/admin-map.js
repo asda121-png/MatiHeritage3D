@@ -119,7 +119,7 @@ const MatiAdminMap = (() => {
     });
   }
 
-  function addOutsideMask(leafletMap, ring, fillColor = "#ecfdf5") {
+  function addOutsideMask(leafletMap, ring, fillColor = "#eef3fb") {
     const hole = [...ring].reverse();
 
     if (!leafletMap.getPane("maskPane")) {

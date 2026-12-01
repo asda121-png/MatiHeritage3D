@@ -112,6 +112,22 @@ const MatiHeritageData = (() => {
     );
   }
 
+  function applyHeritageCoordinateOverrides(sites) {
+    if (
+      !Array.isArray(sites) ||
+      typeof HERITAGE_COORDINATE_OVERRIDES === "undefined"
+    ) {
+      return sites;
+    }
+
+    return sites.map((site) => {
+      const override = site?.id
+        ? HERITAGE_COORDINATE_OVERRIDES[site.id]
+        : null;
+      return override ? { ...site, ...override } : site;
+    });
+  }
+
   function siteToMapMarker(site, category = site.category || "built") {
     const staticMatch =
       typeof HERITAGE_MAP_SITES !== "undefined"
@@ -187,7 +203,9 @@ const MatiHeritageData = (() => {
     if (!force) {
       const cached = readSessionCache(SITE_CACHE_KEYS[category]);
       if (cached?.length) {
-        sitesCache[category] = cached;
+        const correctedCached = applyHeritageCoordinateOverrides(cached);
+        sitesCache[category] = correctedCached;
+        writeSessionCache(SITE_CACHE_KEYS[category], correctedCached);
         return sitesCache[category];
       }
     }
@@ -196,8 +214,9 @@ const MatiHeritageData = (() => {
       try {
         const remote = await MatiSupabaseApi.listSites(category);
         if (remote?.length) {
-          sitesCache[category] = remote;
-          writeSessionCache(SITE_CACHE_KEYS[category], remote);
+          const correctedRemote = applyHeritageCoordinateOverrides(remote);
+          sitesCache[category] = correctedRemote;
+          writeSessionCache(SITE_CACHE_KEYS[category], correctedRemote);
           return sitesCache[category];
         }
       } catch (error) {
@@ -208,7 +227,9 @@ const MatiHeritageData = (() => {
       }
     }
 
-    sitesCache[category] = staticSitesForCategory(category);
+    sitesCache[category] = applyHeritageCoordinateOverrides(
+      staticSitesForCategory(category),
+    );
     return sitesCache[category];
   }
 

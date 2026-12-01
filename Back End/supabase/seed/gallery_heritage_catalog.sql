@@ -1,5 +1,6 @@
 -- Seed intangible & natural heritage into Supabase
--- Run in Supabase Dashboard → SQL Editor (after initial_schema.sql)
+-- Run in Supabase Dashboard → SQL Editor after initial_schema.sql and
+-- 20261119000000_heritage_media_source_file_size.sql.
 -- Generated from Front End/gallery-data.js
 
 insert into public.heritage_sites (
@@ -140,8 +141,8 @@ values
     null,
     'Pujada Bay, Mati City',
     'Oak Island, also known as Vanishing Island, is a stunning white-sand bar in Pujada Bay that emerges only during low tide. Famous for its crystal-clear turquoise waters, it is a premier destination for snorkeling and island hopping in the City of Mati. This protected natural wonder offers a unique, ever-changing landscape that showcases the pristine maritime beauty of Davao Oriental.',
-    6.8676,
-    126.1913,
+    6.7738539,
+    126.283268,
     'data/Natural Heritage/Oak Island/Photographs/Oak island1.JPG',
     null,
     true,
@@ -156,8 +157,8 @@ values
     null,
     'Pujada Bay, Mati City',
     'Pujada Island is a stunning 157-hectare natural sanctuary and the largest islet in the Pujada Bay. Known for its lush forests, hidden white-sand coves, and vibrant coral reefs, it is a centerpiece of the City of Mati''s environmental heritage. As a protected landscape, it offers visitors a raw encounter with nature, providing a serene escape where the deep blue of the Pacific meets the rich biodiversity of Davao Oriental.',
-    6.875278,
-    126.183611,
+    6.7876834,
+    126.2676343,
     'data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg',
     null,
     true,
@@ -172,8 +173,8 @@ values
     null,
     'Pujada Bay, Mati City',
     'Pujada Bay is a majestic cove characterized by its turquoise waters, powdery white-sand beaches, and a dramatic backdrop of mountain ranges. It is located downstream of the Mount Hamiguitan Range Wildlife Sanctuary, a UNESCO World Heritage site, and serves as a vital ecological link between the highlands and the ocean (H2O). The bay features a complex network of fertile coral reefs (1,175.75 ha), expansive seagrass beds (610.44 ha), and lush mangrove forests (262.71 ha). The bay''s geography is punctuated by alluring islands and islets, most notably Sleeping Dinosaur, Pujada, Waniban, Oak, and Ivy. It encompasses ten coastal communities—Macambol, Mamali, Dawan, Badas, Central, Matiao, Dahican, Bobon, Tamisan, and Lawigan—where residents interact with nature for both recreation and sustainable livelihoods.',
-    6.89139,
-    126.22722,
+    6.8537128,
+    126.2417618,
     'data/GALLERY/DJI_0812.jpg',
     null,
     true,
@@ -188,8 +189,8 @@ values
     null,
     'Barangay Tamisan',
     'Waniban Island is a pristine four-hectare islet situated within the protected waters of Pujada Bay and is one of the three primary destinations forming the "Tri-Island" hopping circuit of the City of Mati. Located just a short boat ride from Barangay Tamisan, the island is characterized by a stunning contrast between its powdery white coral sand beaches and a lush, verdant interior. The surrounding marine environment is defined by exceptionally clear turquoise waters, offering high visibility for underwater exploration. The northern side of the island is particularly notable for its vibrant coral gardens and steep underwater drop-offs, establishing it as a premier location for snorkeling and scuba diving. Additionally, the island serves as a natural barrier within the bay, ensuring moderate to calm wave conditions that enhance its appeal as a peaceful recreational sanctuary.',
-    6.8324692,
-    126.273253,
+    6.8322894,
+    126.2740039,
     'data/GALLERY/Waniban-island.jpg',
     null,
     true,
@@ -1387,3 +1388,206 @@ on conflict (id) do update set
   credit = excluded.credit,
   year = excluded.year,
   is_deleted = excluded.is_deleted;
+
+-- Dahican Shoreline photo metadata verified against multimedia files/A.docx.
+insert into public.heritage_media (
+  id,
+  site_id,
+  type,
+  title,
+  src,
+  caption,
+  credit,
+  year,
+  source_url,
+  is_deleted
+)
+values
+  (
+    'media-import-dahican-shoreline-36386a017ec59a5a7c1e328e',
+    'dahican-shoreline',
+    'photo',
+    'DAVAO ORIENTAL | Mati City Tour: Tourist Spots and Day Tour Itinerary',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/36386a017ec59a5a7c1e-dahican_shoreline.webp',
+    null,
+    'www.rjdexplorer.com',
+    '2026-10-03',
+    'https://www.rjdexplorer.com/mati-city-tour-davao-oriental/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-8a1a75b48805b466c3888711',
+    'dahican-shoreline',
+    'photo',
+    'Walking Along Dahican''s Long Shoreline',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/8a1a75b48805b466c388-da.webp',
+    null,
+    'www.rjdexplorer.com',
+    '2026-10-02',
+    'https://www.rjdexplorer.com/mati-city-tour-davao-oriental/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-f12c36ba3cc72cb60d677d51',
+    'dahican-shoreline',
+    'photo',
+    'Enjoy the beach of Dahican',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/f12c36ba3cc72cb60d67-dahi.jpg',
+    null,
+    'www.rjdexplorer.com',
+    '2026-10-02',
+    'https://meanttogo.com/mati-travel-guide-things-to-do-sample-itinerary-budget/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-0efd6dc512fae9850934c0a2',
+    'dahican-shoreline',
+    'photo',
+    'Enjoy the beach of Dahican',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/0efd6dc512fae9850934-Dahican_Beach.jpg',
+    null,
+    'rudedolfo.blogspot.com/',
+    '2014-04-25',
+    'https://rudedolfo.blogspot.com/2014/04/i-love-mati.html',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-f2e7493e3cbf52b19e49edbd',
+    'dahican-shoreline',
+    'photo',
+    'Renowned skimboarder Sonny "Aporbo" Bayogyog in action',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/f2e7493e3cbf52b19e49-Renowned_skimboarder_Sonny_Aporbo_Bayogyog_in_action.jpg',
+    null,
+    'rudedolfo.blogspot.com/',
+    '2014-04-25',
+    'https://rudedolfo.blogspot.com/2014/04/i-love-mati.html',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-8db58598c82adf52ae7bdd4f',
+    'dahican-shoreline',
+    'photo',
+    'Bayogyog running to skim, at the background is the home of the Amihan Boys, a group of local skimboarders',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/8db58598c82adf52ae7b-IMG_4511.jpg',
+    null,
+    'rudedolfo.blogspot.com/',
+    '2014-04-25',
+    'https://rudedolfo.blogspot.com/2014/04/i-love-mati.html',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-64096014f2ff6f10d617c404',
+    'dahican-shoreline',
+    'photo',
+    'Big Waves of Dahican.',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/64096014f2ff6f10d617-igexport-CrxSiyOv_TX.jpg',
+    'Big Waves of Dahican.
+
+🗓️ 2011
+📍 Dahican Beach, Barangay Dahican, City of Mati, Davao Oriental, Philippines
+
+#beach #dahican #waves #cityofmati #maticity #davaooriental #mindanao #philippines #matiarchive',
+    'matiarchive',
+    '2011',
+    'https://www.instagram.com/p/CrxSiyOv_TX/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-389d0b8df370c7bb13296ea8',
+    'dahican-shoreline',
+    'photo',
+    'Dahican Beach',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/389d0b8df370c7bb1329-igexport-CrKTnnsBfWM.jpg',
+    'Dahican Beach
+
+🗓️ 1990s
+📍 Barangay Dahican, City of Mati, Davao Oriental, Philippines
+
+#dahican #dahicanbeach #beach #maticity #matidavaooriental #cityofmati #davaooriental #mindanao #philippines #retrospective #history #matiarchive #pacific #tropical #rural #1990s',
+    'matiarchive',
+    '1990s',
+    'https://www.instagram.com/p/CrKTnnsBfWM/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-3b813fa563473eaf36f3f548',
+    'dahican-shoreline',
+    'photo',
+    'Dahican Beach',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/3b813fa563473eaf36f3-igexport-CVFnwg_PZ5S.jpg',
+    'Before the influx of tourists, resorts, and tourism establishments, this is what the mostly undeveloped Dahican Beach looks like as seen in this photo from 2003.
+
+#cityofmati #maticity #maticitydavaooriental #matidavaooriental #mati #davaooriental #mindanao #philippines #dahican #dahicanbeach #beach #rustic #pacific #beachfront #tourism #whitesand #throwback #matiarchive',
+    'matiarchive',
+    '2003',
+    'https://www.instagram.com/p/CVFnwg_PZ5S/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-766e67f411b194e97be142c8',
+    'dahican-shoreline',
+    'photo',
+    '6th Annual Skimboarding Competition',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/766e67f411b194e97be1-igexport-CRrSXIZjpeb.jpg',
+    'The participants getting ready for the 6th Annual Skimboarding Competition on October 31, 2015 at Amihan sa Dahican area, Barangay Dahican. It''s one of the activities of the Sambuokan Festival 2015.
+
+#cityofmati #maticity #maticitydavaooriental #matidavaooriental #davaooriental #mindanao #philippines #dahican #beach #skimboarding #skimboard #competition #matiarchive #skim #2015',
+    'matiarchive',
+    '2015',
+    'https://www.instagram.com/p/CRrSXIZjpeb/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-de3b7ee394a9b612a547b306',
+    'dahican-shoreline',
+    'photo',
+    'Skydiving',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/de3b7ee394a9b612a547-igexport-CLtPlMEDJ3F.jpg',
+    'The Dahican Beach served as the landing area for skydivers last November 22, 2015.
+
+#matidavaooriental #cityofmati #mati #maticitydavaooriental #davaooriental #mindanao #philippines #skydiving #parachute #parachuting #dahican #beach #dahicanbeach #tourism #matiarchive #itsmorefuninthephilippines',
+    'matiarchive',
+    '2015-11-22',
+    'https://www.instagram.com/p/CLtPlMEDJ3F/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-ac4c88876b7d8ed3d0ef9c20',
+    'dahican-shoreline',
+    'photo',
+    'Dahican Beach',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/ac4c88876b7d8ed3d0ef-igexport-CKO02uaDNo4.jpg',
+    'Before the crowds and the influx of resorts, a quiet portion of Dahican Beach as pictured in 2011.
+
+#maticity #dahican #dahicanbeach #beach #maticitydavaooriental #makeitmati #cityofmati #davaooriental #mindanao #philippines #tourism #pacificocean #pacific #matiarchive #touristspot #touristdestination #beachfront #nature #matidavaooriental',
+    'matiarchive',
+    '2011',
+    'https://www.instagram.com/p/CKO02uaDNo4/',
+    false
+  ),
+  (
+    'media-import-dahican-shoreline-0950a8d95b0df3a494d22577',
+    'dahican-shoreline',
+    'photo',
+    'Dahican Beach',
+    'https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/0950a8d95b0df3a494d2-igexport-B_kLntRjOge.jpg',
+    '"The Dahican white beach if tapped for tourism spot can be a surfer''s and beachcomber''s paradise."
+- Dahican Beach (1970)
+
+Perfect description of what Dahican Beach is today
+
+#dahican #beach #cityofmati #davaooriental #mindanao #philippines #matiarchive #history #tourism #tourismph #makeitmati #mesmerizingmati #matimovement',
+    'matiarchive',
+    '1970',
+    'https://www.instagram.com/p/CKO02uaDNo4/',
+    false
+  )
+on conflict (id) do update set
+  site_id = excluded.site_id,
+  type = excluded.type,
+  title = excluded.title,
+  src = excluded.src,
+  caption = excluded.caption,
+  credit = excluded.credit,
+  year = excluded.year,
+  source_url = excluded.source_url;

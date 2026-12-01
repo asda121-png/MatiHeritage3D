@@ -240,23 +240,37 @@
     return lines;
   }
 
-  function renderMediaMetaBlock(item, { title = true, description = true } = {}) {
-    const parts = [];
-    if (title && item.title) {
-      parts.push(`<strong class="gal-flat-meta__title">${escapeHtml(item.title)}</strong>`);
-    }
+  function renderMediaMetaBlock(
+    item,
+    { title = true, description = true, expandable = false } = {},
+  ) {
+    const titleMarkup =
+      title && item.title
+        ? `<strong class="gal-flat-meta__title">${escapeHtml(item.title)}</strong>`
+        : "";
+    const detailsParts = [];
     if (description && item.caption) {
-      parts.push(`<span class="gal-flat-meta__desc">${escapeHtml(item.caption)}</span>`);
+      detailsParts.push(
+        `<span class="gal-flat-meta__desc">${escapeHtml(item.caption)}</span>`,
+      );
     }
     mediaMetaLines(item).forEach(([label, value]) => {
       const rendered =
         label === "Source" && /^https?:\/\//i.test(value)
           ? `<a class="gal-flat-meta__link" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`
           : escapeHtml(value);
-      parts.push(
+      detailsParts.push(
         `<span class="gal-flat-meta__line"><em>${escapeHtml(label)}:</em> ${rendered}</span>`,
       );
     });
+    if (expandable) {
+      if (!titleMarkup && !detailsParts.length) return "";
+      const detailsMarkup = detailsParts.length
+        ? `<details class="gal-flat-meta__details"><summary>More details</summary><div class="gal-flat-meta__details-content">${detailsParts.join("")}</div></details>`
+        : "";
+      return `<div class="gal-flat-meta gal-flat-meta--compact">${titleMarkup}${detailsMarkup}</div>`;
+    }
+    const parts = [titleMarkup, ...detailsParts].filter(Boolean);
     return parts.length
       ? `<span class="gal-flat-meta">${parts.join("")}</span>`
       : "";
@@ -1473,9 +1487,7 @@
   function filteredSlideshowVideos(site) {
     const all = slideshowVideos(site);
     const yearFilter = state.siteYearFilter;
-    return yearFilter
-      ? all.filter((item) => mediaYearOf(item) === yearFilter)
-      : all;
+    return all.filter((item) => matchesMediaYear(item, yearFilter));
   }
 
   function bindSlideshowSkeleton(stage) {
@@ -1539,21 +1551,30 @@
         <p class="gal-site-desc">${escapeHtml(site.description)}</p>
       </div>`;
   }
+  const UNKNOWN_YEAR = "__year_unknown__";
   function mediaYearOf(item) {
     const meta = item.year || item.date || "";
-    if (meta) return String(meta);
     const fromText = (text) => {
-      const match = String(text || "").match(/\b(19|20)\d{2}\b/);
+      const match = String(text || "").match(/\b(19|20)\d{2}s?\b/);
       return match ? match[0] : "";
     };
+    if (meta) return fromText(meta);
     const srcName = String(item.src || "").split("/").pop();
     return fromText(item.title) || fromText(srcName);
   }
+  function matchesMediaYear(item, yearFilter) {
+    if (!yearFilter) return true;
+    const year = mediaYearOf(item);
+    return yearFilter === UNKNOWN_YEAR ? !year : year === yearFilter;
+  }
+  function compareYearLabels(a, b) {
+    if (a === UNKNOWN_YEAR) return 1;
+    if (b === UNKNOWN_YEAR) return -1;
+    return parseInt(b, 10) - parseInt(a, 10);
+  }
   function renderFlatPhotosSection(photos) {
     const yearFilter = state.siteYearFilter;
-    const UNKNOWN_YEAR = "__year_unknown__";
-    const matches = (item) =>
-      !yearFilter || mediaYearOf(item) === yearFilter;
+    const matches = (item) => matchesMediaYear(item, yearFilter);
     const visiblePhotos = photos.filter(matches);
     const cardHtml = (item, index) => {
       const year = mediaYearOf(item);
@@ -1562,7 +1583,7 @@
           <button type="button" class="gal-flat-card__media" data-index="${index}" data-flat-type="photo" aria-label="${escapeHtml(item.title)}">
             ${instagramEmbedOnly(item.src) ? instagramIframeHtml(item.src, "gal-instagram-embed") : facebookEmbedOnly(item.src) ? facebookIframeHtml(item.src, "gal-instagram-embed") : `<img data-src="${escapeHtml(instagramPhotoSrc(item.src))}" alt="${escapeHtml(item.title)}" class="gal-media-img-lazy gal-flat-card__img" decoding="async" loading="lazy" ${mediaImgAttrs}${instagramImgExtras(item.src)} />`}
           </button>
-          ${renderMediaMetaBlock(item)}
+          ${renderMediaMetaBlock(item, { expandable: true })}
         </div>`;
     };
     const groups = new Map();
@@ -1572,11 +1593,7 @@
       if (!groups.has(year)) groups.set(year, []);
       groups.get(year).push({ item, index });
     });
-    const sortedYears = [...groups.keys()].sort((a, b) => {
-      if (a === UNKNOWN_YEAR) return 1;
-      if (b === UNKNOWN_YEAR) return -1;
-      return String(b).localeCompare(String(a));
-    });
+    const sortedYears = [...groups.keys()].sort(compareYearLabels);
     const yearGroups = sortedYears
       .map((year) => {
         const entries = groups.get(year);
@@ -1756,15 +1773,13 @@
     const sections = [];
 
     const yearFilter = state.siteYearFilter;
-    const matchesYear = (item) =>
-      !yearFilter || mediaYearOf(item) === yearFilter;
+    const matchesYear = (item) => matchesMediaYear(item, yearFilter);
     const years = [
       ...new Set(
         [...photos, ...allVideos, ...allAudio]
-          .map((item) => mediaYearOf(item))
-          .filter(Boolean),
+          .map((item) => mediaYearOf(item) || UNKNOWN_YEAR),
       ),
-    ].sort((a, b) => String(b).localeCompare(String(a)));
+    ].sort(compareYearLabels);
     const videos = allVideos.filter(matchesYear);
     const audio = allAudio.filter(matchesYear);
 
@@ -1776,8 +1791,10 @@
           <option value="">All years</option>
           ${years
             .map(
-              (year) =>
-                `<option value="${escapeAttr(year)}"${year === yearFilter ? " selected" : ""}>${escapeHtml(year)}</option>`,
+              (year) => {
+                const label = year === UNKNOWN_YEAR ? "Year Unknown" : year;
+                return `<option value="${escapeAttr(year)}"${year === yearFilter ? " selected" : ""}>${escapeHtml(label)}</option>`;
+              },
             )
             .join("")}
         </select>

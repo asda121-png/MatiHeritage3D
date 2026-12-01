@@ -4,7 +4,7 @@ const GALLERY_FESTIVALS = {
   sambuokan: {
     id: "sambuokan",
     name: "Sambuokan Festival",
-    accent: "#f59e0b",
+    accent: "#eab308",
     culmination: "October 29",
     location: "City of Mati, Davao Oriental",
     theme: "Unity and thanksgiving for a bountiful harvest.",
@@ -224,7 +224,7 @@ const GALLERY_FESTIVALS = {
   pujada: {
     id: "pujada",
     name: "Pujada Bay Festival",
-    accent: "#f59e0b",
+    accent: "#facc15",
     culmination: "June 19",
     location: "City of Mati, Davao Oriental",
     theme:
@@ -436,6 +436,7 @@ const GALLERY_SITES = [
     description:
       "The Mamacao Tree (Dracontomelon dao), stands as a living landmark in Purok Mamacaw, Barangay Bobon. Believed to have been planted during the American Colonial Period, the tree features a massive trunk that has grown deep-rooted alongside the community that now bears its name. The site holds deep historical and spiritual significance: during World War II, it served as a place of refuge known as Tagunsaang, while local lore tells of a sacred bird that brought the tree to this spot, where it remains protected by spirits to this day. Though it has faced modern challenges such as infrastructure development and the harvesting of its sturdy roots for agricultural tools, the Mamacaw remains in excellent condition, serving as a resilient symbol of the heritage and natural beauty of the City of Mati.",
     location: "Purok Mamacaw, Barangay Bobon",
+    barangay: "Bobon",
     lat: 6.865,
     lng: 126.3227778,
   },
@@ -450,6 +451,7 @@ const GALLERY_SITES = [
     description:
       "The Tay-Tay Daga, popularly known as the Sleeping Dinosaur, is a majestic natural landmark situated in Sitio Baso, Barangay Badas, City of Mati. Spanning approximately 579 hectares, this mountain is famous for its rare and unusual physical formation that naturally resembles a dinosaur resting upon the waters of Pujada Bay. Beyond its aesthetic allure, the site holds profound historical and spiritual significance: it served as a Japanese docking point during World War II, has long been home to indigenous communities, and is steeped in Mandaya language 'Yag Tay-Tay Yang Daga Sang Butay,' involving guardian spirits and the legendary 'white lady' of the highlands whom the mountain is named. Formally recognized under Resolution No. 61, Series of 2019, the Sleeping Dinosaur stands as a protected heritage landscape, symbolizing the rich cultural identity and natural grandeur of Mati.",
     location: "Sitio Baso, Barangay Badas",
+    barangay: "Badas",
     lat: 6.886209,
     lng: 126.184072,
   },
@@ -464,6 +466,7 @@ const GALLERY_SITES = [
     description:
       'The Guang-guang Mangrove Nature Reserve Park is a 201-hectare ecological sanctuary in Barangay Dahican. A vital part of the Pujada Bay Protected Landscape, with 19 mangrove species that protects and serves as a natural defense against storm surges and erosion. Visitors can explore via scenic boardwalks and visit the Environmental and Ecotourism Center. As a "cleaner and greener" landmark of Mati, it offers a unique opportunity to witness the rich marine biodiversity and local conservation efforts.',
     location: "Barangay Dahican",
+    barangay: "Dahican",
     lat: 6.9154687,
     lng: 126.2617709,
   },
@@ -477,6 +480,7 @@ const GALLERY_SITES = [
     description:
       "The Dahican Shoreline is a seven-kilometer stretch of white sand and turquoise waters in Dahican. Known as a sanctuary for sea turtles and a hub for professional skimboarding and surfing, this coastal area offers a raw, tropical escape. Experience the natural beauty of the Pacific-facing shores, from watching local surfers master the waves to enjoying the scenic, palm-lined, white sand beach of Mati.",
     location: "Barangay Dahican",
+    barangay: "Dahican",
     lat: 6.9243488,
     lng: 126.2808986,
   },
@@ -489,9 +493,10 @@ const GALLERY_SITES = [
     cover: "assets/data/Natural Heritage/Oak Island/Photographs/Oak island1.JPG",
     description:
       "Oak Island, also known as Vanishing Island, is a stunning white-sand bar in Pujada Bay that emerges only during low tide. Famous for its crystal-clear turquoise waters, it is a premier destination for snorkeling and island hopping in the City of Mati. This protected natural wonder offers a unique, ever-changing landscape that showcases the pristine maritime beauty of Davao Oriental.",
-    location: "Pujada Bay, Mati City",
-    lat: 6.8676,
-    lng: 126.1913,
+    location: "Pujada Bay, Lawigan, Mati City",
+    barangay: "Lawigan",
+    lat: 6.7738539,
+    lng: 126.283268,
   },
   {
     id: "pujada-island",
@@ -503,9 +508,10 @@ const GALLERY_SITES = [
       "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
     description:
       "Pujada Island is a stunning 157-hectare natural sanctuary and the largest islet in the Pujada Bay. Known for its lush forests, hidden white-sand coves, and vibrant coral reefs, it is a centerpiece of the City of Mati's environmental heritage. As a protected landscape, it offers visitors a raw encounter with nature, providing a serene escape where the deep blue of the Pacific meets the rich biodiversity of Davao Oriental.",
-    location: "Pujada Bay, Mati City",
-    lat: 6.875278,
-    lng: 126.183611,
+    location: "Pujada Bay, Lawigan, Mati City",
+    barangay: "Lawigan",
+    lat: 6.7876834,
+    lng: 126.2676343,
   },
   {
     id: "pujada-bay",
@@ -517,8 +523,9 @@ const GALLERY_SITES = [
     description:
       "Pujada Bay is a majestic cove characterized by its turquoise waters, powdery white-sand beaches, and a dramatic backdrop of mountain ranges. It is located downstream of the Mount Hamiguitan Range Wildlife Sanctuary, a UNESCO World Heritage site, and serves as a vital ecological link between the highlands and the ocean (H2O). The bay features a complex network of fertile coral reefs (1,175.75 ha), expansive seagrass beds (610.44 ha), and lush mangrove forests (262.71 ha). The bay's geography is punctuated by alluring islands and islets, most notably Sleeping Dinosaur, Pujada, Waniban, Oak, and Ivy. It encompasses ten coastal communities—Macambol, Mamali, Dawan, Badas, Central, Matiao, Dahican, Bobon, Tamisan, and Lawigan—where residents interact with nature for both recreation and sustainable livelihoods.",
     location: "Pujada Bay, Mati City",
-    lat: 6.89139,
-    lng: 126.22722,
+    barangay: "Central",
+    lat: 6.8537128,
+    lng: 126.2417618,
   },
   {
     id: "waniban",
@@ -530,14 +537,15 @@ const GALLERY_SITES = [
     description:
       'Waniban Island is a pristine four-hectare islet situated within the protected waters of Pujada Bay and is one of the three primary destinations forming the "Tri-Island" hopping circuit of the City of Mati. Located just a short boat ride from Barangay Tamisan, the island is characterized by a stunning contrast between its powdery white coral sand beaches and a lush, verdant interior. The surrounding marine environment is defined by exceptionally clear turquoise waters, offering high visibility for underwater exploration. The northern side of the island is particularly notable for its vibrant coral gardens and steep underwater drop-offs, establishing it as a premier location for snorkeling and scuba diving. Additionally, the island serves as a natural barrier within the bay, ensuring moderate to calm wave conditions that enhance its appeal as a peaceful recreational sanctuary.',
     location: "Barangay Tamisan",
-    lat: 6.8324692,
-    lng: 126.273253,
+    barangay: "Tamisan",
+    lat: 6.8322894,
+    lng: 126.2740039,
   },
 ];
 
 function galleryPhoto(siteId, siteName, category, src, title, meta = {}) {
   return {
-    id: `${siteId}-photo-${src}`,
+    id: meta.id || `${siteId}-photo-${src}`,
     type: "photo",
     siteId,
     siteName,
@@ -547,8 +555,10 @@ function galleryPhoto(siteId, siteName, category, src, title, meta = {}) {
     caption: meta.caption || "",
     credit: meta.credit || "",
     date: meta.date || "",
+    year: meta.year || meta.date || "",
     event: meta.event || "",
     citation: meta.citation || "",
+    sourceUrl: meta.sourceUrl || "",
   };
 }
 
@@ -900,6 +910,130 @@ const OAK_ISLAND_BASE = "assets/data/Natural Heritage/Oak Island";
 const TAYTAY_DAGA_BASE =
   "assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)";
 
+const DAHICAN_SHORELINE_PHOTOS = [
+  {
+    id: "media-import-dahican-shoreline-36386a017ec59a5a7c1e328e",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/36386a017ec59a5a7c1e-dahican_shoreline.webp",
+    title:
+      "DAVAO ORIENTAL | Mati City Tour: Tourist Spots and Day Tour Itinerary",
+    sourceUrl: "https://www.rjdexplorer.com/mati-city-tour-davao-oriental/",
+    credit: "www.rjdexplorer.com",
+    date: "2026-10-03",
+  },
+  {
+    id: "media-import-dahican-shoreline-8a1a75b48805b466c3888711",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/8a1a75b48805b466c388-da.webp",
+    title: "Walking Along Dahican's Long Shoreline",
+    sourceUrl: "https://www.rjdexplorer.com/mati-city-tour-davao-oriental/",
+    credit: "www.rjdexplorer.com",
+    date: "2026-10-02",
+  },
+  {
+    id: "media-import-dahican-shoreline-f12c36ba3cc72cb60d677d51",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/f12c36ba3cc72cb60d67-dahi.jpg",
+    title: "Enjoy the beach of Dahican",
+    sourceUrl:
+      "https://meanttogo.com/mati-travel-guide-things-to-do-sample-itinerary-budget/",
+    credit: "www.rjdexplorer.com",
+    date: "2026-10-02",
+  },
+  {
+    id: "media-import-dahican-shoreline-0efd6dc512fae9850934c0a2",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/0efd6dc512fae9850934-Dahican_Beach.jpg",
+    title: "Enjoy the beach of Dahican",
+    sourceUrl: "https://rudedolfo.blogspot.com/2014/04/i-love-mati.html",
+    credit: "rudedolfo.blogspot.com/",
+    date: "2014-04-25",
+  },
+  {
+    id: "media-import-dahican-shoreline-f2e7493e3cbf52b19e49edbd",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/f2e7493e3cbf52b19e49-Renowned_skimboarder_Sonny_Aporbo_Bayogyog_in_action.jpg",
+    title: 'Renowned skimboarder Sonny "Aporbo" Bayogyog in action',
+    sourceUrl: "https://rudedolfo.blogspot.com/2014/04/i-love-mati.html",
+    credit: "rudedolfo.blogspot.com/",
+    date: "2014-04-25",
+  },
+  {
+    id: "media-import-dahican-shoreline-8db58598c82adf52ae7bdd4f",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/8db58598c82adf52ae7b-IMG_4511.jpg",
+    title:
+      "Bayogyog running to skim, at the background is the home of the Amihan Boys, a group of local skimboarders",
+    sourceUrl: "https://rudedolfo.blogspot.com/2014/04/i-love-mati.html",
+    credit: "rudedolfo.blogspot.com/",
+    date: "2014-04-25",
+  },
+  {
+    id: "media-import-dahican-shoreline-64096014f2ff6f10d617c404",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/64096014f2ff6f10d617-igexport-CrxSiyOv_TX.jpg",
+    title: "Big Waves of Dahican.",
+    caption:
+      "Big Waves of Dahican.\n\n🗓️ 2011\n📍 Dahican Beach, Barangay Dahican, City of Mati, Davao Oriental, Philippines\n\n#beach #dahican #waves #cityofmati #maticity #davaooriental #mindanao #philippines #matiarchive",
+    sourceUrl: "https://www.instagram.com/p/CrxSiyOv_TX/",
+    credit: "matiarchive",
+    date: "2011",
+  },
+  {
+    id: "media-import-dahican-shoreline-389d0b8df370c7bb13296ea8",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/389d0b8df370c7bb1329-igexport-CrKTnnsBfWM.jpg",
+    title: "Dahican Beach",
+    caption:
+      "Dahican Beach\n\n🗓️ 1990s\n📍 Barangay Dahican, City of Mati, Davao Oriental, Philippines\n\n#dahican #dahicanbeach #beach #maticity #matidavaooriental #cityofmati #davaooriental #mindanao #philippines #retrospective #history #matiarchive #pacific #tropical #rural #1990s",
+    sourceUrl: "https://www.instagram.com/p/CrKTnnsBfWM/",
+    credit: "matiarchive",
+    date: "1990s",
+  },
+  {
+    id: "media-import-dahican-shoreline-3b813fa563473eaf36f3f548",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/3b813fa563473eaf36f3-igexport-CVFnwg_PZ5S.jpg",
+    title: "Dahican Beach",
+    caption:
+      "Before the influx of tourists, resorts, and tourism establishments, this is what the mostly undeveloped Dahican Beach looks like as seen in this photo from 2003.\n\n#cityofmati #maticity #maticitydavaooriental #matidavaooriental #mati #davaooriental #mindanao #philippines #dahican #dahicanbeach #beach #rustic #pacific #beachfront #tourism #whitesand #throwback #matiarchive",
+    sourceUrl: "https://www.instagram.com/p/CVFnwg_PZ5S/",
+    credit: "matiarchive",
+    date: "2003",
+  },
+  {
+    id: "media-import-dahican-shoreline-766e67f411b194e97be142c8",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/766e67f411b194e97be1-igexport-CRrSXIZjpeb.jpg",
+    title: "6th Annual Skimboarding Competition",
+    caption:
+      "The participants getting ready for the 6th Annual Skimboarding Competition on October 31, 2015 at Amihan sa Dahican area, Barangay Dahican. It's one of the activities of the Sambuokan Festival 2015.\n\n#cityofmati #maticity #maticitydavaooriental #matidavaooriental #davaooriental #mindanao #philippines #dahican #beach #skimboarding #skimboard #competition #matiarchive #skim #2015",
+    sourceUrl: "https://www.instagram.com/p/CRrSXIZjpeb/",
+    credit: "matiarchive",
+    date: "2015",
+  },
+  {
+    id: "media-import-dahican-shoreline-de3b7ee394a9b612a547b306",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/de3b7ee394a9b612a547-igexport-CLtPlMEDJ3F.jpg",
+    title: "Skydiving",
+    caption:
+      "The Dahican Beach served as the landing area for skydivers last November 22, 2015.\n\n#matidavaooriental #cityofmati #mati #maticitydavaooriental #davaooriental #mindanao #philippines #skydiving #parachute #parachuting #dahican #beach #dahicanbeach #tourism #matiarchive #itsmorefuninthephilippines",
+    sourceUrl: "https://www.instagram.com/p/CLtPlMEDJ3F/",
+    credit: "matiarchive",
+    date: "2015-11-22",
+  },
+  {
+    id: "media-import-dahican-shoreline-ac4c88876b7d8ed3d0ef9c20",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/ac4c88876b7d8ed3d0ef-igexport-CKO02uaDNo4.jpg",
+    title: "Dahican Beach",
+    caption:
+      "Before the crowds and the influx of resorts, a quiet portion of Dahican Beach as pictured in 2011.\n\n#maticity #dahican #dahicanbeach #beach #maticitydavaooriental #makeitmati #cityofmati #davaooriental #mindanao #philippines #tourism #pacificocean #pacific #matiarchive #touristspot #touristdestination #beachfront #nature #matidavaooriental",
+    sourceUrl: "https://www.instagram.com/p/CKO02uaDNo4/",
+    credit: "matiarchive",
+    date: "2011",
+  },
+  {
+    id: "media-import-dahican-shoreline-0950a8d95b0df3a494d22577",
+    src: "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/dahican-shoreline/photos/0950a8d95b0df3a494d2-igexport-B_kLntRjOge.jpg",
+    title: "Dahican Beach",
+    caption:
+      '"The Dahican white beach if tapped for tourism spot can be a surfer\'s and beachcomber\'s paradise."\n- Dahican Beach (1970)\n\nPerfect description of what Dahican Beach is today\n\n#dahican #beach #cityofmati #davaooriental #mindanao #philippines #matiarchive #history #tourism #tourismph #makeitmati #mesmerizingmati #matimovement',
+    sourceUrl: "https://www.instagram.com/p/CKO02uaDNo4/",
+    credit: "matiarchive",
+    date: "1970",
+  },
+];
+
 const GALLERY_MEDIA = [
   ...SAMBUOKAN_PHOTOS.map((file) =>
     galleryPhoto(
@@ -1076,6 +1210,16 @@ const GALLERY_MEDIA = [
     "natural",
     `${GUANG_GUANG_BASE}/Photographs/d.jpg`,
     "Guang-guang Mangrove Nature Reserve Park",
+  ),
+  ...DAHICAN_SHORELINE_PHOTOS.map((photo) =>
+    galleryPhoto(
+      "dahican-shoreline",
+      "Dahican Shoreline",
+      "natural",
+      photo.src,
+      photo.title,
+      photo,
+    ),
   ),
   ...[
     "Oak island1.JPG",

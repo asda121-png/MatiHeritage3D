@@ -1,7 +1,7 @@
 /** Built & natural heritage map catalog — shared by visitor portal and admin */
 const HERITAGE_MAP_COLORS = {
-  built: "#047857",
-  natural: "#0284c7",
+  built: "#ca8a04",
+  natural: "#003f88",
 };
 
 const HERITAGE_GEOFENCE_DEFAULTS = {
@@ -26,13 +26,20 @@ const HERITAGE_BARANGAY_NAMES = {
   tamisan: "Tamisan",
 };
 
+const HERITAGE_COORDINATE_OVERRIDES = {
+  waniban: { lat: 6.8322894, lng: 126.2740039 },
+  "oak-island": { lat: 6.7738539, lng: 126.283268 },
+  "pujada-island": { lat: 6.7876834, lng: 126.2676343 },
+  "pujada-bay": { lat: 6.8537128, lng: 126.2417618 },
+};
+
 /** Same records as index.html map — built & natural only */
 const HERITAGE_MAP_SITES = [
   {
     id: "pylon",
     name: "Pylon Monument",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.952258,
     lng: 126.216889,
     official: true,
@@ -44,7 +51,7 @@ const HERITAGE_MAP_SITES = [
     id: "centennial",
     name: "Centennial Clock and Pathway of Leaders",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.9521319,
     lng: 126.2167824,
     official: true,
@@ -56,7 +63,7 @@ const HERITAGE_MAP_SITES = [
     id: "city-hall",
     name: "City Hall",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.9519495,
     lng: 126.2162107,
     official: true,
@@ -67,7 +74,7 @@ const HERITAGE_MAP_SITES = [
     id: "mfgr",
     name: "MFGR Park & Baywalk",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.9501027,
     lng: 126.2168461,
     geofenceRadiusMeters: 150,
@@ -80,7 +87,7 @@ const HERITAGE_MAP_SITES = [
     id: "subangan",
     name: "Subangan Museum",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.94425,
     lng: 126.248333,
     official: true,
@@ -92,7 +99,7 @@ const HERITAGE_MAP_SITES = [
     id: "capitol",
     name: "Provincial Capitol of Davao Oriental",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.9483186,
     lng: 126.2271687,
     official: false,
@@ -104,7 +111,7 @@ const HERITAGE_MAP_SITES = [
     id: "old-mansion",
     name: "Provincial Capitol Old Mansion",
     category: "built",
-    barangay: "central",
+    barangay: "Central",
     lat: 6.9488077,
     lng: 126.22639,
     official: false,
@@ -128,7 +135,7 @@ const HERITAGE_MAP_SITES = [
     id: "noventa",
     name: "Noventa Ancestral House",
     category: "built",
-    barangay: "bobon",
+    barangay: "Bobon",
     lat: 6.866667,
     lng: 126.325,
     official: true,
@@ -140,7 +147,7 @@ const HERITAGE_MAP_SITES = [
     id: "ompo",
     name: "OMPO sa Tampat sa Baguidan",
     category: "built",
-    barangay: "bobon",
+    barangay: "Bobon",
     lat: 6.84,
     lng: 126.33,
     official: true,
@@ -152,7 +159,7 @@ const HERITAGE_MAP_SITES = [
     id: "menzi",
     name: "Menzi Visitors Information Center",
     category: "built",
-    barangay: "dahican",
+    barangay: "Dahican",
     lat: 6.927318,
     lng: 126.281047,
     official: true,
@@ -164,7 +171,7 @@ const HERITAGE_MAP_SITES = [
     id: "dahican-shoreline",
     name: "Dahican Shoreline",
     category: "natural",
-    barangay: "dahican",
+    barangay: "Dahican",
     lat: 6.9243488,
     lng: 126.2808986,
     official: false,
@@ -176,7 +183,7 @@ const HERITAGE_MAP_SITES = [
     id: "guang-guang",
     name: "Guang-guang Mangrove Nature Reserve Park",
     category: "natural",
-    barangay: "dahican",
+    barangay: "Dahican",
     lat: 6.9154687,
     lng: 126.2617709,
     official: false,
@@ -188,7 +195,7 @@ const HERITAGE_MAP_SITES = [
     id: "mamacao",
     name: "Mamacao Tree",
     category: "natural",
-    barangay: "bobon",
+    barangay: "Bobon",
     lat: 6.865,
     lng: 126.3227778,
     official: true,
@@ -200,9 +207,9 @@ const HERITAGE_MAP_SITES = [
     id: "oak-island",
     name: "Oak Island",
     category: "natural",
-    barangay: "pujada-bay",
-    lat: 6.8676,
-    lng: 126.1913,
+    barangay: "Lawigan",
+    lat: 6.7738539,
+    lng: 126.283268,
     official: false,
     desc: "Vanishing white-sand bar in Pujada Bay that emerges at low tide — a premier snorkeling and island-hopping destination.",
     image: "assets/data/Natural Heritage/Oak Island/Photographs/Oak-Island.jpg",
@@ -211,9 +218,9 @@ const HERITAGE_MAP_SITES = [
     id: "pujada-bay",
     name: "Pujada Bay",
     category: "natural",
-    barangay: "central",
-    lat: 6.89139,
-    lng: 126.22722,
+    barangay: "Central",
+    lat: 6.8537128,
+    lng: 126.2417618,
     official: false,
     desc: "Majestic cove with turquoise waters, coral reefs, seagrass beds, and mangrove forests linking Mount Hamiguitan to the Pacific.",
     image:
@@ -223,9 +230,9 @@ const HERITAGE_MAP_SITES = [
     id: "pujada-island",
     name: "Pujada Island",
     category: "natural",
-    barangay: "pujada-bay",
-    lat: 6.875278,
-    lng: 126.183611,
+    barangay: "Lawigan",
+    lat: 6.7876834,
+    lng: 126.2676343,
     official: false,
     desc: "157-hectare protected island at the mouth of Pujada Bay with lush forests, white-sand coves, and vibrant coral reefs.",
     image:
@@ -235,7 +242,7 @@ const HERITAGE_MAP_SITES = [
     id: "taytay-daga",
     name: "Taytay Daga (Sleeping Dinosaur)",
     category: "natural",
-    barangay: "badas",
+    barangay: "Badas",
     lat: 6.886209,
     lng: 126.184072,
     official: true,
@@ -247,9 +254,9 @@ const HERITAGE_MAP_SITES = [
     id: "waniban",
     name: "Waniban Island",
     category: "natural",
-    barangay: "tamisan",
-    lat: 6.8324692,
-    lng: 126.273253,
+    barangay: "Tamisan",
+    lat: 6.8322894,
+    lng: 126.2740039,
     official: false,
     desc: "Four-hectare white-sand islet in Pujada Bay — part of Mati's Tri-Island hopping circuit, a short boat ride from Barangay Tamisan.",
     image: "assets/data/GALLERY/Waniban-island.jpg",
@@ -387,11 +394,16 @@ function getHeritageMapDisplaySites() {
     }
   }
 
-  return [...byId.values()].filter(
-    (site) =>
-      !String(site.id || "").startsWith("draft-") &&
-      isMapCategory(site.category) &&
-      Number.isFinite(site.lat) &&
-      Number.isFinite(site.lng),
-  );
+  return [...byId.values()]
+    .map((site) => {
+      const override = HERITAGE_COORDINATE_OVERRIDES[site.id];
+      return override ? { ...site, ...override } : site;
+    })
+    .filter(
+      (site) =>
+        !String(site.id || "").startsWith("draft-") &&
+        isMapCategory(site.category) &&
+        Number.isFinite(site.lat) &&
+        Number.isFinite(site.lng),
+    );
 }

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mati Heritage 3D — Gantt Chart</title>
+    <script>
+      /* ============================================================
+         EDIT YOUR PROJECT DATA HERE.
+         Fields: name, type ("project" | "phase" | "task"),
+         percent (0-100), duration (display text),
+         start / end (YYYY-MM-DD), parent (phase name or null).
+         Bars are computed automatically against Feb 1 - Dec 31, 2026.
+         ============================================================ */
+      const TASKS = [
+        { name: "Mati Heritage 3D", type: "project", percent: 90, duration: "", start: "2026-02-01", end: "2026-12-03", parent: null },
+
+        { name: "PRODUCT BACKLOG", type: "phase", percent: 100, duration: "42 days", start: "2026-02-01", end: "2026-03-30", parent: null },
+        { name: "Stakeholder Identification", type: "task", percent: 100, duration: "6 days", start: "2026-02-01", end: "2026-02-10", parent: "PRODUCT BACKLOG" },
+        { name: "Cultural Heritage Data Collection", type: "task", percent: 100, duration: "12 days", start: "2026-02-10", end: "2026-02-26", parent: "PRODUCT BACKLOG" },
+        { name: "Requirements Documentation", type: "task", percent: 100, duration: "12 days", start: "2026-02-25", end: "2026-03-14", parent: "PRODUCT BACKLOG" },
+        { name: "Requirements Validation", type: "task", percent: 100, duration: "12 days", start: "2026-03-12", end: "2026-03-30", parent: "PRODUCT BACKLOG" },
+
+        { name: "SPRINT BACKLOG", type: "phase", percent: 100, duration: "23 days", start: "2026-02-27", end: "2026-03-29", parent: null },
+        { name: "Selected Sprint Tasks", type: "task", percent: 100, duration: "6 days", start: "2026-02-27", end: "2026-03-06", parent: "SPRINT BACKLOG" },
+        { name: "Task Breakdown", type: "task", percent: 100, duration: "6 days", start: "2026-03-04", end: "2026-03-12", parent: "SPRINT BACKLOG" },
+        { name: "Development Task Allocation", type: "task", percent: 100, duration: "6 days", start: "2026-03-12", end: "2026-03-21", parent: "SPRINT BACKLOG" },
+        { name: "Sprint Task Documentation", type: "task", percent: 100, duration: "6 days", start: "2026-03-20", end: "2026-03-29", parent: "SPRINT BACKLOG" },
+
+        { name: "SPRINT PLANNING", type: "phase", percent: 100, duration: "22 days", start: "2026-03-30", end: "2026-04-28", parent: null },
+        { name: "System Architecture Planning", type: "task", percent: 100, duration: "5 days", start: "2026-03-30", end: "2026-04-06", parent: "SPRINT PLANNING" },
+        { name: "Database and Content Structure Design", type: "task", percent: 100, duration: "5 days", start: "2026-04-05", end: "2026-04-13", parent: "SPRINT PLANNING" },
+        { name: "Feature Workflow and Module Planning", type: "task", percent: 100, duration: "6 days", start: "2026-04-12", end: "2026-04-20", parent: "SPRINT PLANNING" },
+        { name: "UI/UX Design", type: "task", percent: 100, duration: "6 days", start: "2026-04-20", end: "2026-04-28", parent: "SPRINT PLANNING" },
+
+        { name: "IMPLEMENTATION", type: "phase", percent: 88, duration: "98 days", start: "2026-04-29", end: "2026-09-12", parent: null },
+        { name: "Database Setup", type: "task", percent: 100, duration: "11 days", start: "2026-04-29", end: "2026-05-14", parent: "IMPLEMENTATION" },
+        { name: "3D Visualization Model", type: "task", percent: 70, duration: "66 days", start: "2026-05-12", end: "2026-08-13", parent: "IMPLEMENTATION" },
+        { name: "Location Map Development", type: "task", percent: 100, duration: "23 days", start: "2026-05-27", end: "2026-06-26", parent: "IMPLEMENTATION" },
+        { name: "Gamification Development", type: "task", percent: 100, duration: "63 days", start: "2026-05-27", end: "2026-08-21", parent: "IMPLEMENTATION" },
+        { name: "Debugging", type: "task", percent: 70, duration: "23 days", start: "2026-08-12", end: "2026-09-12", parent: "IMPLEMENTATION" },
+
+        { name: "REVIEW", type: "phase", percent: 70, duration: "22 days", start: "2026-08-28", end: "2026-09-29", parent: null },
+        { name: "Functional Testing", type: "task", percent: 100, duration: "11 days", start: "2026-08-28", end: "2026-09-13", parent: "REVIEW" },
+        { name: "User Acceptance Testing", type: "task", percent: 70, duration: "11 days", start: "2026-09-14", end: "2026-09-29", parent: "REVIEW" },
+        { name: "Feedback Collection", type: "task", percent: 40, duration: "11 days", start: "2026-09-14", end: "2026-09-29", parent: "REVIEW" },
+
+        { name: "PRODUCT RETROSPECTIVE", type: "phase", percent: 100, duration: "22 days", start: "2026-09-29", end: "2026-10-29", parent: null },
+        { name: "Sprint Performance Evaluation", type: "task", percent: 100, duration: "5 days", start: "2026-09-29", end: "2026-10-07", parent: "PRODUCT RETROSPECTIVE" },
+        { name: "Development Issues Review", type: "task", percent: 100, duration: "5 days", start: "2026-10-06", end: "2026-10-14", parent: "PRODUCT RETROSPECTIVE" },
+        { name: "Workflow Assessment", type: "task", percent: 100, duration: "5 days", start: "2026-10-13", end: "2026-10-21", parent: "PRODUCT RETROSPECTIVE" },
+        { name: "Process Improvement Planning", type: "task", percent: 100, duration: "5 days", start: "2026-10-20", end: "2026-10-28", parent: "PRODUCT RETROSPECTIVE" },
+        { name: "Team Feedback Review", type: "task", percent: 100, duration: "2 days", start: "2026-10-27", end: "2026-10-29", parent: "PRODUCT RETROSPECTIVE" },
+
+        { name: "PRODUCT INCREMENT", type: "phase", percent: 100, duration: "26 days", start: "2026-10-29", end: "2026-12-03", parent: null },
+        { name: "Functional System Release", type: "task", percent: 90, duration: "24 days", start: "2026-10-29", end: "2026-12-01", parent: "PRODUCT INCREMENT" },
+        { name: "Deployed System Version", type: "task", percent: 100, duration: "3 days", start: "2026-12-01", end: "2026-12-03", parent: "PRODUCT INCREMENT" },
+      ];
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #ffffff;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #111827;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: flex-end;
+        padding: 12px 16px;
+      }
+      .toolbar button {
+        font: 600 13px Arial, Helvetica, sans-serif;
+        padding: 8px 18px;
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        background: #111827;
+        color: #ffffff;
+        cursor: pointer;
+      }
+      .toolbar button:hover { background: #374151; }
+      .chart-wrap { padding: 0 16px 24px; }
+      svg { display: block; max-width: 100%; height: auto; }
+      @media print {
+        .toolbar { display: none; }
+        .chart-wrap { padding: 0; }
+        @page { size: A4 landscape; margin: 8mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar no-print">
+      <button type="button" id="download-png">Download PNG</button>
+    </div>
+    <div class="chart-wrap">
+      <svg id="gantt-svg" role="img" aria-label="Mati Heritage 3D Gantt chart"></svg>
+    </div>
+
+    <script>
+      const SVG_W = 1600;
+      const LEFT_W = 560;
+      const TL_X = LEFT_W;
+      const TL_W = SVG_W - LEFT_W;
+      const HEADER_H = 30;
+      const ROW_H = 34;
+      const LEGEND_H = 44;
+
+      const TIMELINE_START = new Date("2026-02-01T00:00:00");
+      const TIMELINE_END = new Date("2026-12-31T00:00:00");
+      const TOTAL_DAYS = 334; // Feb 1 - Dec 31, 2026 inclusive
+      const DAY_MS = 86400000;
+
+      const MONTHS = [
+        ["2/26", "2026-02-01"], ["3/26", "2026-03-01"], ["4/26", "2026-04-01"],
+        ["5/26", "2026-05-01"], ["6/26", "2026-06-01"], ["7/26", "2026-07-01"],
+        ["8/26", "2026-08-01"], ["9/26", "2026-09-01"], ["10/26", "2026-10-01"],
+        ["11/26", "2026-11-01"], ["12/26", "2026-12-01"],
+      ];
+
+      function dayIndex(dateStr) {
+        return Math.round((new Date(dateStr + "T00:00:00") - TIMELINE_START) / DAY_MS);
+      }
+      function xFor(dateStr) { return TL_X + (dayIndex(dateStr) / TOTAL_DAYS) * TL_W; }
+      function wFor(start, end) { return ((dayIndex(end) - dayIndex(start) + 1) / TOTAL_DAYS) * TL_W; }
+
+      function workingDays(startStr, endStr) {
+        let count = 0;
+        const d = new Date(startStr + "T00:00:00");
+        const end = new Date(endStr + "T00:00:00");
+        while (d <= end) {
+          const day = d.getDay();
+          if (day !== 0 && day !== 6) count++;
+          d.setDate(d.getDate() + 1);
+        }
+        return count;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function render() {
+        const svg = document.getElementById("gantt-svg");
+        const rows = TASKS.length;
+        const height = HEADER_H + rows * ROW_H + LEGEND_H;
+        svg.setAttribute("viewBox", `0 0 ${SVG_W} ${height}`);
+        svg.setAttribute("width", SVG_W);
+        svg.setAttribute("height", height);
+
+        let out = "";
+
+        // White page background
+        out += `<rect x="0" y="0" width="${SVG_W}" height="${height}" fill="#ffffff"/>`;
+
+        // ---- Column headers (left table) ----
+        const headers = [
+          ["Task name", 12, LEFT_W - 250],
+          ["Work", 356, 44],
+          ["% complete", 412, 56],
+          ["Duration", 480, LEFT_W - 480],
+        ];
+        headers.forEach(([label, x, w]) => {
+          out += `<rect x="${x}" y="0" width="${w}" height="${HEADER_H}" fill="#f3f4f6" stroke="#d1d5db"/>`;
+          out += `<text x="${x + 8}" y="20" font-size="11" font-weight="600" fill="#6b7280">${label}</text>`;
+        });
+
+        // ---- Month header cells + grid lines ----
+        MONTHS.forEach(([label, date], i) => {
+          const x0 = xFor(date);
+          const x1 = i + 1 < MONTHS.length ? xFor(MONTHS[i + 1][1]) : TL_X + TL_W;
+          out += `<rect x="${x0}" y="0" width="${x1 - x0}" height="${HEADER_H}" fill="#f3f4f6" stroke="#d1d5db"/>`;
+          out += `<text x="${(x0 + x1) / 2}" y="20" font-size="11" font-weight="600" fill="#6b7280" text-anchor="middle">${label}</text>`;
+          out += `<line x1="${x0}" y1="0" x2="${x0}" y2="${height}" stroke="#e5e7eb" stroke-width="1"/>`;
+        });
+        out += `<line x1="${TL_X + TL_W}" y1="0" x2="${TL_X + TL_W}" y2="${height}" stroke="#d1d5db" stroke-width="1"/>`;
+
+        // ---- Rows ----
+        TASKS.forEach((t, i) => {
+          const y = HEADER_H + i * ROW_H;
+          const cy = y + ROW_H / 2;
+
+          // Row separator + subtle phase background
+          out += `<line x1="0" y1="${y}" x2="${SVG_W}" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>`;
+          if (t.type === "phase") {
+            out += `<rect x="0" y="${y}" width="${SVG_W}" height="${ROW_H}" fill="#f8fafc"/>`;
+          }
+
+          // Left cells
+          const isTask = t.type === "task";
+          const nameX = isTask ? 26 : 12;
+          const nameSize = t.type === "project" ? 14 : isTask ? 12.5 : 13;
+          const nameWeight = t.type === "task" ? 400 : 700;
+          const nameFill = t.type === "task" ? "#374151" : "#111827";
+          out += `<text x="${nameX}" y="${cy + 4}" font-size="${nameSize}" font-weight="${nameWeight}" fill="${nameFill}">${esc(t.name)}</text>`;
+
+          const workText = t.type === "phase" ? "0h" : "0";
+          out += `<text x="378" y="${cy + 4}" font-size="12" fill="#6b7280" text-anchor="middle">${workText}</text>`;
+          out += `<text x="440" y="${cy + 4}" font-size="12" fill="#374151" text-anchor="middle">${t.percent}%</text>`;
+          const durText = t.type === "project" ? workingDays(t.start, t.end) + " days" : t.duration;
+          out += `<text x="${LEFT_W - 10}" y="${cy + 4}" font-size="12" fill="#374151" text-anchor="end">${durText}</text>`;
+
+          // Right timeline bar
+          if (t.type === "project") {
+            out += `<rect x="${TL_X}" y="${cy - 6}" width="${TL_W}" height="12" rx="3" fill="#9ca3af"/>`;
+          } else if (t.type === "phase") {
+            const bw = wFor(t.start, t.end);
+            const fill = t.percent > 0 ? "#111827" : "#4b5563";
+            out += `<rect x="${xFor(t.start)}" y="${cy - 5}" width="${bw}" height="10" rx="2" fill="${fill}"/>`;
+          } else {
+            const bx = xFor(t.start);
+            const bw = wFor(t.start, t.end);
+            const bh = 14;
+            const by = cy - bh / 2;
+            // pale outlined track
+            out += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1"/>`;
+            if (t.percent > 0) {
+              const fw = (bw * t.percent) / 100;
+              out += `<rect x="${bx}" y="${by}" width="${fw}" height="${bh}" rx="3" fill="#0891b2"/>`;
+            }
+          }
+        });
+        out += `<line x1="0" y1="${HEADER_H + rows * ROW_H}" x2="${SVG_W}" y2="${HEADER_H + rows * ROW_H}" stroke="#d1d5db" stroke-width="1"/>`;
+
+        // ---- Legend ----
+        const ly = HEADER_H + rows * ROW_H + 26;
+        out += `<rect x="12" y="${ly - 10}" width="14" height="14" rx="2" fill="#9ca3af"/>`;
+        out += `<text x="32" y="${ly + 1}" font-size="12" fill="#374151">Project summary</text>`;
+        out += `<rect x="160" y="${ly - 10}" width="14" height="14" rx="2" fill="#111827"/>`;
+        out += `<text x="180" y="${ly + 1}" font-size="12" fill="#374151">Phase summary</text>`;
+        out += `<rect x="300" y="${ly - 10}" width="14" height="14" rx="3" fill="#f0f9ff" stroke="#7dd3fc"/>`;
+        out += `<rect x="300" y="${ly - 10}" width="9" height="14" rx="3" fill="#0891b2"/>`;
+        out += `<text x="320" y="${ly + 1}" font-size="12" fill="#374151">Task (dark fill = completed)</text>`;
+
+        svg.innerHTML = out;
+      }
+
+      function exportPNG() {
+        const svg = document.getElementById("gantt-svg");
+        const xml = new XMLSerializer().serializeToString(svg);
+        const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = function () {
+          const scale = 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = svg.width.baseVal.value * scale;
+          canvas.height = svg.height.baseVal.value * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (png) {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(png);
+            a.download = "mati-heritage-gantt.png";
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }, "image/png");
+        };
+        img.src = url;
+      }
+
+      document.getElementById("download-png").addEventListener("click", exportPNG);
+      render();
+    </script>
+  </body>
+</html>

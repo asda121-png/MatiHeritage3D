@@ -24,6 +24,7 @@ let mediaFormSnapshot = null;
   let builtModelObserver = null;
   let logoutInProgress = false;
   let activeUploadController = null;
+  let mediaSaveInProgress = false;
   let modelFileValidationId = 0;
   let modelFileIsValid = false;
   let modelFileValidationInProgress = false;
@@ -145,17 +146,17 @@ let mediaFormSnapshot = null;
       /* Drag & Drop States */
       .admin-model-card--empty.is-dragover {
         transform: scale(1.015);
-        border-color: #059669;
+        border-color: #00509d;
         border-width: 2px;
-        background: #f0fdf4;
-        box-shadow: 0 0 24px rgba(5, 150, 105, 0.2);
+        background: #eef3fb;
+        box-shadow: 0 0 24px rgba(0, 63, 136, 0.2);
       }
       .admin-model-card--empty.is-dragover .admin-model-card__icon {
         animation: admin-icon-float 1.8s ease-in-out infinite;
-        color: #059669;
+        color: #00509d;
       }
       .admin-model-card--empty.is-dragover .admin-model-card__title {
-        color: #065f46;
+        color: #00296b;
       }
       .admin-model-card--empty.is-dragover .admin-model-card__desc,
       .admin-model-card--empty.is-dragover .admin-btn {
@@ -196,7 +197,7 @@ let mediaFormSnapshot = null;
         margin: 0;
         pointer-events: none;
         font-weight: 600;
-        color: #065f46;
+        color: #00296b;
         opacity: 0;
         transition: opacity 0.3s ease, transform 0.3s ease;
       }
@@ -1342,6 +1343,11 @@ let mediaFormSnapshot = null;
     const geojson = window.MATI_BARANGAY_GEOJSON;
     if (!geojson || !Array.isArray(geojson.features)) return [];
     return geojson.features
+      .filter(
+        (feature) =>
+          !feature.properties?.geo_level ||
+          feature.properties.geo_level === "Bgy",
+      )
       .map((feature) =>
         String(
           feature.properties?.adm4_en || feature.properties?.NAME || "",
@@ -1940,15 +1946,25 @@ let mediaFormSnapshot = null;
     const type = $("#media-type")?.value || "photo";
 
     const mapOpt = $("#media-type-map");
+    const photoOpt = $("#media-type-photo");
     const modelOpt = $("#media-type-model3d");
     const videoOpt = $("#media-type-video");
     const audioOpt = $("#media-type-audio");
     const linkOpt = $("#media-type-link");
+    const videoEntryMode =
+      !isEdit && ["video", "link"].includes(mediaModalPresetType);
 
-    if (mapOpt) mapOpt.hidden = !allowedTypes.includes("map");
-    if (modelOpt) modelOpt.hidden = !allowedTypes.includes("model3d");
+    if (photoOpt) photoOpt.hidden = videoEntryMode;
+    if (mapOpt) {
+      mapOpt.hidden = videoEntryMode || !allowedTypes.includes("map");
+    }
+    if (modelOpt) {
+      modelOpt.hidden = videoEntryMode || !allowedTypes.includes("model3d");
+    }
     if (videoOpt) videoOpt.hidden = !allowedTypes.includes("video");
-    if (audioOpt) audioOpt.hidden = !allowedTypes.includes("audio");
+    if (audioOpt) {
+      audioOpt.hidden = videoEntryMode || !allowedTypes.includes("audio");
+    }
     if (linkOpt) linkOpt.hidden = !allowedTypes.includes("link");
 
     if (!allowedTypes.includes(type)) {
@@ -1956,24 +1972,35 @@ let mediaFormSnapshot = null;
     }
 
     const activeType = $("#media-type")?.value || "photo";
+    const photoSourceModeInput = $("#media-photo-source-mode");
+    const photoLinkActive =
+      activeType === "photo" &&
+      !isEdit &&
+      photoSourceModeInput?.value === "link";
     const usesFile =
       !isEdit &&
       (activeType === "photo" ||
         activeType === "map" ||
         activeType === "model3d" ||
         activeType === "video" ||
-        activeType === "audio");
+        activeType === "audio") &&
+      !photoLinkActive;
     // Editing a photograph allows replacing the image (e.g. a linked photo
     // swapped for an uploaded file) without leaving edit mode.
     const photoEditUpload = isEdit && activeType === "photo";
     const fileField = $("#media-file-field");
     const urlField = $("#media-url-field");
-    const videoLinkField = $("#media-video-link-field");
     const titleField = $("#media-title-field");
     const typeField = $("#media-type-field");
+    const typeHint = $("#media-type-hint");
+    const photoSourceModeField = $("#media-photo-source-mode-field");
+    const photoSourceModeHint = $("#media-photo-source-mode-hint");
     const fileInput = $("#media-file");
     const fileLabel = $("#media-file-label");
     const fileHint = $("#media-file-hint");
+    const sourceUrlLabel = $("#media-src-label");
+    const sourceUrlHint = $("#media-src-hint");
+    const sourceUrlInput = $("#media-src");
     const modelManager = $("#media-model-manager");
     const captionField = $("#media-caption-field");
     const mediaModal = $("#media-modal");
@@ -2006,18 +2033,11 @@ let mediaFormSnapshot = null;
       ["photo", "video", "audio"].includes(activeType)
         ? getSelectedMediaFiles()
         : [];
-    const videoLinkValue = $("#media-video-link")?.value.trim() || "";
-    const videoLinkActive = activeType === "video" && !isEdit && videoLinkValue;
-    const photoSourceValue = $("#media-source")?.value.trim() || "";
-    const photoLinkActive =
-      activeType === "photo" &&
-      !isEdit &&
-      selectedFiles.length === 0 &&
-      /^https?:\/\//i.test(photoSourceValue);
+    const videoSingleFile =
+      activeType === "video" && selectedFiles.length <= 1;
     const supportsBatchUpload =
       (usesFile || photoEditUpload) &&
       ["photo", "video", "audio"].includes(activeType) &&
-      !videoLinkActive &&
       !photoLinkActive;
     const mediaUploadDropArea = $("#media-upload-drop-area");
     const chooseMediaFilesButton = $("#btn-choose-media-files");
@@ -2253,11 +2273,77 @@ let mediaFormSnapshot = null;
 
     if (fileField) fileField.hidden = !(usesFile || photoEditUpload);
     if (urlField) {
-      urlField.hidden = usesFile || (isEdit && activeType === "photo");
+      urlField.hidden =
+        usesFile || (isEdit && activeType === "photo") || photoLinkActive;
     }
-    if (typeField) typeField.hidden = built || Boolean(mediaModalPresetType);
-    if (videoLinkField) {
-      videoLinkField.hidden = !(activeType === "video" && !isEdit);
+    if (typeField) {
+      typeField.hidden =
+        built ||
+        isEdit ||
+        (Boolean(mediaModalPresetType) &&
+          !["video", "link"].includes(mediaModalPresetType));
+    }
+    if (typeHint) {
+      const hints = {
+        video:
+          "Upload a video file from your device. Enter its title and details below. To add a link instead, choose External video link.",
+        link:
+          "Add a link only—no video file is uploaded. Paste the public video URL below, then enter its title and details.",
+      };
+      typeHint.textContent = hints[activeType] || "";
+      typeHint.hidden = !hints[activeType];
+    }
+    if (photoSourceModeField) {
+      photoSourceModeField.hidden = activeType !== "photo" || isEdit;
+    }
+    if (photoSourceModeHint) {
+      if (photoLinkActive) {
+        photoSourceModeHint.textContent =
+          "Paste the direct image URL in Source website / URL below. No file will be uploaded.";
+      } else if (activeType === "photo" && selectedFiles.length > 1) {
+        photoSourceModeHint.textContent =
+          "Each file becomes a separate photo record. Add titles beside each file; the caption, source, photographer/publisher, and date apply to all selected photos.";
+      } else {
+        photoSourceModeHint.textContent =
+          "Upload image file(s) from your device. For one photo, enter its title below; for multiple photos, set titles beside each file. The source website is optional, and other details apply to all selected photos.";
+      }
+      photoSourceModeHint.hidden = activeType !== "photo" || isEdit;
+    }
+    if (
+      !isEdit &&
+      (!mediaModalPresetType ||
+        ["video", "link"].includes(mediaModalPresetType))
+    ) {
+      const mediaModalTitle = $("#media-modal-title");
+      if (mediaModalTitle) {
+        const titles = {
+          photo: "Add photographs",
+          map: "Add site map",
+          model3d: "Add 3D model",
+          video: "Add video",
+          audio: "Add audio recording",
+          link: "Add video link",
+        };
+        mediaModalTitle.textContent =
+          titles[activeType] || "Add multimedia files";
+      }
+    }
+    if (sourceUrlLabel) {
+      sourceUrlLabel.textContent =
+        activeType === "link"
+          ? "External video URL"
+          : "File path or URL";
+    }
+    if (sourceUrlInput) {
+      sourceUrlInput.placeholder =
+        activeType === "link"
+          ? "https://www.youtube.com/watch?v=…"
+          : "assets/data/… or https://…";
+    }
+    if (sourceUrlHint) {
+      sourceUrlHint.textContent =
+        "This saves the URL only; it does not upload a video file.";
+      sourceUrlHint.hidden = activeType !== "link";
     }
     if (titleField) {
       titleField.hidden =
@@ -2266,8 +2352,9 @@ let mediaFormSnapshot = null;
         (supportsBatchUpload &&
           !(
             activeType === "photo" &&
-            (isEdit || selectedFiles.length === 1)
-          ));
+            (isEdit || selectedFiles.length <= 1)
+          ) &&
+          !videoSingleFile);
     }
     if (titleInput) {
       titleInput.required = false;
@@ -2311,8 +2398,11 @@ let mediaFormSnapshot = null;
 
     if (fileHint) {
       if (supportsBatchUpload) {
-        fileHint.textContent = "";
-      } else if (photoLinkActive || videoLinkActive) {
+        fileHint.textContent =
+          activeType === "video" && selectedFiles.length > 1
+            ? "Each file becomes a separate record and uses its filename as the title. Caption, creator, date, and source apply to all selected videos; add videos one at a time for separate details."
+            : "";
+      } else if (photoLinkActive) {
         fileHint.textContent =
           "The pasted link will be used instead of uploaded files.";
       } else if (activeType === "map") {
@@ -2331,7 +2421,9 @@ let mediaFormSnapshot = null;
 
         activeType === "map" ||
 
-        (supportsBatchUpload && activeType !== "photo");
+        (supportsBatchUpload &&
+          activeType !== "photo" &&
+          activeType !== "video");
 
     }
 
@@ -2342,13 +2434,29 @@ let mediaFormSnapshot = null;
       activeType === "audio" ||
       activeType === "link";
     if (photoMeta) photoMeta.hidden = !showMediaMeta;
-    const linkSourceMode = activeType === "link" || videoLinkActive;
+    const linkSourceMode = activeType === "link";
     const sourceField = $("#media-source-field");
+    const sourceLabel = $("#media-source-label");
+    const sourceInput = $("#media-source");
     const sizeField = $("#media-file-size-field");
     if (sourceField) {
       sourceField.hidden = !showMediaMeta || linkSourceMode;
     }
-    if (sizeField) sizeField.hidden = linkSourceMode;
+    if (sourceLabel) {
+      sourceLabel.textContent =
+        photoLinkActive
+          ? "Source website / URL"
+          : activeType === "photo"
+            ? "Source website / URL (optional)"
+            : "Source (Website / URL)";
+    }
+    if (sourceInput) {
+      sourceInput.required = photoLinkActive;
+      sourceInput.placeholder = photoLinkActive
+        ? "https://example.com/photograph.jpg"
+        : "https://…";
+    }
+    if (sizeField) sizeField.hidden = linkSourceMode || photoLinkActive;
     if (isEdit && showMediaMeta) {
       const metaItemId = $("#media-id")?.value?.trim() || "";
       // Populate meta fields once per edited item — updateMediaFormUi runs on
@@ -2392,18 +2500,28 @@ let mediaFormSnapshot = null;
     const captionLabel = $("#media-caption-label");
     if (titleLabel) {
       titleLabel.textContent =
-        activeType === "photo" ? "Photograph Title" : "Title";
+        activeType === "photo"
+          ? "Photograph Title"
+          : activeType === "video" || activeType === "link"
+            ? "Video Title"
+            : "Title";
     }
     if (captionLabel) {
       captionLabel.textContent =
         activeType === "photo"
           ? "Photograph Caption"
-          : "Caption (optional)";
+          : activeType === "video" || activeType === "link"
+            ? "Video Caption (optional)"
+            : "Caption (optional)";
     }
     const dateLabel = $("#media-date-label");
     if (dateLabel) {
       dateLabel.textContent =
-        activeType === "photo" ? "Date Taken" : "Date Taken / Published";
+        activeType === "photo"
+          ? "Date Taken"
+          : activeType === "video" || activeType === "link"
+            ? "Date Recorded / Published"
+            : "Date Taken / Published";
     }
     const authorLabel = $("#media-author-label");
     if (authorLabel) {
@@ -2411,7 +2529,7 @@ let mediaFormSnapshot = null;
         activeType === "audio"
           ? "Composer / Creator"
           : activeType === "video" || activeType === "link"
-            ? "Publisher"
+            ? "Creator / Publisher"
             : activeType === "photo"
               ? "Photographer/Publisher"
               : "Author";
@@ -2444,14 +2562,16 @@ let mediaFormSnapshot = null;
           : "";
       const hasModelLink = /^https?:\/\//i.test(modelUrlValue);
       saveBtn.disabled =
-        activeType === "model3d" &&
-        (!selectedModelFile &&
-          !hasModelLink ||
-          modelFileValidationInProgress ||
-          modelSubmitInProgress ||
-          modelReplaceConfirmationInProgress ||
-          modelUploadInProgress);
-      if (activeType !== "model3d") {
+        mediaSaveInProgress ||
+        (activeType === "model3d" &&
+          ((!selectedModelFile && !hasModelLink) ||
+            modelFileValidationInProgress ||
+            modelSubmitInProgress ||
+            modelReplaceConfirmationInProgress ||
+            modelUploadInProgress));
+      if (mediaSaveInProgress) {
+        saveBtn.textContent = "Saving…";
+      } else if (activeType !== "model3d") {
         saveBtn.textContent = isEdit ? "Update" : "Save";
       } else if (modelUploadInProgress) {
         saveBtn.textContent = "Replacing…";
@@ -2639,7 +2759,7 @@ let mediaFormSnapshot = null;
     "#media-author",
     "#media-date",
     "#media-source",
-    "#media-video-link",
+    "#media-photo-source-mode",
     "#media-model-url",
     "#media-type",
   ];
@@ -5098,8 +5218,8 @@ let mediaFormSnapshot = null;
       $("#media-author").value = "";
       $("#media-date").value = "";
       $("#media-source").value = "";
-      const videoLinkInput = $("#media-video-link");
-      if (videoLinkInput) videoLinkInput.value = "";
+      const photoSourceModeInput = $("#media-photo-source-mode");
+      if (photoSourceModeInput) photoSourceModeInput.value = "upload";
       const sizeInput = $("#media-file-size");
       if (sizeInput) sizeInput.value = "";
     } else {
@@ -5750,6 +5870,26 @@ let mediaFormSnapshot = null;
 
   async function saveMediaForm(e) {
     e.preventDefault();
+    if (mediaSaveInProgress) return;
+    mediaSaveInProgress = true;
+    const saveButton = $("#btn-save-media");
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.setAttribute("aria-busy", "true");
+      saveButton.textContent = "Saving…";
+    }
+    try {
+      await saveMediaFormOnce();
+    } finally {
+      mediaSaveInProgress = false;
+      if (saveButton) saveButton.removeAttribute("aria-busy");
+      if ($("#media-modal") && !$("#media-modal").hidden) {
+        updateMediaFormUi();
+      }
+    }
+  }
+
+  async function saveMediaFormOnce() {
     let siteId =
       $("#media-site-id").value ||
       editingSiteId ||
@@ -5816,82 +5956,44 @@ let mediaFormSnapshot = null;
     const modelUrl =
       type === "model3d" ? $("#media-model-url")?.value.trim() || "" : "";
 
-    // New videos can be added either by uploading a file or by pasting
-    // an external video link (YouTube / Facebook).
-    if (isNew && type === "video") {
-      const videoLink = $("#media-video-link")?.value.trim() || "";
-      if (videoLink) {
-        if (!/^https?:\/\//i.test(videoLink)) {
-          showToast("Enter a valid http(s) video link.");
-          return;
-        }
-        const isFacebook = /facebook\.com|fb\.watch/i.test(videoLink);
-        const isSingleFacebookVideo =
-          /\/videos?\//i.test(videoLink) ||
-          /\/watch\//i.test(videoLink) ||
-          /\/reel\//i.test(videoLink);
-        if (isFacebook && !isSingleFacebookVideo) {
-          showToast(
-            "Use the video's direct link (facebook.com/.../videos/...) so it plays as a single video.",
-          );
-          return;
-        }
-        const saved = await MatiAdminStore.saveMedia({
-          siteId,
-          type: "link",
-          title: $("#media-title").value.trim(),
-          src: videoLink,
-          caption: $("#media-caption").value,
-          author: $("#media-author")?.value || "",
-          year: $("#media-date")?.value || "",
-          sourceUrl: videoLink,
-        });
-        closeMediaModal();
-        refreshSiteViews(siteId);
-        if ($("#site-modal") && !$("#site-modal").hidden) {
-          syncSiteFormSubmitLabel(siteId);
-        }
-        showToast(
-          syncOk(saved)
-            ? "Video link saved successfully."
-            : syncFailedMessage(saved, "External video saved locally only."),
-        );
-        return;
-      }
-    }
-
-    // New photographs can also be added by pasting a direct image link
-    // into the Source field when no file is selected.
     if (isNew && type === "photo" && !files.length) {
-      const photoLink = $("#media-source")?.value.trim() || "";
-      if (/^https?:\/\//i.test(photoLink)) {
-        const title = $("#media-title").value.trim();
-        if (!title) {
-          showToast("Title is required.");
-          return;
-        }
-        const saved = await MatiAdminStore.saveMedia({
-          siteId,
-          type: "photo",
-          title,
-          src: photoLink,
-          caption: $("#media-caption").value,
-          author: $("#media-author")?.value || "",
-          year: $("#media-date")?.value || "",
-          sourceUrl: photoLink,
-        });
-        closeMediaModal();
-        refreshSiteViews(siteId);
-        if ($("#site-modal") && !$("#site-modal").hidden) {
-          syncSiteFormSubmitLabel(siteId);
-        }
+      if ($("#media-photo-source-mode")?.value !== "link") {
         showToast(
-          syncOk(saved)
-            ? "Photograph saved successfully."
-            : syncFailedMessage(saved, "Photograph link saved locally only."),
+          "Choose photograph file(s) to upload, or select Use an external image URL.",
         );
         return;
       }
+      const photoLink = $("#media-source")?.value.trim() || "";
+      if (!/^https?:\/\//i.test(photoLink)) {
+        showToast("Enter a valid http(s) direct image URL.");
+        return;
+      }
+      const title = $("#media-title").value.trim();
+      if (!title) {
+        showToast("Photograph title is required.");
+        return;
+      }
+      const saved = await MatiAdminStore.saveMedia({
+        siteId,
+        type: "photo",
+        title,
+        src: photoLink,
+        caption: $("#media-caption").value,
+        author: $("#media-author")?.value || "",
+        year: $("#media-date")?.value || "",
+        sourceUrl: photoLink,
+      });
+      closeMediaModal();
+      refreshSiteViews(siteId);
+      if ($("#site-modal") && !$("#site-modal").hidden) {
+        syncSiteFormSubmitLabel(siteId);
+      }
+      showToast(
+        syncOk(saved)
+          ? "Photograph saved successfully."
+          : syncFailedMessage(saved, "External photograph saved locally only."),
+      );
+      return;
     }
 
     if (type === "model3d" && modelUrl) {
@@ -5956,6 +6058,8 @@ let mediaFormSnapshot = null;
         showToast(
           type === "photo"
             ? "Choose a file or paste an image link in Source."
+            : type === "video"
+              ? "Choose a video file to upload, or select External video link to add a URL."
             : "Choose a file to upload.",
         );
         return;
@@ -6233,7 +6337,8 @@ let mediaFormSnapshot = null;
                   siteId,
                   type,
                   title:
-                    type === "photo" && mediaFiles.length === 1
+                    ["photo", "video"].includes(type) &&
+                    mediaFiles.length === 1
                       ? $("#media-title")?.value.trim() ||
                         mediaTitleFromFile(file)
                       : perFileTitle || mediaTitleFromFile(file),
@@ -6402,13 +6507,30 @@ let mediaFormSnapshot = null;
 
     const src = $("#media-src").value.trim();
     const title = $("#media-title").value.trim();
-    if (!src || (type !== "link" && !title)) {
+    if (!src || !title) {
       showToast(
         type === "link"
-          ? "File path or URL is required."
+          ? "Video title and external video URL are required."
           : "Title and file path or URL are required.",
       );
       return;
+    }
+    if (type === "link") {
+      if (!/^https?:\/\//i.test(src)) {
+        showToast("Enter a valid http(s) video link.");
+        return;
+      }
+      const isFacebook = /facebook\.com|fb\.watch/i.test(src);
+      const isSingleFacebookVideo =
+        /\/videos?\//i.test(src) ||
+        /\/watch\//i.test(src) ||
+        /\/reel\//i.test(src);
+      if (isFacebook && !isSingleFacebookVideo) {
+        showToast(
+          "Use the video's direct link (facebook.com/.../videos/...) so it plays as a single video.",
+        );
+        return;
+      }
     }
 
     const existingMedia = $("#media-id").value.trim()
@@ -6439,13 +6561,24 @@ let mediaFormSnapshot = null;
       syncSiteFormSubmitLabel(siteId);
     }
     if (!syncOk(saved)) {
-      showToast(syncFailedMessage(saved, "Multimedia saved locally only."));
+      showToast(
+        syncFailedMessage(
+          saved,
+          type === "link"
+            ? "External video link saved locally only."
+            : "Multimedia saved locally only.",
+        ),
+      );
       return;
     }
     showToast(
       isNew
-        ? "Multimedia saved successfully."
-        : "Multimedia updated successfully.",
+        ? type === "link"
+          ? "External video link saved successfully."
+          : "Multimedia saved successfully."
+        : type === "link"
+          ? "External video link updated successfully."
+          : "Multimedia updated successfully.",
     );
   }
 
@@ -7257,7 +7390,7 @@ let reportLeaderboardChart = null;
           {
             label: "Heritage records",
             data: values,
-            backgroundColor: ["#176b52", "#4a9a79", "#a9cbb9"],
+            backgroundColor: ["#00296b", "#00509d", "#93c5fd"],
             borderRadius: 5,
             maxBarThickness: 58,
           },
@@ -7304,8 +7437,8 @@ let reportLeaderboardChart = null;
           {
             label: "New registrations",
             data: history.values,
-            borderColor: "#176b52",
-            backgroundColor: "rgba(23, 107, 82, 0.1)",
+            borderColor: "#00509d",
+            backgroundColor: "rgba(0, 80, 157, 0.1)",
             fill: true,
             tension: 0.25,
             pointRadius: 3,
@@ -7364,16 +7497,16 @@ let reportLeaderboardChart = null;
     if (!hasRecords || !canvas) return;
 
     const rankColors = [
-      "#0f5132",
-      "#176b52",
-      "#2e7d5b",
-      "#3f9670",
-      "#4a9a79",
-      "#5fae8c",
-      "#74c19f",
-      "#8ad4b2",
-      "#a9cbb9",
-      "#c4ddd0",
+      "#00296b",
+      "#003f88",
+      "#00509d",
+      "#1d6fb8",
+      "#4a7fd4",
+      "#6f9fe0",
+      "#93b7ec",
+      "#b3cff5",
+      "#cfe0fa",
+      "#e3edfb",
     ];
     reportLeaderboardChart = new Chart(canvas.getContext("2d"), {
       type: "bar",
@@ -7384,10 +7517,10 @@ let reportLeaderboardChart = null;
             label: "Heritage points",
             data: topEntries.map((entry) => entry.points),
             backgroundColor: topEntries.map(
-              (_, index) => rankColors[index] || "#4a9a79",
+              (_, index) => rankColors[index] || "#4a7fd4",
             ),
             hoverBackgroundColor: topEntries.map(
-              (_, index) => rankColors[index] || "#176b52",
+              (_, index) => rankColors[index] || "#00296b",
             ),
             borderRadius: 6,
             maxBarThickness: 24,
@@ -7850,7 +7983,9 @@ let reportLeaderboardChart = null;
       updateMediaFormUi();
     });
 
-    $("#media-video-link")?.addEventListener("input", () => {
+    $("#media-photo-source-mode")?.addEventListener("change", () => {
+      const input = $("#media-file");
+      if (input) input.value = "";
       updateMediaFormUi();
     });
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin — Mati Heritage 3D</title>
+    <title>Admin | Mati Heritage 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -2236,21 +2236,38 @@
           <input type="hidden" id="media-id" />
           <input type="hidden" id="media-site-id" />
           <div class="admin-field" id="media-type-field">
-            <label class="admin-label" for="media-type">Type</label>
+            <label class="admin-label" for="media-type">What are you adding?</label>
             <select id="media-type" class="admin-select">
-              <option value="photo">Photograph</option>
+              <option value="photo" id="media-type-photo">Photograph</option>
               <option value="map" id="media-type-map">Site map</option>
               <option value="model3d" id="media-type-model3d">
                 3D model (.glb)
               </option>
-              <option value="video" id="media-type-video">Video</option>
+              <option value="video" id="media-type-video">
+                Video file (upload)
+              </option>
               <option value="audio" id="media-type-audio">
                 Audio recording
               </option>
               <option value="link" id="media-type-link">
-                External video link
+                External video link (URL only)
               </option>
             </select>
+            <p id="media-type-hint" class="admin-hint" hidden></p>
+          </div>
+          <div
+            class="admin-field"
+            id="media-photo-source-mode-field"
+            hidden
+          >
+            <label class="admin-label" for="media-photo-source-mode"
+              >How are you adding the photograph?</label
+            >
+            <select id="media-photo-source-mode" class="admin-select">
+              <option value="upload">Upload photograph file(s)</option>
+              <option value="link">Use an external image URL (no upload)</option>
+            </select>
+            <p id="media-photo-source-mode-hint" class="admin-hint" hidden></p>
           </div>
           <div class="admin-field" id="media-file-field">
             <label class="admin-label" for="media-file" id="media-file-label"
@@ -2440,23 +2457,15 @@
             </div>
           </div>
           <div class="admin-field" id="media-url-field" hidden>
-            <label class="admin-label" for="media-src">File path or URL</label>
+            <label class="admin-label" for="media-src" id="media-src-label"
+              >File path or URL</label
+            >
             <input
               id="media-src"
               class="admin-input"
               placeholder="assets/data/… or https://…"
             />
-          </div>
-          <div class="admin-field" id="media-video-link-field" hidden>
-            <label class="admin-label" for="media-video-link"
-              >Or paste a video link</label
-            >
-            <input
-              id="media-video-link"
-              class="admin-input"
-              type="url"
-              placeholder="https://youtube.com/... or https://facebook.com/..."
-            />
+            <p id="media-src-hint" class="admin-hint" hidden></p>
           </div>
           <div class="admin-field" id="media-title-field">
             <label class="admin-label" for="media-title" id="media-title-label">Title</label>
@@ -2464,7 +2473,7 @@
             <p class="admin-hint" id="media-title-hint" hidden></p>
           </div>
           <div class="admin-field" id="media-source-field" hidden>
-            <label class="admin-label" for="media-source"
+            <label class="admin-label" for="media-source" id="media-source-label"
               >Source (Website / URL)</label
             >
             <input

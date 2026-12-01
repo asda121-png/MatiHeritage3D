@@ -31,6 +31,7 @@
         top: 0;
         z-index: 1000;
         height: var(--header-h);
+        --amber: #ffd500;
       }
 
       /* Scroll progress */
@@ -41,13 +42,8 @@
         height: 3px;
         width: 0%;
         z-index: 20;
-        background: linear-gradient(
-          90deg,
-          var(--forest),
-          var(--sky),
-          var(--amber)
-        );
-        box-shadow: 0 0 12px rgba(4, 120, 87, 0.45);
+        background: linear-gradient(90deg, #00296b, #00509d, #ffd500);
+        box-shadow: 0 0 12px rgba(0, 80, 157, 0.45);
         transition: width 0.08s linear;
         border-radius: 0 2px 2px 0;
       }
@@ -683,7 +679,7 @@
         width: 1.5rem;
         height: 3px;
         border-radius: 9999px;
-        background: var(--forest);
+        background: var(--amber);
         transform: translateX(-50%);
       }
 
@@ -722,7 +718,7 @@
         width: 1.5rem;
         height: 3px;
         border-radius: 9999px;
-        background: var(--forest);
+        background: var(--amber);
         transform: translateX(-50%);
       }
 
@@ -742,8 +738,8 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--sky);
-        background: rgba(2, 132, 199, 0.1);
-        border: 1px solid rgba(2, 132, 199, 0.18);
+        background: rgba(0, 80, 157, 0.1);
+        border: 1px solid rgba(0, 80, 157, 0.18);
         transition: all 0.3s ease;
       }
 
@@ -758,7 +754,7 @@
         color: #fff;
         background: linear-gradient(135deg, var(--forest), var(--sky));
         border-color: transparent;
-        box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 63, 136, 0.3);
       }
 
       .site-nav__link--featured.is-active .site-nav__icon {
@@ -792,7 +788,7 @@
       body.visitor-module .site-nav__link:hover .site-nav__icon,
       body.visitor-module .site-nav__link:focus-visible .site-nav__icon {
         opacity: 1;
-        color: var(--forest);
+        color: var(--amber);
       }
 
       /* ── More dropdown ── */
@@ -827,8 +823,8 @@
       .site-nav-more__trigger:hover {
         color: var(--hdr-ink);
         background: #ffffff;
-        border-color: rgba(4, 120, 87, 0.2);
-        box-shadow: 0 4px 16px rgba(4, 120, 87, 0.1);
+        border-color: rgba(0, 63, 136, 0.2);
+        box-shadow: 0 4px 16px rgba(0, 63, 136, 0.1);
         transform: translateY(-1px);
       }
 
@@ -844,7 +840,7 @@
         width: 1.5rem;
         height: 3px;
         border-radius: 9999px;
-        background: var(--forest);
+        background: var(--amber);
         transform: translateX(-50%);
       }
 
@@ -912,7 +908,7 @@
       }
 
       .site-nav-more__item:hover {
-        background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+        background: linear-gradient(135deg, #fffdf2, #eef3fb);
         transform: translateX(2px);
       }
 
@@ -926,8 +922,8 @@
         border-radius: 0.65rem;
         background: linear-gradient(
           135deg,
-          rgba(4, 120, 87, 0.1),
-          rgba(2, 132, 199, 0.1)
+          rgba(0, 63, 136, 0.1),
+          rgba(0, 80, 157, 0.1)
         );
         color: var(--forest);
         transition:
@@ -938,8 +934,8 @@
       .site-nav-more__item:hover .site-nav-more__icon {
         background: linear-gradient(
           135deg,
-          rgba(4, 120, 87, 0.15),
-          rgba(2, 132, 199, 0.15)
+          rgba(0, 63, 136, 0.15),
+          rgba(0, 80, 157, 0.15)
         );
         color: var(--forest-dark);
       }
@@ -1033,7 +1029,7 @@
         }
 
         body.visitor-module .visitor-auth-btn {
-          padding: 0.48rem 0.72rem;
+          padding: 0.48rem 0.85rem;
           font-size: 0.75rem !important;
           gap: 0.3rem;
         }
@@ -1050,7 +1046,7 @@
 
       @media (max-width: 380px) {
         body.visitor-module .visitor-auth-btn {
-          padding: 0.45rem 0.58rem;
+          padding: 0.45rem 0.7rem;
           font-size: 0.6875rem !important;
         }
       }
@@ -1060,7 +1056,7 @@
         align-items: center;
         justify-content: center;
         gap: 0.45rem;
-        padding: 0.58rem 1.15rem;
+        padding: 0.58rem 1.25rem;
         font-family: "Source Sans 3", sans-serif !important;
         font-size: 0.875rem !important;
         font-weight: 600 !important;
@@ -1084,29 +1080,29 @@
       }
 
       body.visitor-module .visitor-auth-login {
-        color: #334155 !important;
-        background: rgba(255, 255, 255, 0.92);
-        border: 1px solid rgba(12, 26, 20, 0.1);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        color: #ffffff !important;
+        background: #fdc500 !important;
+        border: 1px solid rgba(234, 179, 8, 0.55);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
       }
 
       body.visitor-module .visitor-auth-login:hover {
-        background: #ffffff !important;
-        color: #0c1a14 !important;
-        border-color: rgba(4, 120, 87, 0.2);
-        box-shadow: 0 4px 16px rgba(4, 120, 87, 0.1);
+        background: #eab308 !important;
+        color: #ffffff !important;
+        border-color: rgba(234, 179, 8, 0.8);
+        box-shadow: 0 4px 16px rgba(253, 197, 0, 0.35);
         transform: translateY(-1px);
       }
 
       body.visitor-module .visitor-auth-register {
         color: #ffffff !important;
         border: 1px solid transparent;
-        background: var(--forest) !important;
+        background: #003f88 !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
       body.visitor-module .visitor-auth-register:hover {
-        background: var(--forest-dark) !important;
+        background: #00296b !important;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
         transform: translateY(-1px);
       }
@@ -1508,8 +1504,8 @@
         font-weight: 600;
         color: var(--forest-dark);
         background: rgba(255, 255, 255, 0.97);
-        border-color: rgba(4, 120, 87, 0.18);
-        box-shadow: 0 6px 20px rgba(4, 120, 87, 0.1);
+        border-color: rgba(0, 80, 157, 0.18);
+        box-shadow: 0 6px 20px rgba(0, 80, 157, 0.1);
       }
 
       .site-mobile-nav__auth {

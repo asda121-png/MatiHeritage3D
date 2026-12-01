@@ -159,7 +159,7 @@
   if (boundary) {
     L.geoJSON(boundary, {
       style: {
-        color: "#047857",
+        color: "#00296b",
         weight: 3,
         opacity: 0.9,
         fillColor: "#ffffff",
