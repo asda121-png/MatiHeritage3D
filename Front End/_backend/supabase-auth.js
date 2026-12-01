@@ -4,6 +4,51 @@
  * Until then, auth.js continues using localStorage.
  */
 const MatiSupabaseAuth = (() => {
+  const passwordRequirements = [
+    {
+      id: "length",
+      label: "At least 12 characters",
+      test: (value) => value.length >= 12,
+    },
+    {
+      id: "mixed-case",
+      label: "Uppercase and lowercase letters",
+      test: (value) => /[A-Z]/.test(value) && /[a-z]/.test(value),
+    },
+    {
+      id: "number",
+      label: "At least one number",
+      test: (value) => /\d/.test(value),
+    },
+    {
+      id: "symbol",
+      label: "At least one symbol",
+      test: (value) => /[^A-Za-z0-9\s]/.test(value),
+    },
+  ];
+
+  function getPasswordRequirements(password) {
+    const value = typeof password === "string" ? password : "";
+    return passwordRequirements.map(({ id, label, test }) => ({
+      id,
+      label,
+      met: test(value),
+    }));
+  }
+
+  function validatePassword(password) {
+    const missing = getPasswordRequirements(password)
+      .filter((requirement) => !requirement.met)
+      .map((requirement) => requirement.label);
+    if (missing.length === 0) {
+      return { ok: true, message: "" };
+    }
+    return {
+      ok: false,
+      message: `Password is missing: ${missing.join(", ")}.`,
+    };
+  }
+
   function enabled() {
     return Boolean(
       MatiSupabase?.isConfigured?.() &&
@@ -28,6 +73,10 @@ const MatiSupabaseAuth = (() => {
 
   function normalizeUsernameForCheck(username) {
     return String(username || "").trim().toLowerCase();
+  }
+
+  function escapeIlikePattern(value) {
+    return value.replace(/[\\%_]/g, "\\$&");
   }
 
   function friendlyAuthError(error) {
@@ -104,11 +153,9 @@ const MatiSupabaseAuth = (() => {
       return { ok: false, message: "Please fill in all fields." };
     }
 
-    if (password.length < 6) {
-      return {
-        ok: false,
-        message: "Password must be at least 6 characters.",
-      };
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.ok) {
+      return passwordValidation;
     }
 
     // Allow any username format - just check it's not empty
@@ -177,19 +224,17 @@ const MatiSupabaseAuth = (() => {
     if (!enabled()) return null;
 
     const sb = client();
-    const email = identifier.includes("@")
-      ? identifier.trim().toLowerCase()
+    const cleanIdentifier = String(identifier || "").trim();
+    const email = cleanIdentifier.includes("@")
+      ? cleanIdentifier.toLowerCase()
       : null;
 
     if (!email) {
-      console.log("Looking up username:", identifier.trim().toLowerCase());
       const { data: profile, error: profileError } = await sb
         .from("profiles")
         .select("email, username, role")
-        .eq("username", identifier.trim().toLowerCase())
+        .ilike("username", escapeIlikePattern(cleanIdentifier))
         .maybeSingle();
-
-      console.log("Profile lookup result:", { profile, profileError });
 
       if (profileError || !profile?.email) {
         console.error("Profile lookup failed:", profileError);
@@ -718,11 +763,9 @@ const MatiSupabaseAuth = (() => {
       };
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      return {
-        ok: false,
-        message: "Password must be at least 6 characters.",
-      };
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.ok) {
+      return passwordValidation;
     }
 
     const sb = client();
@@ -759,11 +802,9 @@ const MatiSupabaseAuth = (() => {
       };
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      return {
-        ok: false,
-        message: "Password must be at least 6 characters.",
-      };
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.ok) {
+      return passwordValidation;
     }
 
     const sb = client();
@@ -807,11 +848,9 @@ const MatiSupabaseAuth = (() => {
       };
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      return {
-        ok: false,
-        message: "New password must be at least 6 characters.",
-      };
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.ok) {
+      return passwordValidation;
     }
 
     const sb = client();
@@ -880,6 +919,8 @@ const MatiSupabaseAuth = (() => {
 
   return {
     enabled,
+    getPasswordRequirements,
+    validatePassword,
     register,
     login,
     logout,

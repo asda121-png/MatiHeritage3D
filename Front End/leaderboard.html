@@ -19,6 +19,16 @@
         color: var(--ink);
         background: #ebe8df;
         font-family: "Source Sans 3", sans-serif;
+        --forest: #00509d;
+        --forest-dark: #00296b;
+        --forest-light: #3d7bc4;
+        --sky: #003f88;
+        --sky-light: #4a7fd4;
+        --mint: #eef3fb;
+        --mint-deep: #dce8f6;
+        --ice: #eef3fb;
+        --glow-emerald: rgba(0, 80, 157, 0.4);
+        --glow-sky: rgba(0, 63, 136, 0.35);
       }
 
       :root {
@@ -33,7 +43,7 @@
         align-items: center;
         overflow: hidden;
         isolation: isolate;
-        background: #123c35;
+        background: #001226;
       }
 
       .leaderboard-hero::after {
@@ -41,9 +51,9 @@
         z-index: -1;
         background: linear-gradient(
           90deg,
-          rgba(8, 35, 31, 0.88) 0%,
-          rgba(8, 35, 31, 0.58) 48%,
-          rgba(8, 35, 31, 0.12) 100%
+          rgba(0, 18, 38, 0.88) 0%,
+          rgba(0, 18, 38, 0.58) 48%,
+          rgba(0, 18, 38, 0.12) 100%
         );
         content: "";
         inset: 0;
@@ -128,7 +138,7 @@
       }
 
       .leaderboard-table tbody tr:hover {
-        background: #f0fdf4;
+        background: #eef3fb;
       }
 
       .leaderboard-table tbody tr:last-child {
@@ -329,6 +339,14 @@
           height: 2rem;
           font-size: 0.8rem;
         }
+      }
+
+      .leaderboard-page .site-profile__avatar {
+        border-color: rgba(0, 80, 157, 0.18);
+      }
+
+      .leaderboard-page .settings-panel {
+        box-shadow: 0 16px 48px rgba(0, 80, 157, 0.12);
       }
     </style>
   </head>

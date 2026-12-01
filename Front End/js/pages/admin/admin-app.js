@@ -1544,21 +1544,87 @@ let mediaFormSnapshot = null;
       </li>`;
   }
 
-  function youtubeEmbedUrl(src) {
+  function youtubeVideoId(src) {
     const value = String(src || "").trim();
     const match = value.match(
       /(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i,
     );
-    return match
-      ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0`
+    return match ? match[1] : "";
+  }
+
+  function youtubeEmbedUrl(src) {
+    const videoId = youtubeVideoId(src);
+    return videoId
+      ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0`
       : "";
   }
 
+  function youtubeDirectLinkHtml(src, title) {
+    const videoId = youtubeVideoId(src);
+    if (!videoId) return "";
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    return `<a class="admin-media-viewer__youtube-link" href="${escapeAttr(watchUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${escapeAttr(title || "video")} on YouTube in a new tab">
+      <img src="https://img.youtube.com/vi/${escapeAttr(videoId)}/hqdefault.jpg" alt="" />
+      <span class="admin-media-viewer__youtube-link-action"><strong><span aria-hidden="true">▶</span> Watch on YouTube</strong><small>Opens in a new tab</small></span>
+    </a>`;
+  }
+
+  const YOUTUBE_EMBED_BLOCKED_IDS = new Set(["3lcgyYy1Gx4"]);
+  const FACEBOOK_EMBED_BLOCKED_IDS = new Set(["4569069496696998"]);
+
+  function facebookVideoSourceUrl(src) {
+    let value = String(src || "").trim();
+    const iframeSrc = value.match(/<iframe\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/i);
+    if (iframeSrc) value = iframeSrc[2].replace(/&amp;/gi, "&");
+
+    try {
+      let parsed = new URL(value);
+      if (
+        parsed.hostname === "www.facebook.com" &&
+        parsed.pathname === "/plugins/video.php"
+      ) {
+        const href = parsed.searchParams.get("href");
+        if (!href) return "";
+        parsed = new URL(href);
+      }
+
+      const isFacebookHost =
+        parsed.hostname === "facebook.com" ||
+        parsed.hostname.endsWith(".facebook.com") ||
+        parsed.hostname === "fb.watch";
+      const isVideoUrl =
+        /\/(videos?|watch|reel|reels)\//i.test(parsed.pathname) ||
+        (parsed.pathname === "/watch" && parsed.searchParams.has("v"));
+      return isFacebookHost && isVideoUrl ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function facebookVideoId(src) {
+    const sourceUrl = facebookVideoSourceUrl(src);
+    if (!sourceUrl) return "";
+    try {
+      const parsed = new URL(sourceUrl);
+      const pathMatch = parsed.pathname.match(/\/(?:videos?|reel|reels)\/(\d+)/i);
+      return pathMatch?.[1] || parsed.searchParams.get("v") || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function facebookDirectLinkHtml(src, title) {
+    const sourceUrl = facebookVideoSourceUrl(src);
+    if (!sourceUrl) return "";
+    return `<a class="admin-media-viewer__facebook-link" href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${escapeAttr(title || "video")} on Facebook in a new tab">
+      <span class="admin-media-viewer__facebook-link-action"><strong><span aria-hidden="true">f</span> Watch on Facebook</strong><small>Opens in a new tab</small></span>
+    </a>`;
+  }
+
   function facebookVideoEmbedUrl(src) {
-    const value = String(src || "").trim();
-    if (!/(facebook\.com|fb\.watch)/i.test(value)) return "";
-    if (!/\/(videos?|watch|reel|reels)\//i.test(value)) return "";
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(value)}&show_text=false&width=500`;
+    const sourceUrl = facebookVideoSourceUrl(src);
+    if (!sourceUrl) return "";
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(sourceUrl)}&show_text=false&width=500`;
   }
 
   function adminMediaUrl(src) {
@@ -2342,7 +2408,7 @@ let mediaFormSnapshot = null;
     }
     if (sourceUrlHint) {
       sourceUrlHint.textContent =
-        "This saves the URL only; it does not upload a video file.";
+        "Paste a video URL or Facebook embed code. This saves the link only; it does not upload a video file.";
       sourceUrlHint.hidden = activeType !== "link";
     }
     if (titleField) {
@@ -4964,11 +5030,23 @@ let mediaFormSnapshot = null;
     } else if (item.type === "audio") {
       stage.innerHTML = `<div class="admin-media-viewer__audio"><span aria-hidden="true">♫</span><audio src="${escapeAttr(src)}" controls preload="metadata"></audio></div>`;
     } else if (item.type === "link") {
-      const embed =
-        youtubeEmbedUrl(item.src) || facebookVideoEmbedUrl(item.src);
-      stage.innerHTML = embed
-        ? `<iframe src="${escapeAttr(embed)}" title="${escapeAttr(item.title || "External video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-        : `<div class="admin-media-viewer__link"><p>This video can't be embedded here.</p><a class="admin-btn admin-btn--primary" href="${escapeAttr(src)}" target="_blank" rel="noopener noreferrer">Open Original Video</a></div>`;
+      const youtubeId = youtubeVideoId(item.src);
+      const facebookId = facebookVideoId(item.src);
+      const youtubeEmbed = YOUTUBE_EMBED_BLOCKED_IDS.has(youtubeId)
+        ? ""
+        : youtubeEmbedUrl(item.src);
+      const facebookBlocked = FACEBOOK_EMBED_BLOCKED_IDS.has(facebookId);
+      const facebookEmbed = facebookBlocked
+        ? ""
+        : facebookVideoEmbedUrl(item.src);
+      const embed = youtubeEmbed || facebookEmbed;
+      stage.innerHTML = YOUTUBE_EMBED_BLOCKED_IDS.has(youtubeId)
+        ? youtubeDirectLinkHtml(item.src, item.title)
+        : facebookBlocked
+          ? facebookDirectLinkHtml(item.src, item.title)
+          : embed
+            ? `<div class="admin-media-viewer__embed-wrap"><iframe src="${escapeAttr(embed)}" title="${escapeAttr(item.title || "External video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
+            : `<div class="admin-media-viewer__link"><p>This video can't be embedded here.</p><a class="admin-btn admin-btn--primary" href="${escapeAttr(src)}" target="_blank" rel="noopener noreferrer">Open Original Video</a></div>`;
     } else {
       return;
     }
@@ -4985,8 +5063,13 @@ let mediaFormSnapshot = null;
         taken ? `Date Taken: ${taken}` : "",
         hasSize ? `File Size: ${formatBytes(sizeBytes)}` : "",
       ].filter(Boolean);
-      const sourceHtml = item.sourceUrl
-        ? `<a href="${escapeAttr(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">${escapeHtml(item.sourceUrl)}</a>`
+      const sourceUrl =
+        item.sourceUrl ||
+        (item.type === "link"
+          ? facebookVideoSourceUrl(item.src) || item.src
+          : "");
+      const sourceHtml = sourceUrl
+        ? `<a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">${escapeHtml(sourceUrl)}</a>`
         : "";
       meta.innerHTML = [
         escapeHtml(position),
@@ -6505,7 +6588,7 @@ let mediaFormSnapshot = null;
       return;
     }
 
-    const src = $("#media-src").value.trim();
+    let src = $("#media-src").value.trim();
     const title = $("#media-title").value.trim();
     if (!src || !title) {
       showToast(
@@ -6516,8 +6599,9 @@ let mediaFormSnapshot = null;
       return;
     }
     if (type === "link") {
+      src = facebookVideoSourceUrl(src) || src;
       if (!/^https?:\/\//i.test(src)) {
-        showToast("Enter a valid http(s) video link.");
+        showToast("Enter a valid video link or Facebook video embed code.");
         return;
       }
       const isFacebook = /facebook\.com|fb\.watch/i.test(src);

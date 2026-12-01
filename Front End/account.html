@@ -22,6 +22,19 @@
         overflow-x: hidden;
       }
 
+      body.visitor-module {
+        --forest: #00509d;
+        --forest-dark: #00296b;
+        --forest-light: #3d7bc4;
+        --sky: #003f88;
+        --sky-light: #4a7fd4;
+        --mint: #eef3fb;
+        --mint-deep: #dce8f6;
+        --ice: #eef3fb;
+        --glow-emerald: rgba(0, 80, 157, 0.4);
+        --glow-sky: rgba(0, 63, 136, 0.35);
+      }
+
       .account-page {
         flex-grow: 1;
         min-height: 115vh;
@@ -40,13 +53,17 @@
       .account-card {
         background: #ffffff;
         border-radius: 1.5rem;
-        box-shadow: 0 20px 60px rgba(4, 120, 87, 0.12);
+        box-shadow: 0 20px 60px rgba(0, 80, 157, 0.12);
         overflow: hidden;
       }
 
       .account-card__hero {
         padding: 1.25rem 2rem;
-        background: linear-gradient(135deg, var(--forest) 0%, #047857 100%);
+        background: linear-gradient(
+          135deg,
+          var(--forest) 0%,
+          var(--forest-dark) 100%
+        );
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -98,7 +115,7 @@
         border-radius: 50%;
         border: 3px solid var(--forest);
         object-fit: cover;
-        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 80, 157, 0.2);
       }
 
       .account-profile__avatar-edit {
@@ -116,7 +133,7 @@
         justify-content: center;
         cursor: pointer;
         transition: all 0.2s ease;
-        box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 80, 157, 0.3);
       }
 
       .account-profile__avatar-edit:hover {
@@ -133,7 +150,7 @@
         font-family: "Source Sans 3", sans-serif;
         font-size: 1rem;
         font-weight: 600;
-        color: #0c1a14;
+        color: var(--ink);
       }
 
       .account-info-list {
@@ -169,7 +186,7 @@
       }
 
       .account-detail__value {
-        color: #0c1a14;
+        color: var(--ink);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -190,7 +207,7 @@
       .account-edit__title {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #0c1a14;
+        color: var(--ink);
         margin: 0 0 0.5rem 0;
         font-family: "Source Sans 3", sans-serif;
       }
@@ -243,7 +260,7 @@
         border: 1px solid #cbd5e1;
         font-family: inherit;
         font-size: 0.875rem;
-        color: #0c1a14;
+        color: var(--ink);
         background: #ffffff;
         transition: all 0.2s ease;
       }
@@ -251,7 +268,7 @@
       .account-field input:focus {
         outline: none;
         border-color: var(--forest);
-        box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.1);
+        box-shadow: 0 0 0 3px rgba(0, 80, 157, 0.1);
       }
 
       .account-field input[readonly] {
@@ -271,7 +288,7 @@
       }
 
       .account-field-hint.is-ok {
-        color: #047857;
+        color: var(--forest);
       }
 
       .account-alert {
@@ -289,9 +306,15 @@
       }
 
       .account-alert.is-success {
-        background: #ecfdf5;
-        color: #047857;
-        border: 1px solid #a7f3d0;
+        background: #eef3fb;
+        color: var(--forest);
+        border: 1px solid #b9d2ee;
+      }
+
+      .account-alert.is-welcome {
+        background: #00296b;
+        color: #ffd500;
+        border: 1px solid #00509d;
       }
 
       .account-alert.hidden {
@@ -321,13 +344,21 @@
 
       .account-btn--save {
         color: #ffffff;
-        background: linear-gradient(135deg, var(--forest) 0%, #047857 100%);
-        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+        background: linear-gradient(
+          135deg,
+          var(--forest) 0%,
+          var(--forest-dark) 100%
+        );
+        box-shadow: 0 4px 12px rgba(0, 80, 157, 0.25);
       }
 
       .account-btn--save:hover:not(:disabled) {
-        background: linear-gradient(135deg, #047857 0%, var(--forest) 100%);
-        box-shadow: 0 6px 16px rgba(4, 120, 87, 0.3);
+        background: linear-gradient(
+          135deg,
+          var(--forest-dark) 0%,
+          var(--forest) 100%
+        );
+        box-shadow: 0 6px 16px rgba(0, 80, 157, 0.3);
         transform: translateY(-1px);
       }
 
@@ -358,7 +389,7 @@
       .account-btn--primary {
         color: #ffffff;
         background: var(--forest);
-        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 80, 157, 0.2);
       }
 
       .account-btn--ghost {
@@ -372,11 +403,6 @@
         border-color: #94a3b8;
       }
 
-      /* Hide scroll progress bar on account page */
-      .header-scroll-progress {
-        display: none !important;
-      }
-
       #account-avatar-upload {
         display: none;
       }
@@ -384,6 +410,14 @@
       .account-actions--center {
         justify-content: center;
         padding: 0;
+      }
+
+      body.visitor-module .site-profile__avatar {
+        border-color: rgba(0, 80, 157, 0.18);
+      }
+
+      body.visitor-module .settings-panel {
+        box-shadow: 0 16px 48px rgba(0, 80, 157, 0.12);
       }
     </style>
   </head>
@@ -589,7 +623,7 @@
                         id="account-edit-new-password"
                         type="password"
                         autocomplete="new-password"
-                        placeholder="Leave blank to keep"
+                        placeholder="12+ chars, upper/lower, number, symbol"
                       />
                     </div>
                     <div class="account-field full-width">
@@ -701,7 +735,7 @@
           if (confirmPasswordField) confirmPasswordField.classList.add("full-width");
           
           // Show setup message
-          showProfileAlert("Welcome! Please create a password for your account to also use email sign-in.", "success");
+          showProfileAlert("Welcome! Please create a password for your account to also use email sign-in.", "welcome");
         }
 
         // Add click-to-view for avatar with lightbox
@@ -879,9 +913,18 @@
         function showProfileAlert(message, type = "error") {
           if (!profileAlert) return;
           profileAlert.textContent = message;
-          profileAlert.classList.remove("hidden", "is-error", "is-success");
+          profileAlert.classList.remove(
+            "hidden",
+            "is-error",
+            "is-success",
+            "is-welcome",
+          );
           profileAlert.classList.add(
-            type === "success" ? "is-success" : "is-error",
+            type === "welcome"
+              ? "is-welcome"
+              : type === "success"
+                ? "is-success"
+                : "is-error",
           );
         }
 
@@ -939,8 +982,10 @@
               );
               return;
             }
-            if (newPassword.length < 6) {
-              showProfileAlert("Password must be at least 6 characters.");
+            const passwordValidation =
+              MatiSupabaseAuth.validatePassword(newPassword);
+            if (!passwordValidation.ok) {
+              showProfileAlert(passwordValidation.message);
               return;
             }
             if (newPassword !== confirmPassword) {

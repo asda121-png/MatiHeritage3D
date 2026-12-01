@@ -13,20 +13,28 @@ window.MatiAuthUI = {
     });
   },
 
-  bindStrengthMeter(inputId, meterId) {
+  bindPasswordRequirements(inputId, listId) {
     const input = document.getElementById(inputId);
-    const meter = document.getElementById(meterId);
-    if (!input || !meter) return;
-    const bars = meter.querySelectorAll("[data-bar]");
-    input.addEventListener("input", () => {
-      const v = input.value;
-      let score = 0;
-      if (v.length >= 6) score++;
-      if (v.length >= 10) score++;
-      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
-      if (/\d/.test(v)) score++;
-      bars.forEach((bar, i) => bar.classList.toggle("is-on", i < score));
-      meter.dataset.level = String(score);
-    });
+    const list = document.getElementById(listId);
+    if (!input || !list) return;
+
+    const update = () => {
+      MatiSupabaseAuth.getPasswordRequirements(input.value).forEach(
+        (requirement) => {
+          const item = list.querySelector(
+            `[data-password-rule="${requirement.id}"]`,
+          );
+          if (!item) return;
+          item.classList.toggle("is-met", requirement.met);
+          item.setAttribute(
+            "aria-label",
+            `${requirement.label}: ${requirement.met ? "met" : "not met"}`,
+          );
+        },
+      );
+    };
+
+    input.addEventListener("input", update);
+    update();
   },
 };

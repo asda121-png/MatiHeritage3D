@@ -244,7 +244,7 @@
         display: flex;
         align-items: stretch;
         overflow: hidden;
-        background: #102D42;
+        background: #102d42;
         isolation: isolate;
       }
 
@@ -257,16 +257,25 @@
       .hero-clean-bg {
         position: absolute;
         inset: 0;
-        background: #102D42;
+        background: #102d42;
       }
 
       .hero-clean-bg::before {
-        content: '';
+        content: "";
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(135deg, rgba(16, 45, 66, 0.95) 0%, rgba(16, 45, 66, 0.7) 50%, rgba(16, 45, 66, 0.4) 100%),
-          radial-gradient(ellipse 80% 60% at 70% 30%, rgba(39, 106, 115, 0.3) 0%, transparent 60%);
+          linear-gradient(
+            135deg,
+            rgba(16, 45, 66, 0.95) 0%,
+            rgba(16, 45, 66, 0.7) 50%,
+            rgba(16, 45, 66, 0.4) 100%
+          ),
+          radial-gradient(
+            ellipse 80% 60% at 70% 30%,
+            rgba(39, 106, 115, 0.3) 0%,
+            transparent 60%
+          );
       }
 
       .hero-topographic-lines {
@@ -361,7 +370,12 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(90deg, rgba(16, 45, 66, 0.9) 0%, rgba(16, 45, 66, 0.6) 40%, transparent 70%),
+          linear-gradient(
+            90deg,
+            rgba(16, 45, 66, 0.9) 0%,
+            rgba(16, 45, 66, 0.6) 40%,
+            transparent 70%
+          ),
           linear-gradient(180deg, transparent 0%, rgba(16, 45, 66, 0.8) 100%);
       }
 
@@ -374,14 +388,14 @@
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
         border-radius: 0.25rem;
-        border-left: 3px solid #FDC500;
+        border-left: 3px solid #fdc500;
       }
 
       .hero-image-caption-text {
         font-family: "Source Sans 3", sans-serif;
         font-size: 0.75rem;
         font-weight: 600;
-        color: #FFFFFF;
+        color: #ffffff;
         letter-spacing: 0.1em;
         text-transform: uppercase;
       }
@@ -423,7 +437,7 @@
         font-weight: 700;
         letter-spacing: 0.35em;
         text-transform: uppercase;
-        color: #FDC500;
+        color: #fdc500;
         margin: 0 0 1.5rem;
         padding-left: 0;
         text-align: left;
@@ -446,8 +460,8 @@
         margin: 0 0 1.5rem;
         text-align: left;
         text-wrap: balance;
-        color: #FFFFFF;
-        -webkit-text-fill-color: #FFFFFF;
+        color: #ffffff;
+        -webkit-text-fill-color: #ffffff;
         text-shadow:
           0 4px 30px rgba(0, 0, 0, 0.4),
           0 0 60px rgba(0, 0, 0, 0.2);
@@ -534,8 +548,8 @@
         align-items: center;
         justify-content: center;
         padding: 0.875rem 2.5rem;
-        background: #FDC500;
-        color: #102D42;
+        background: #fdc500;
+        color: #102d42;
         font-family: "Source Sans 3", sans-serif;
         font-size: 0.8125rem;
         font-weight: 700;
@@ -559,7 +573,7 @@
         justify-content: center;
         padding: 0.875rem 2.5rem;
         background: transparent;
-        color: #FFFFFF;
+        color: #ffffff;
         font-family: "Source Sans 3", sans-serif;
         font-size: 0.8125rem;
         font-weight: 700;
@@ -1346,7 +1360,12 @@
 
         .hero-image-overlay {
           background:
-            linear-gradient(90deg, rgba(16, 45, 66, 0.9) 0%, rgba(16, 45, 66, 0.7) 50%, transparent 100%),
+            linear-gradient(
+              90deg,
+              rgba(16, 45, 66, 0.9) 0%,
+              rgba(16, 45, 66, 0.7) 50%,
+              transparent 100%
+            ),
             linear-gradient(180deg, transparent 0%, rgba(16, 45, 66, 0.9) 100%);
         }
 
@@ -1381,6 +1400,7 @@
         .hero-dock-stat + .hero-dock-stat {
           border-left: none;
           border-top: 1px solid rgba(255, 255, 255, 0.1);
+          margin-left: 0;
           padding-left: 0;
           padding-top: 0.5rem;
         }
@@ -2795,7 +2815,12 @@
         justify-content: center;
         align-items: flex-start;
         padding: 3rem 2rem;
-        background: linear-gradient(135deg, #001e40 0%, #00296b 50%, #00296b 100%);
+        background: linear-gradient(
+          135deg,
+          #001e40 0%,
+          #00296b 50%,
+          #00296b 100%
+        );
         color: white;
         gap: 2rem;
       }
@@ -4793,14 +4818,53 @@
             <div class="hero-image-overlay"></div>
           </div>
           <div class="hero-topographic-lines" aria-hidden="true">
-            <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M200 50 Q250 100 200 150 Q150 200 200 250 Q250 300 200 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M150 50 Q200 100 150 150 Q100 200 150 250 Q200 300 150 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M250 50 Q300 100 250 150 Q200 200 250 250 Q300 300 250 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M100 50 Q150 100 100 150 Q50 200 100 250 Q150 300 100 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M300 50 Q350 100 300 150 Q250 200 300 250 Q350 300 300 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M50 50 Q100 100 50 150 Q0 200 50 250 Q100 300 50 350" stroke="#276A73" stroke-width="1" fill="none"/>
-              <path d="M350 50 Q400 100 350 150 Q300 200 350 250 Q400 300 350 350" stroke="#276A73" stroke-width="1" fill="none"/>
+            <svg
+              viewBox="0 0 400 400"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M200 50 Q250 100 200 150 Q150 200 200 250 Q250 300 200 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M150 50 Q200 100 150 150 Q100 200 150 250 Q200 300 150 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M250 50 Q300 100 250 150 Q200 200 250 250 Q300 300 250 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M100 50 Q150 100 100 150 Q50 200 100 250 Q150 300 100 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M300 50 Q350 100 300 150 Q250 200 300 250 Q350 300 300 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M50 50 Q100 100 50 150 Q0 200 50 250 Q100 300 50 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
+              <path
+                d="M350 50 Q400 100 350 150 Q300 200 350 250 Q400 300 350 350"
+                stroke="#276A73"
+                stroke-width="1"
+                fill="none"
+              />
             </svg>
           </div>
         </div>
@@ -4810,15 +4874,22 @@
             <div class="hero-content-column">
               <div class="hero-welcome-block">
                 <p class="hero-welcome-pre">Explore Mati's Rich Heritage</p>
-                <h1 class="hero-welcome-city display-font">Honoring Our Historic Landmarks,<br>Celebrating Living Traditions,<br>and Protecting Natural Heritage</h1>
+                <h1 class="hero-welcome-city display-font">
+                  Honoring Our Historic Landmarks,<br />Celebrating Living
+                  Traditions,<br />and Protecting Natural Heritage
+                </h1>
               </div>
 
               <p class="hero-desc hero-desc--light">
-                Discover the stories, traditions, breathtaking landscapes, and historic landmarks that make Mati a remarkable destination in the heart of Mindanao.
+                Discover the stories, traditions, breathtaking landscapes, and
+                historic landmarks that make Mati a remarkable destination in
+                the heart of Mindanao.
               </p>
 
               <div class="hero-cta-buttons">
-                <a href="#heritage" class="hero-cta-primary">Explore Heritage Sites</a>
+                <a href="#heritage" class="hero-cta-primary"
+                  >Explore Heritage Sites</a
+                >
               </div>
 
               <div class="hero-dock">
@@ -4883,7 +4954,9 @@
                         data-count="3"
                         >0</span
                       >
-                      <span class="hero-dock-stat-label">Intangible Cultural Heritage</span>
+                      <span class="hero-dock-stat-label"
+                        >Intangible Cultural Heritage</span
+                      >
                     </div>
                   </div>
                   <div
@@ -4899,10 +4972,18 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" />
-                        <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" />
-                        <path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35" />
-                        <path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14" />
+                        <path
+                          d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"
+                        />
+                        <path
+                          d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"
+                        />
+                        <path
+                          d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"
+                        />
+                        <path
+                          d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"
+                        />
                       </svg>
                     </div>
                     <div class="hero-dock-stat-body">
@@ -5063,6 +5144,7 @@
               fill="currentColor"
             >
               <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+              0
             </svg>
             <svg
               class="gallery-video-play-icon"
@@ -5082,7 +5164,9 @@
             <div class="gallery-description-glow"></div>
 
             <p class="gallery-scene-eyebrow">An Island Escape in Every Frame</p>
-            <h1 class="gallery-scene-title display-font">Where Island Shores Come Alive</h1>
+            <h1 class="gallery-scene-title display-font">
+              Where Island Shores Come Alive
+            </h1>
           </div>
         </div>
       </section>
@@ -5113,7 +5197,7 @@
                       decoding="async"
                     />
                     <img
-                      src="assets/data/Built Heritage/Pylon Monument/Photographs/New/1000068055.jpg"
+                      src="assets/data/Built Heritage/Pylon Monument/Photographs/New/Pylon-Present-optimized.webp"
                       alt="Pylon Monument - Present Day Photo"
                       class="before-after-image after-image"
                       loading="lazy"
@@ -5121,10 +5205,10 @@
                     />
                     <div class="before-after-overlay">
                       <div class="before-after-label before-label">
-                        Present Day
+                        Historical
                       </div>
                       <div class="before-after-label after-label">
-                        Historical
+                        Present Day
                       </div>
                     </div>
                     <div class="before-after-handle" id="pylon-slider-handle">
@@ -5345,7 +5429,6 @@
                 </a>
               </div>
             </article>
-
           </div>
         </div>
       </section>
@@ -5396,12 +5479,8 @@
           <div class="map-promo-categories">
             <p class="map-promo-categories-label">Featured Heritage Sites</p>
             <div class="map-promo-category-buttons">
-              <span class="map-promo-category-btn">
-                Built Heritage
-              </span>
-              <span class="map-promo-category-btn">
-                Natural Heritage
-              </span>
+              <span class="map-promo-category-btn"> Built Heritage </span>
+              <span class="map-promo-category-btn"> Natural Heritage </span>
             </div>
           </div>
         </div>
@@ -5410,42 +5489,40 @@
       <div id="footer-placeholder"></div>
     </div>
 
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-      <script src="_backend/supabase-config.js"></script>
-      <script src="_backend/supabase-client.js"></script>
-      <script src="_backend/supabase-api.js"></script>
-      <script src="_backend/supabase-auth.js"></script>
-      <script src="js/utils/heritage/heritage-realtime.js"></script>
-      <script src="js/pages/admin/admin-heritage-base.js"></script>
-      <script src="js/utils/heritage/heritage-map-sites.js"></script>
-      <script src="js/pages/admin/admin-store.js"></script>
-      <script>
-        (async function initVisitorAdminStore() {
-          try {
-            if (
-              typeof MatiAdminStore !== "undefined" &&
-              typeof MatiAdminStore.initFromSupabase === "function"
-            ) {
-              await MatiAdminStore.initFromSupabase();
-              console.log(
-                "Visitor portal: Admin store initialized with Supabase data",
-              );
-            }
-          } catch (error) {
-            console.warn(
-              "Visitor portal: Failed to initialize admin store from Supabase:",
-              error,
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="_backend/supabase-config.js"></script>
+    <script src="_backend/supabase-client.js"></script>
+    <script src="_backend/supabase-api.js"></script>
+    <script src="_backend/supabase-auth.js"></script>
+    <script src="js/utils/heritage/heritage-realtime.js"></script>
+    <script src="js/pages/admin/admin-heritage-base.js"></script>
+    <script src="js/utils/heritage/heritage-map-sites.js"></script>
+    <script src="js/pages/admin/admin-store.js"></script>
+    <script>
+      (async function initVisitorAdminStore() {
+        try {
+          if (
+            typeof MatiAdminStore !== "undefined" &&
+            typeof MatiAdminStore.initFromSupabase === "function"
+          ) {
+            await MatiAdminStore.initFromSupabase();
+            console.log(
+              "Visitor portal: Admin store initialized with Supabase data",
             );
           }
-        })();
-      </script>
-      <script src="js/utils/heritage/heritage-data.js"></script>
+        } catch (error) {
+          console.warn(
+            "Visitor portal: Failed to initialize admin store from Supabase:",
+            error,
+          );
+        }
+      })();
+    </script>
+    <script src="js/utils/heritage/heritage-data.js"></script>
     <script>
       // Populate map promo tags with real site names, fitting as many as possible per row
       (async function initMapPromoSites() {
-        const container = document.querySelector(
-          ".map-promo-category-buttons",
-        );
+        const container = document.querySelector(".map-promo-category-buttons");
         if (
           !container ||
           typeof MatiHeritageData === "undefined" ||
@@ -5509,8 +5586,7 @@
 
           const mapCountFor = (category) =>
             typeof HERITAGE_MAP_SITES !== "undefined"
-              ? HERITAGE_MAP_SITES.filter((s) => s.category === category)
-                  .length
+              ? HERITAGE_MAP_SITES.filter((s) => s.category === category).length
               : 0;
 
           if (
@@ -5730,7 +5806,6 @@
           if (typeof window.MatiVisitorAuth !== "undefined") {
             await window.MatiVisitorAuth.refresh();
           }
-
         })
         .catch((err) => {
           console.error("Error loading header:", err);

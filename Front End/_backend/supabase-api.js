@@ -324,11 +324,11 @@ const MatiSupabaseApi = (() => {
           .filter(
             (p) => String(p.role || "").trim().toLowerCase() !== "admin"
           )
-          .map((p) => p.username.toLowerCase())
+          .map((p) => String(p.username || "").trim())
       );
 
       const filteredEntries = entries.filter((e) =>
-        existingUsernames.has(e.username.toLowerCase())
+        existingUsernames.has(String(e.username || "").trim())
       );
 
       return mergeProfileAvatars(

@@ -46,6 +46,20 @@
     </script>
     <style>
       :root {
+        --forest: #003f88;
+        --forest-dark: #00296b;
+        --forest-light: #3d6fb4;
+        --sky: #00509d;
+        --sky-light: #3d6fb4;
+        --amber: #ffd500;
+        --amber-light: #ffd500;
+        --amber-dark: #fdc500;
+        --mint: #eef3fb;
+        --mint-deep: #dce8f6;
+        --ice: #eef3fb;
+        --warm: #fffdf2;
+        --paper: #eef3fb;
+        --bg-site: #eef3fb;
         --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
@@ -75,7 +89,7 @@
       }
 
       ::selection {
-        background: rgba(4, 120, 87, 0.18);
+        background: rgba(0, 63, 136, 0.18);
         color: var(--forest-dark);
       }
 
@@ -133,7 +147,7 @@
         min-height: clamp(26rem, 43vw, 36rem);
         overflow: hidden;
         isolation: isolate;
-        background: #18382f;
+        background: #00296b;
       }
 
       .heritage-site-story__hero-image,
@@ -155,10 +169,10 @@
         background:
           linear-gradient(
             90deg,
-            rgba(8, 22, 17, 0.86),
-            rgba(8, 22, 17, 0.14) 82%
+            rgba(0, 20, 54, 0.86),
+            rgba(0, 20, 54, 0.14) 82%
           ),
-          linear-gradient(0deg, rgba(8, 22, 17, 0.5), transparent 62%);
+          linear-gradient(0deg, rgba(0, 20, 54, 0.5), transparent 62%);
       }
 
       .heritage-site-story__hero-content {
@@ -312,20 +326,12 @@
         display: none !important;
       }
 
-      .heritage-site-story__gallery-loading {
-        margin: 0 0 0.75rem;
-        color: #8a7a68;
-        font-size: 0.85rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-      }
-
       .heritage-site-story__gallery-skeleton .heritage-site-story__gallery-item.placeholder {
         background: linear-gradient(
           100deg,
-          #e8eee5 40%,
-          #f6f9f4 50%,
-          #e8eee5 60%
+          #e6edf7 40%,
+          #f5f8fc 50%,
+          #e6edf7 60%
         );
         background-size: 200% 100%;
         animation: heritage-story-skeleton-shimmer 1.4s ease-in-out infinite;
@@ -360,7 +366,7 @@
 
       .heritage-site-story__gallery-page-button {
         padding: 0.55rem 0.9rem;
-        border: 1px solid rgba(4, 120, 87, 0.2);
+        border: 1px solid rgba(0, 63, 136, 0.2);
         border-radius: 999px;
         background: #fff;
         color: var(--forest-dark);
@@ -371,7 +377,7 @@
       }
 
       .heritage-site-story__gallery-page-button:hover:not(:disabled) {
-        background: #e8eee5;
+        background: #e6edf7;
       }
 
       .heritage-site-story__gallery-page-button:disabled {
@@ -393,7 +399,7 @@
         overflow: hidden;
         border: 1px solid rgba(68, 55, 46, 0.12);
         border-radius: 0.65rem;
-        background: #e8eee5;
+        background: #e6edf7;
         cursor: zoom-in;
       }
 
@@ -497,8 +503,8 @@
       .heritage-site-story__model-spinner {
         width: 3rem;
         height: 3rem;
-        border: 3px solid rgba(110, 231, 183, 0.2);
-        border-top-color: #6ee7b7;
+        border: 3px solid rgba(61, 111, 180, 0.2);
+        border-top-color: #3d6fb4;
         border-radius: 50%;
         animation: explore3d-spin 0.85s linear infinite;
       }
@@ -557,8 +563,8 @@
       }
 
       .heritage-site-story__model-tools button.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .heritage-site-story__model-tools .viewer-control-button {
@@ -635,7 +641,7 @@
         content: "•";
         position: absolute;
         left: 0;
-        color: #10b981;
+        color: #00509d;
         font-weight: bold;
       }
 
@@ -682,7 +688,7 @@
         overflow: hidden;
         border: 1px solid rgba(68, 55, 46, 0.12);
         border-radius: 1rem;
-        background: #dce9e5;
+        background: #dce8f6;
       }
 
       .heritage-site-story__map .heritage-marker-label {
@@ -761,10 +767,10 @@
           background:
             linear-gradient(
               0deg,
-              rgba(8, 22, 17, 0.88),
-              rgba(8, 22, 17, 0.08) 95%
+              rgba(0, 20, 54, 0.88),
+              rgba(0, 20, 54, 0.08) 95%
             ),
-            linear-gradient(90deg, rgba(8, 22, 17, 0.25), transparent);
+            linear-gradient(90deg, rgba(0, 20, 54, 0.25), transparent);
         }
 
         .heritage-site-story__content {
@@ -782,7 +788,7 @@
         gap: 0.5rem;
         margin-left: 0.75rem;
         padding-left: 0.85rem;
-        border-left: 1px solid rgba(12, 26, 20, 0.08);
+        border-left: 1px solid rgba(0, 41, 107, 0.08);
       }
 
       body.visitor-module .visitor-auth-btn {
@@ -816,15 +822,15 @@
       body.visitor-module .visitor-auth-login {
         color: #334155 !important;
         background: rgba(255, 255, 255, 0.92);
-        border: 1px solid rgba(12, 26, 20, 0.1);
+        border: 1px solid rgba(0, 41, 107, 0.1);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
       }
 
       body.visitor-module .visitor-auth-login:hover {
         background: #ffffff !important;
-        color: #0c1a14 !important;
-        border-color: rgba(4, 120, 87, 0.2);
-        box-shadow: 0 4px 16px rgba(4, 120, 87, 0.1);
+        color: #00296b !important;
+        border-color: rgba(0, 63, 136, 0.2);
+        box-shadow: 0 4px 16px rgba(0, 63, 136, 0.1);
         transform: translateY(-1px);
       }
 
@@ -833,13 +839,13 @@
         border: 1px solid transparent;
         background: var(--gradient-register) !important;
         box-shadow:
-          0 4px 18px rgba(4, 120, 87, 0.28),
+          0 4px 18px rgba(0, 63, 136, 0.28),
           inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
       body.visitor-module .visitor-auth-register:hover {
         box-shadow:
-          0 8px 28px rgba(4, 120, 87, 0.35),
+          0 8px 28px rgba(0, 63, 136, 0.35),
           inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
         transform: translateY(-1px);
       }
@@ -946,7 +952,7 @@
         padding: clamp(2rem, 4vw, 2.75rem);
         text-align: center;
         border-radius: 1.35rem;
-        border: 1px dashed rgba(4, 120, 87, 0.22);
+        border: 1px dashed rgba(0, 63, 136, 0.22);
         box-shadow: 0 20px 50px rgba(15, 23, 42, 0.04);
       }
 
@@ -959,9 +965,9 @@
         margin-bottom: 1.15rem;
         border-radius: 1rem;
         color: var(--forest-dark);
-        background: linear-gradient(145deg, #ecfdf5, #fff);
-        border: 1px solid rgba(4, 120, 87, 0.14);
-        box-shadow: 0 8px 24px rgba(4, 120, 87, 0.1);
+        background: linear-gradient(145deg, #eef3fb, #fff);
+        border: 1px solid rgba(0, 63, 136, 0.14);
+        box-shadow: 0 8px 24px rgba(0, 63, 136, 0.1);
       }
 
       .explore3d-idle__icon svg {
@@ -1015,7 +1021,7 @@
         flex: 1;
         min-width: 0;
         padding: 0.7rem 2.25rem 0.7rem 0.85rem;
-        border: 1px solid rgba(4, 120, 87, 0.2);
+        border: 1px solid rgba(0, 63, 136, 0.2);
         border-radius: 0.65rem;
         color: var(--ink);
         background: #fff;
@@ -1143,7 +1149,7 @@
       .explore3d-photo-gallery {
         padding: 0.85rem 1rem 1rem;
         border-radius: 1.15rem;
-        border: 1px solid rgba(4, 120, 87, 0.1);
+        border: 1px solid rgba(0, 63, 136, 0.1);
         box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
       }
 
@@ -1232,7 +1238,7 @@
         max-height: calc(100vh - clamp(1.5rem, 4vw, 3rem));
         border-radius: 1.25rem;
         background: linear-gradient(180deg, #0b1118 0%, #1a2433 100%);
-        border: 1px solid rgba(4, 120, 87, 0.12);
+        border: 1px solid rgba(0, 63, 136, 0.12);
         box-shadow: 0 28px 80px rgba(15, 23, 42, 0.28);
         overflow: hidden;
         animation: explore3d-overlay-rise 0.38s cubic-bezier(0.22, 1, 0.36, 1)
@@ -1244,7 +1250,7 @@
       }
 
       .explore3d-media-overlay.is-photos .explore3d-media-overlay__sheet {
-        border-color: rgba(4, 120, 87, 0.18);
+        border-color: rgba(0, 63, 136, 0.18);
         width: min(1180px, 100%);
       }
 
@@ -1279,7 +1285,7 @@
         gap: 1rem;
         flex-shrink: 0;
         padding: 0.95rem 1.2rem;
-        border-bottom: 1px solid rgba(4, 120, 87, 0.08);
+        border-bottom: 1px solid rgba(0, 63, 136, 0.08);
       }
 
       .explore3d-media-overlay.is-map .explore3d-media-overlay__bar {
@@ -1313,7 +1319,7 @@
         width: 2.25rem;
         height: 2.25rem;
         padding: 0;
-        border: 1px solid rgba(4, 120, 87, 0.14);
+        border: 1px solid rgba(0, 63, 136, 0.14);
         border-radius: 9999px;
         font-size: 1.35rem;
         line-height: 1;
@@ -1327,7 +1333,7 @@
 
       .explore3d-media-overlay__close:hover {
         color: var(--forest-dark);
-        border-color: rgba(4, 120, 87, 0.28);
+        border-color: rgba(0, 63, 136, 0.28);
       }
 
       .explore3d-media-overlay__content {
@@ -1376,7 +1382,7 @@
         padding-bottom: 0.15rem;
         scroll-snap-type: x mandatory;
         scrollbar-width: thin;
-        scrollbar-color: rgba(4, 120, 87, 0.35) transparent;
+        scrollbar-color: rgba(0, 63, 136, 0.35) transparent;
       }
 
       .explore3d-photo-thumb {
@@ -1384,7 +1390,7 @@
         width: clamp(4.5rem, 14vw, 5.75rem);
         height: clamp(3.25rem, 10vw, 4.25rem);
         padding: 0;
-        border: 2px solid rgba(4, 120, 87, 0.12);
+        border: 2px solid rgba(0, 63, 136, 0.12);
         border-radius: 0.65rem;
         overflow: hidden;
         cursor: pointer;
@@ -1397,12 +1403,12 @@
 
       .explore3d-photo-thumb:hover {
         transform: translateY(-2px);
-        border-color: rgba(4, 120, 87, 0.35);
+        border-color: rgba(0, 63, 136, 0.35);
       }
 
       .explore3d-photo-thumb.is-active {
         border-color: var(--forest);
-        box-shadow: 0 8px 20px rgba(4, 120, 87, 0.18);
+        box-shadow: 0 8px 20px rgba(0, 63, 136, 0.18);
       }
 
       .explore3d-photo-thumb img {
@@ -1460,7 +1466,7 @@
 
       .explore3d-details-tab {
         padding: 0.48rem 0.9rem;
-        border: 1px solid rgba(4, 120, 87, 0.14);
+        border: 1px solid rgba(0, 63, 136, 0.14);
         border-radius: 0.375rem;
         font-family: inherit;
         font-size: 0.85rem;
@@ -1479,7 +1485,7 @@
 
       .explore3d-details-tab:hover {
         color: #ffffff;
-        border-color: rgba(4, 120, 87, 0.28);
+        border-color: rgba(0, 63, 136, 0.28);
         background: rgba(255, 255, 255, 0.2);
       }
 
@@ -1487,7 +1493,7 @@
         color: #fff;
         background: linear-gradient(135deg, var(--forest), var(--sky));
         border-color: transparent;
-        box-shadow: 0 8px 20px rgba(4, 120, 87, 0.2);
+        box-shadow: 0 8px 20px rgba(0, 63, 136, 0.2);
       }
 
       .explore3d-details-tab[hidden] {
@@ -1501,7 +1507,7 @@
         padding: 0;
         border-radius: 0.85rem;
         overflow: hidden;
-        border: 1px solid rgba(4, 120, 87, 0.12);
+        border: 1px solid rgba(0, 63, 136, 0.12);
         cursor: zoom-in;
       }
 
@@ -1548,7 +1554,7 @@
         line-height: 1.6;
         color: #64748b;
         border-radius: 0.85rem;
-        border: 1px dashed rgba(4, 120, 87, 0.16);
+        border: 1px dashed rgba(0, 63, 136, 0.16);
       }
 
       .explore3d-viewer-empty {
@@ -1644,7 +1650,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 1.35rem;
-        background: rgba(236, 253, 245, 0.88);
+        background: rgba(238, 243, 251, 0.88);
         -webkit-backdrop-filter: blur(6px);
         backdrop-filter: blur(6px);
       }
@@ -1664,7 +1670,7 @@
         width: 2.25rem;
         height: 2.25rem;
         border-radius: 50%;
-        border: 3px solid rgba(4, 120, 87, 0.15);
+        border: 3px solid rgba(0, 63, 136, 0.15);
         border-top-color: var(--forest);
         animation: explore3d-spin 0.75s linear infinite;
       }
@@ -1712,9 +1718,9 @@
         font-weight: 800;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #6ee7b7;
+        color: #3d6fb4;
         background: rgba(10, 15, 20, 0.72);
-        border: 1px solid rgba(110, 231, 183, 0.22);
+        border: 1px solid rgba(61, 111, 180, 0.22);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
         pointer-events: none;
@@ -1724,7 +1730,7 @@
       .explore3d-viewer.is-photo .explore3d-viewer-badge {
         color: var(--forest-dark);
         background: rgba(255, 255, 255, 0.92);
-        border-color: rgba(4, 120, 87, 0.14);
+        border-color: rgba(0, 63, 136, 0.14);
       }
 
       .explore3d-viewer-lines {
@@ -1819,15 +1825,15 @@
         width: 3rem;
         height: 3rem;
         border-radius: 50%;
-        border: 3px solid rgba(110, 231, 183, 0.2);
-        border-top-color: #6ee7b7;
+        border: 3px solid rgba(61, 111, 180, 0.2);
+        border-top-color: #3d6fb4;
         animation: explore3d-spin 0.85s linear infinite;
       }
 
       .explore3d-loading-percentage {
         font-size: 1.5rem;
         font-weight: 700;
-        color: #6ee7b7;
+        color: #3d6fb4;
         font-family: "Inter", system-ui, sans-serif;
         letter-spacing: 0.02em;
       }
@@ -1960,7 +1966,7 @@
       .explore3d-viewer.is-photo .explore3d-viewer-hint {
         color: #64748b;
         background: rgba(255, 255, 255, 0.88);
-        border-color: rgba(4, 120, 87, 0.1);
+        border-color: rgba(0, 63, 136, 0.1);
       }
 
       .explore3d-viewer-hint[hidden] {
@@ -2008,7 +2014,7 @@
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #6ee7b7;
+        color: #3d6fb4;
         font-family: "Inter", system-ui, sans-serif;
       }
 
@@ -2116,8 +2122,8 @@
       .heritage-fullscreen__loading-spinner {
         width: 2.25rem;
         height: 2.25rem;
-        border: 3px solid rgba(110, 231, 183, 0.18);
-        border-top-color: #6ee7b7;
+        border: 3px solid rgba(61, 111, 180, 0.18);
+        border-top-color: #3d6fb4;
         border-radius: 50%;
         animation: explore3d-spin 0.85s linear infinite;
       }
@@ -2189,7 +2195,7 @@
       .heritage-description {
         font-size: 1rem;
         line-height: 1.7;
-        color: rgba(240, 253, 244, 0.9);
+        color: rgba(238, 243, 251, 0.9);
         margin: 0;
         font-family: "Inter", system-ui, sans-serif;
       }
@@ -2213,7 +2219,7 @@
         flex-direction: column;
         gap: 0.25rem;
         padding-bottom: 0.75rem;
-        border-bottom: 1px solid rgba(240, 253, 244, 0.08);
+        border-bottom: 1px solid rgba(238, 243, 251, 0.08);
       }
 
       .quick-info-label {
@@ -2229,7 +2235,7 @@
       .quick-info-value {
         font-size: 0.85rem;
         font-weight: 500;
-        color: rgba(240, 253, 244, 0.95);
+        color: rgba(238, 243, 251, 0.95);
         letter-spacing: 0.02em;
         font-family: "Inter", system-ui, sans-serif;
         line-height: 1.5;
@@ -2241,7 +2247,7 @@
         margin: 0;
         display: grid;
         gap: 0.65rem;
-        border-top: 1px solid rgba(240, 253, 244, 0.08);
+        border-top: 1px solid rgba(238, 243, 251, 0.08);
       }
 
       .explore3d-facts[hidden] {
@@ -2253,7 +2259,7 @@
         padding-left: 1rem;
         font-size: 0.875rem;
         line-height: 1.6;
-        color: rgba(240, 253, 244, 0.9);
+        color: rgba(238, 243, 251, 0.9);
         font-family: "Inter", system-ui, sans-serif;
       }
 
@@ -2392,8 +2398,8 @@
       }
 
       .pan-mode-btn.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .pan-mode-btn svg {
@@ -2428,8 +2434,8 @@
       }
 
       .fullscreen-pan-mode-btn.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .fullscreen-pan-mode-btn svg {
@@ -2464,8 +2470,8 @@
       }
 
       .fullscreen-auto-rotate-btn.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .fullscreen-auto-rotate-btn svg {
@@ -2524,8 +2530,8 @@
       }
 
       .auto-rotate-btn.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .auto-rotate-btn svg {
@@ -2634,8 +2640,8 @@
       }
 
       .controls-help-btn.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       @media (max-width: 768px) {
@@ -2746,7 +2752,7 @@
         border: 1px solid rgba(255, 255, 255, 0.15);
         border-radius: 1rem;
         padding: 1.25rem;
-        color: rgba(240, 253, 244, 0.95);
+        color: rgba(238, 243, 251, 0.95);
         font-family: "Inter", system-ui, sans-serif;
         z-index: 100;
         opacity: 0;
@@ -2806,7 +2812,7 @@
         padding: 0.6rem 0;
         font-size: 0.8rem;
         line-height: 1.4;
-        color: rgba(240, 253, 244, 0.85);
+        color: rgba(238, 243, 251, 0.85);
       }
 
       .controls-help-icon {
@@ -2817,7 +2823,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(4, 120, 87, 0.2);
+        background: rgba(0, 63, 136, 0.2);
         border-radius: 0.375rem;
         color: rgba(74, 222, 128, 0.9);
       }
@@ -2860,8 +2866,8 @@
       }
 
       .fullscreen-controls-help.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       .fullscreen-controls-help-overlay {
@@ -2875,7 +2881,7 @@
         border: 1px solid rgba(255, 255, 255, 0.15);
         border-radius: 1rem;
         padding: 1.25rem;
-        color: rgba(240, 253, 244, 0.95);
+        color: rgba(238, 243, 251, 0.95);
         font-family: "Inter", system-ui, sans-serif;
         z-index: 100;
         opacity: 0;
@@ -3207,7 +3213,7 @@
         bottom: 1rem;
         width: 4px;
         border-radius: 0 4px 4px 0;
-        background: linear-gradient(180deg, #047857, #065f46);
+        background: linear-gradient(180deg, #003f88, #00296b);
       }
 
       .map-intro-overlay__label {
@@ -3218,7 +3224,7 @@
         font-weight: 700;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #047857;
+        color: #003f88;
         margin-bottom: 0.75rem;
         padding-left: 0.5rem;
       }
@@ -3265,18 +3271,18 @@
         font-size: 0.6875rem;
         font-weight: 600;
         letter-spacing: 0.04em;
-        color: #047857;
-        background: rgba(4, 120, 87, 0.08);
-        border: 1px solid rgba(4, 120, 87, 0.15);
+        color: #003f88;
+        background: rgba(0, 63, 136, 0.08);
+        border: 1px solid rgba(0, 63, 136, 0.15);
         cursor: pointer;
         transition: all 0.2s ease;
       }
 
       .map-intro-overlay__action-btn:hover {
-        background: rgba(16, 185, 129, 0.15);
-        border-color: rgba(16, 185, 129, 0.4);
+        background: rgba(0, 80, 157, 0.15);
+        border-color: rgba(0, 80, 157, 0.4);
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        box-shadow: 0 4px 12px rgba(0, 80, 157, 0.15);
       }
 
       .map-intro-overlay__action-btn svg {
@@ -3297,7 +3303,7 @@
       .leaflet-popup-content-wrapper {
         border-radius: 0.875rem !important;
         box-shadow: 0 12px 40px rgba(15, 23, 42, 0.15) !important;
-        border: 1px solid rgba(4, 120, 87, 0.12);
+        border: 1px solid rgba(0, 63, 136, 0.12);
       }
 
       .leaflet-popup-content {
@@ -3323,7 +3329,7 @@
         padding: 0.15rem 0.5rem;
         border-radius: 9999px;
         margin-bottom: 0.35rem;
-        background: rgba(4, 120, 87, 0.12);
+        background: rgba(0, 63, 136, 0.12);
         color: var(--forest-dark);
         font-family: "Inter", system-ui, sans-serif;
       }
@@ -3375,7 +3381,7 @@
         text-transform: uppercase;
         color: #fff;
         background: var(--forest);
-        box-shadow: 0 10px 28px rgba(4, 120, 87, 0.24);
+        box-shadow: 0 10px 28px rgba(0, 63, 136, 0.24);
         cursor: pointer;
         transition:
           transform 0.2s ease,
@@ -3466,7 +3472,7 @@
       .explore3d-details-desc {
         font-size: 1rem;
         line-height: 1.7;
-        color: rgba(240, 253, 244, 0.9);
+        color: rgba(238, 243, 251, 0.9);
         margin: 0;
         font-family: "Inter", system-ui, sans-serif;
       }
@@ -3506,7 +3512,7 @@
         padding: 0.7rem 0.8rem;
         border-radius: 0.75rem;
         background: transparent;
-        border-bottom: 1px solid rgba(240, 253, 244, 0.08);
+        border-bottom: 1px solid rgba(238, 243, 251, 0.08);
       }
 
       .explore3d-specs li:last-child {
@@ -3525,7 +3531,7 @@
 
       .explore3d-spec-val {
         font-weight: 600;
-        color: rgba(240, 253, 244, 0.95);
+        color: rgba(238, 243, 251, 0.95);
         font-size: 0.875rem;
         line-height: 1.4;
         font-family: "Inter", system-ui, sans-serif;
@@ -3969,8 +3975,8 @@
 
       #heritage-viewer-panel .viewer-control-button.active,
       #heritage-fullscreen .viewer-control-button.active {
-        background: rgba(4, 120, 87, 0.6);
-        border-color: rgba(4, 120, 87, 0.8);
+        background: rgba(0, 63, 136, 0.6);
+        border-color: rgba(0, 63, 136, 0.8);
       }
 
       @media (max-width: 640px) {
@@ -4117,7 +4123,7 @@
       .heritage-model-container .auto-rotate-btn.active,
       .heritage-model-container .pan-mode-btn.active,
       .heritage-model-container .controls-help-btn.active {
-        background: rgba(4, 120, 87, 0.88);
+        background: rgba(0, 63, 136, 0.88);
         border-color: rgba(167, 243, 208, 0.72);
       }
 
@@ -4192,7 +4198,7 @@
       }
 
       .heritage-site-story__model-tools button.active {
-        background: rgba(4, 120, 87, 0.88);
+        background: rgba(0, 63, 136, 0.88);
         border-color: rgba(167, 243, 208, 0.72);
       }
 
@@ -4317,12 +4323,6 @@
                 id="heritage-story-gallery-skeleton"
                 hidden
               >
-                <p
-                  class="heritage-site-story__gallery-loading"
-                  role="status"
-                >
-                  Loading photographs…
-                </p>
                 <div
                   class="heritage-site-story__gallery-grid"
                   aria-hidden="true"
@@ -5668,40 +5668,6 @@
           .filter(Boolean);
         const mapSiteIds = new Set(mapSites.map((site) => site.id));
 
-        const mediaBySiteId = new Map();
-        const photoMetaBySiteId = new Map();
-        if (
-          typeof MatiSupabaseApi !== "undefined" &&
-          typeof MatiSupabaseApi.listMedia === "function"
-        ) {
-          for (const mapSite of mapSites) {
-            try {
-              const media = await MatiSupabaseApi.listMedia(mapSite.id);
-              if (media && media.length > 0) {
-                let photoItems = media.filter(
-                  (item) => item.type === "photo",
-                );
-                if (typeof MatiMediaChronology !== "undefined") {
-                  photoItems = MatiMediaChronology.sort(photoItems);
-                }
-                mediaBySiteId.set(
-                  mapSite.id,
-                  photoItems.map((item) => item.src),
-                );
-                photoMetaBySiteId.set(
-                  mapSite.id,
-                  new Map(photoItems.map((item) => [item.src, item])),
-                );
-              }
-            } catch (error) {
-              console.warn(
-                `Failed to fetch media for ${mapSite.id}:`,
-                error,
-              );
-            }
-          }
-        }
-
         mapSites.forEach((mapSite) => {
           const localSite = HERITAGE_3D_SITES.find(
             (site) => site.id === mapSite.id,
@@ -5723,16 +5689,9 @@
             );
             localSite.image = mapSite.image || localSite.image;
             if (mapSite.modelSrc) localSite.modelSrc = mapSite.modelSrc;
-            const fetchedPhotos = mediaBySiteId.get(mapSite.id);
-            if (fetchedPhotos && fetchedPhotos.length > 0) {
-              localSite.photos = fetchedPhotos;
-              localSite.photoMeta =
-                photoMetaBySiteId.get(mapSite.id) || null;
-            }
             return;
           }
 
-          const fetchedPhotos = mediaBySiteId.get(mapSite.id);
           HERITAGE_3D_SITES.push({
             id: mapSite.id,
             name: mapSite.name,
@@ -5743,16 +5702,7 @@
             lng: mapSite.lng,
             official: Boolean(mapSite.official),
             image: mapSite.image || "",
-            photos:
-              fetchedPhotos && fetchedPhotos.length > 0
-                ? fetchedPhotos
-                : mapSite.image
-                  ? [mapSite.image]
-                  : [],
-            photoMeta:
-              fetchedPhotos && fetchedPhotos.length > 0
-                ? photoMetaBySiteId.get(mapSite.id) || null
-                : null,
+            photos: mapSite.image ? [mapSite.image] : [],
             available:
               /\.glb$/i.test(String(mapSite.modelSrc || "")) ||
               Boolean(sketchfabEmbedUrl(mapSite.modelSrc)),
@@ -6647,9 +6597,29 @@
         photoLightboxItems = buildPhotoLightboxItems(site, photos);
         const renderToken = ++photoGalleryRenderToken;
 
+        let firstPhotoImage = true;
         explorePhotoGrid.innerHTML = photos
-          .map(
-            (src, index) => `
+          .map((src, index) => {
+            const isInstagramEmbed = instagramEmbedOnly(src);
+            const isFacebookEmbed = facebookEmbedOnly(src);
+            let mediaMarkup;
+            if (isInstagramEmbed) {
+              mediaMarkup = instagramIframeHtml(
+                src,
+                "explore3d-instagram-embed",
+              );
+            } else if (isFacebookEmbed) {
+              mediaMarkup = facebookIframeHtml(
+                src,
+                "explore3d-instagram-embed",
+              );
+            } else {
+              const loading = firstPhotoImage ? "eager" : "lazy";
+              firstPhotoImage = false;
+              mediaMarkup = `<img src="${escapeHtml(mediaUrl(instagramPhotoSrc(src)))}" alt="" loading="${loading}" decoding="async" ${instagramImgExtras(src)} />`;
+            }
+
+            return `
           <button
             type="button"
             class="gal-media-item gal-reveal"
@@ -6657,9 +6627,9 @@
             style="--gal-i: ${index}"
             aria-label="${escapeHtml(site.name)} — photograph ${index + 1}"
           >
-            ${instagramEmbedOnly(src) ? instagramIframeHtml(src, "explore3d-instagram-embed") : facebookEmbedOnly(src) ? facebookIframeHtml(src, "explore3d-instagram-embed") : `<img src="${escapeHtml(mediaUrl(instagramPhotoSrc(src)))}" alt="" loading="lazy" decoding="async" ${instagramImgExtras(src)} />`}
-          </button>`,
-          )
+            ${mediaMarkup}
+          </button>`;
+          })
           .join("");
 
         // Reveal the grid once the first image has loaded
@@ -7781,10 +7751,6 @@
         );
         if (!skeleton) return;
         skeleton.replaceChildren();
-        const label = document.createElement("p");
-        label.className = "heritage-site-story__gallery-loading";
-        label.setAttribute("role", "status");
-        label.textContent = "Loading photographs…";
         const gridEl = document.createElement("div");
         gridEl.className = "heritage-site-story__gallery-grid";
         gridEl.setAttribute("aria-hidden", "true");
@@ -7794,7 +7760,7 @@
           item.setAttribute("aria-hidden", "true");
           gridEl.append(item);
         }
-        skeleton.append(label, gridEl);
+        skeleton.append(gridEl);
       }
 
       function renderHeritageStoryGallery(site) {
@@ -7861,6 +7827,7 @@
         }
         renderStoryGallerySkeleton(displayItems.length);
 
+        let firstPhotoImage = true;
         displayItems.forEach((src, visibleIndex) => {
           if (src === null) {
             // Create empty placeholder to maintain grid layout
@@ -7900,7 +7867,8 @@
             const igEmbed = instagramEmbedUrl(src);
             if (igEmbed) image.dataset.igEmbed = igEmbed;
             image.alt = `${site.name} — photograph ${photoIndex + 1}`;
-            image.loading = "lazy";
+            image.loading = firstPhotoImage ? "eager" : "lazy";
+            firstPhotoImage = false;
             image.decoding = "async";
             if (image.complete && image.naturalWidth > 0) {
               button.classList.remove("is-loading");
@@ -8352,7 +8320,7 @@
         });
       }
 
-      function addOutsideMask(map, mainRing, fillColor = "#ecfdf5") {
+      function addOutsideMask(map, mainRing, fillColor = "#eef3fb") {
         const hole = [...mainRing].reverse();
         if (!map.getPane("maskPane")) {
           map.createPane("maskPane");

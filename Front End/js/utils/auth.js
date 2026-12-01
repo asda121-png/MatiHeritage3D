@@ -173,11 +173,9 @@ const MatiAuth = (() => {
       return { ok: false, message: "Please fill in all fields." };
     }
 
-    if (password.length < 6) {
-      return {
-        ok: false,
-        message: "Password must be at least 6 characters.",
-      };
+    const passwordValidation = MatiSupabaseAuth.validatePassword(password);
+    if (!passwordValidation.ok) {
+      return passwordValidation;
     }
 
     const cleanUsername = normalizeUsername(username);
@@ -248,14 +246,21 @@ const MatiAuth = (() => {
       };
     }
 
-    const key = identifier.includes("@")
-      ? normalizeEmail(identifier)
-      : normalizeUsername(identifier);
+    const cleanIdentifier = String(identifier).trim();
+    const isEmail = cleanIdentifier.includes("@");
+    const key = isEmail
+      ? normalizeEmail(cleanIdentifier)
+      : normalizeUsernameForCheck(cleanIdentifier);
 
     const users = readUsers();
     const user = users.find((entry) =>
-      identifier.includes("@") ? entry.email === key : entry.username === key,
+      isEmail
+        ? entry.email === key
+        : normalizeUsernameForCheck(entry.username) === key,
     );
+    if (!user) {
+      return { ok: false, message: "Invalid email/username or password." };
+    }
 
     let passwordOk = false;
 

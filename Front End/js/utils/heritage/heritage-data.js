@@ -407,18 +407,26 @@ const MatiHeritageData = (() => {
       // Replace hardcoded photos with database media
       const siteMedia = mediaBySiteId.get(remote.id) || [];
       if (siteMedia.length) {
-        // Sort by sortOrder only - preserve database order
-        siteMedia.sort((a, b) => 
-          (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0)
-        );
+        const orderedSiteMedia =
+          typeof MatiMediaChronology !== "undefined"
+            ? MatiMediaChronology.sort(siteMedia)
+            : [...siteMedia].sort(
+                (a, b) =>
+                  (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0),
+              );
         
         // Extract photo URLs from media items
-        const photoUrls = siteMedia
+        const photoUrls = orderedSiteMedia
           .map((item) => item.src)
           .filter(Boolean);
         
         if (photoUrls.length) {
           local.photos = photoUrls;
+          local.photoMeta = new Map(
+            orderedSiteMedia
+              .filter((item) => item.src)
+              .map((item) => [item.src, item]),
+          );
           // Update cover image if available
           if (photoUrls[0] && !local.image) {
             local.image = photoUrls[0];

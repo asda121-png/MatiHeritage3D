@@ -2121,28 +2121,6 @@
   }
 }
 
-.auth-portal-strength {
-  display: flex;
-  gap: 0.35rem;
-  margin-top: 0.45rem;
-  padding: 0 0.1rem;
-}
-
-.auth-portal-strength [data-bar] {
-  flex: 1;
-  height: 3px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  transition: background 0.25s ease;
-}
-
-.auth-portal-strength[data-level="1"] [data-bar]:nth-child(-n + 1),
-.auth-portal-strength[data-level="2"] [data-bar]:nth-child(-n + 2),
-.auth-portal-strength[data-level="3"] [data-bar]:nth-child(-n + 3),
-.auth-portal-strength[data-level="4"] [data-bar]:nth-child(-n + 4) {
-  background: #047857;
-}
-
 .auth-portal-check--terms span:last-child {
   font-size: 1rem;
   line-height: 1.45;

@@ -105,17 +105,70 @@
         color: #00296b;
       }
 
-      .auth-portal-strength[data-level="1"] [data-bar]:nth-child(-n + 1),
-      .auth-portal-strength[data-level="2"] [data-bar]:nth-child(-n + 2),
-      .auth-portal-strength[data-level="3"] [data-bar]:nth-child(-n + 3),
-      .auth-portal-strength[data-level="4"] [data-bar]:nth-child(-n + 4) {
-        background: #003f88;
+      .auth-body--portal .auth-alert--success {
+        color: #047857;
       }
 
-      .auth-body--portal .auth-alert--success {
-        color: #00296b;
-        background: #eef3fb;
-        border-color: #b9d2ee;
+      .auth-password-checklist {
+        margin-top: 0.6rem;
+      }
+
+      .auth-password-checklist__heading {
+        margin: 0 0 0.35rem;
+        color: #475569;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .auth-password-checklist__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .auth-password-checklist__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        color: #64748b;
+        font-size: 0.72rem;
+        line-height: 1.35;
+        transition: color 0.15s ease;
+      }
+
+      .auth-password-checklist__item::before {
+        display: flex;
+        flex: 0 0 0.9rem;
+        align-items: center;
+        justify-content: center;
+        width: 0.9rem;
+        height: 0.9rem;
+        margin-top: 0.05rem;
+        border: 1px solid #94a3b8;
+        border-radius: 50%;
+        content: "";
+      }
+
+      .auth-password-checklist__item.is-met {
+        color: #166534;
+      }
+
+      .auth-password-checklist__item.is-met::before {
+        border-color: #15803d;
+        background: #15803d;
+        color: #ffffff;
+        content: "✓";
+        font-size: 0.65rem;
+        font-weight: 700;
+      }
+
+      @media (max-width: 380px) {
+        .auth-password-checklist__list {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
     <link rel="icon" type="image/png" href="assets/logos/logo.png" />
@@ -289,7 +342,8 @@
                     id="register-password"
                     type="password"
                     autocomplete="new-password"
-                    placeholder="At least 6 characters"
+                    placeholder="At least 12 characters"
+                    aria-describedby="register-password-hint"
                   />
                   <button
                     type="button"
@@ -334,13 +388,41 @@
                   </button>
                 </div>
                 <div
-                  class="auth-portal-strength"
-                  id="password-strength"
-                  data-level="0"
-                  aria-hidden="true"
+                  id="register-password-hint"
+                  class="auth-password-checklist"
                 >
-                  <span data-bar></span><span data-bar></span
-                  ><span data-bar></span><span data-bar></span>
+                  <p class="auth-password-checklist__heading">
+                    Password requirements
+                  </p>
+                  <ul
+                    id="register-password-requirements"
+                    class="auth-password-checklist__list"
+                  >
+                    <li
+                      class="auth-password-checklist__item"
+                      data-password-rule="length"
+                    >
+                      At least 12 characters
+                    </li>
+                    <li
+                      class="auth-password-checklist__item"
+                      data-password-rule="mixed-case"
+                    >
+                      Uppercase and lowercase letters
+                    </li>
+                    <li
+                      class="auth-password-checklist__item"
+                      data-password-rule="number"
+                    >
+                      At least one number
+                    </li>
+                    <li
+                      class="auth-password-checklist__item"
+                      data-password-rule="symbol"
+                    >
+                      At least one symbol
+                    </li>
+                  </ul>
                 </div>
               </div>
 
@@ -464,7 +546,10 @@
         "confirm-eye-open",
         "confirm-eye-closed",
       );
-      MatiAuthUI.bindStrengthMeter("register-password", "password-strength");
+      MatiAuthUI.bindPasswordRequirements(
+        "register-password",
+        "register-password-requirements",
+      );
 
       (function () {
         const form = document.getElementById("register-form");
@@ -551,11 +636,13 @@
           void validateAvailability();
         });
 
-        function showAlert(message) {
+        function showAlert(message, type = "error") {
           if (!alertEl) return;
           alertEl.textContent = message;
-          alertEl.classList.remove("hidden", "auth-alert--success");
-          alertEl.classList.add("auth-alert--error");
+          alertEl.classList.remove("hidden", "auth-alert--success", "auth-alert--error");
+          alertEl.classList.add(
+            type === "success" ? "auth-alert--success" : "auth-alert--error"
+          );
         }
 
         function setLoading(isLoading) {
@@ -578,6 +665,12 @@
             document.getElementById("register-password")?.value || "";
           const confirm =
             document.getElementById("register-confirm")?.value || "";
+          const passwordValidation =
+            MatiSupabaseAuth.validatePassword(password);
+          if (!passwordValidation.ok) {
+            showAlert(passwordValidation.message);
+            return;
+          }
           if (password !== confirm) {
             showAlert("Passwords do not match.");
             return;

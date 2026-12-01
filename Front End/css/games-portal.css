@@ -3096,12 +3096,12 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 35, 31, 0.84) 0%,
-      rgba(8, 35, 31, 0.64) 42%,
-      rgba(8, 35, 31, 0.24) 100%
+      rgba(0, 18, 38, 0.88) 0%,
+      rgba(0, 18, 38, 0.58) 48%,
+      rgba(0, 18, 38, 0.12) 100%
     ),
     url("../assets/data/GALLERY/DJI_0812.jpg") center 48% / cover,
-    #123c35;
+    #001226;
 }
 
 .games-arcade__heading-copy {

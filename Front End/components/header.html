@@ -34,20 +34,6 @@
         --amber: #ffd500;
       }
 
-      /* Scroll progress */
-      .header-scroll-progress {
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 3px;
-        width: 0%;
-        z-index: 20;
-        background: linear-gradient(90deg, #00296b, #00509d, #ffd500);
-        box-shadow: 0 0 12px rgba(0, 80, 157, 0.45);
-        transition: width 0.08s linear;
-        border-radius: 0 2px 2px 0;
-      }
-
       .header-bg {
         position: relative;
         height: 100%;
@@ -875,7 +861,7 @@
         background: rgba(255, 255, 255, 0.98);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
-        box-shadow: 0 24px 56px rgba(12, 26, 20, 0.14);
+        box-shadow: 0 24px 56px rgba(0, 41, 107, 0.14);
         opacity: 0;
         visibility: hidden;
         transform: translateY(0.5rem) scale(0.97);
@@ -925,7 +911,7 @@
           rgba(0, 63, 136, 0.1),
           rgba(0, 80, 157, 0.1)
         );
-        color: var(--forest);
+        color: #00509d;
         transition:
           background 0.2s ease,
           color 0.2s ease;
@@ -937,7 +923,7 @@
           rgba(0, 63, 136, 0.15),
           rgba(0, 80, 157, 0.15)
         );
-        color: var(--forest-dark);
+        color: #00296b;
       }
 
       .site-nav-more__icon svg {
@@ -961,7 +947,7 @@
       }
 
       .site-nav-more__item:hover .site-nav-more__title {
-        color: var(--forest-dark);
+        color: #00296b;
       }
 
       .site-nav-more__subtitle {
@@ -1578,10 +1564,6 @@
         box-shadow: 0 10px 48px rgba(0, 0, 0, 0.45);
       }
 
-      body:not(.visitor-module) .header-scroll-progress {
-        box-shadow: 0 0 14px rgba(212, 175, 55, 0.5);
-      }
-
       body:not(.visitor-module) .site-brand__mark {
         background: rgba(255, 255, 255, 0.06);
         border-color: rgba(255, 255, 255, 0.12);
@@ -1840,7 +1822,7 @@
       }
 
       .settings-control__value {
-        color: var(--forest);
+        color: #00509d;
         font-size: 0.95rem;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -1865,9 +1847,9 @@
         width: 18px;
         height: 18px;
         border-radius: 50%;
-        background: var(--forest);
+        background: #ffd500;
         cursor: pointer;
-        box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
+        box-shadow: 0 2px 6px rgba(0, 41, 107, 0.3);
         transition: transform 0.2s ease;
       }
 
@@ -1879,10 +1861,10 @@
         width: 18px;
         height: 18px;
         border-radius: 50%;
-        background: var(--forest);
+        background: #ffd500;
         cursor: pointer;
         border: none;
-        box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
+        box-shadow: 0 2px 6px rgba(0, 41, 107, 0.3);
       }
 
       select:focus {
@@ -1970,12 +1952,6 @@
   <body class="visitor-module">
     <header class="site-header" id="site-header">
       <div class="header-bg">
-        <div
-          class="header-scroll-progress"
-          id="header-scroll-progress"
-          aria-hidden="true"
-        ></div>
-
         <!-- Removed header scene -->
 
         <div class="site-header__bar">
@@ -2468,9 +2444,6 @@
         const mobileLinksWrap = document.getElementById(
           "site-mobile-nav-links",
         );
-        const scrollProgress = document.getElementById(
-          "header-scroll-progress",
-        );
         const sceneSvg = document.getElementById("header-scene-svg");
         const moreDropdown = document.getElementById("site-nav-more");
         const moreTrigger = moreDropdown?.querySelector(
@@ -2598,15 +2571,6 @@
           () => {
             const y = window.scrollY;
             header.classList.toggle("is-scrolled", y > 12);
-
-            if (scrollProgress) {
-              const docHeight =
-                document.documentElement.scrollHeight - window.innerHeight;
-              scrollProgress.style.width =
-                docHeight > 0
-                  ? `${Math.min((y / docHeight) * 100, 100)}%`
-                  : "0%";
-            }
 
             if (
               sceneSvg &&
