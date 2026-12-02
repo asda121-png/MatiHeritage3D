@@ -1711,6 +1711,15 @@
           interaction-prompt="auto"
           hidden
         ></model-viewer>
+        <iframe
+          id="fullscreen-model-sketchfab"
+          class="heritage-fullscreen__sketchfab"
+          title="Sketchfab 3D model preview"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowfullscreen
+          loading="eager"
+          hidden
+        ></iframe>
         <img
           id="fullscreen-photo"
           class="heritage-fullscreen__photo"
@@ -1932,27 +1941,13 @@
               <div
                 class="admin-site-fields admin-site-fields--grid admin-site-fields--grid--pairs"
               >
-                <div class="admin-field">
-                  <label
-                    class="admin-label"
-                    id="site-location-label"
-                    for="site-location"
-                    >Location</label
-                  >
-                  <input
-                    id="site-location"
-                    class="admin-input"
-                    placeholder="Barangay, address, or area"
-                  />
-                </div>
+                <input type="hidden" id="site-location" />
                 <div class="admin-field">
                   <label class="admin-label" for="site-barangay">Barangay</label>
                   <input
                     id="site-barangay"
-                    class="admin-input admin-input--readonly"
-                    readonly
-                    tabindex="-1"
-                    placeholder="—"
+                    class="admin-input"
+                    placeholder="Enter barangay"
                   />
                 </div>
                 <div class="admin-field" id="site-lng-field">
@@ -2077,22 +2072,6 @@
                 </div>
               </div>
               <div id="site-media-list"></div>
-              <div class="admin-danger-zone" id="site-danger-zone" hidden>
-                <div class="admin-danger-zone__copy">
-                  <h3 class="admin-danger-zone__title">Remove site</h3>
-                  <p class="admin-danger-zone__description">
-                    Permanently remove this built heritage site from the
-                    inventory.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  id="btn-delete-site"
-                  class="admin-btn admin-btn--danger"
-                >
-                  Remove site
-                </button>
-              </div>
             </section>
             </div>
             </div>
@@ -2401,8 +2380,8 @@
                       spellcheck="false"
                     />
                     <p class="admin-hint">
-                      Alternative to uploading a file — use a direct .glb link
-                      or a Sketchfab model link.
+                      Use a direct .glb link or the full Sketchfab model URL
+                      from its address bar (sketchfab.com/3d-models/…).
                     </p>
                   </div>
                 </div>
@@ -2541,14 +2520,6 @@
             </div>
           </div>
           <div class="admin-modal__actions">
-            <button
-              type="button"
-              id="btn-remove-model"
-              class="admin-btn admin-btn--danger admin-btn--sm"
-              hidden
-            >
-              Remove model
-            </button>
             <button
               type="button"
               class="admin-btn admin-btn--ghost"

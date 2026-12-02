@@ -31,7 +31,6 @@
       type="module"
       src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
     ></script>
-    <script src="https://sketchfab.com/viewer-api/v1.12.0/sketchfab-viewer-api.min.js"></script>
     <script>
       tailwind.config = {
         theme: {
@@ -4376,7 +4375,7 @@
                   shadow-intensity="1"
                   exposure="0.65"
                   environment-image="neutral"
-                  loading="eager"
+                  loading="lazy"
                   reveal="auto"
                   interaction-prompt="none"
                 ></model-viewer>
@@ -4384,6 +4383,7 @@
                   id="heritage-site-story-model-sketchfab"
                   class="sketchfab-model-embed sketchfab-model-embed--story"
                   title="Heritage 3D model"
+                  loading="lazy"
                   allow="autoplay; fullscreen; xr-spatial-tracking"
                   allowfullscreen
                   hidden
@@ -4434,32 +4434,6 @@
                     ⓘ
                   </button>
                   <div class="heritage-site-story__model-primary-tools">
-                    <button
-                      type="button"
-                      class="viewer-control-button"
-                      id="heritage-site-story-model-rotate"
-                      aria-label="Pause auto-rotation"
-                      aria-pressed="true"
-                      data-tooltip="Pause auto-rotation"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"
-                        ></path>
-                        <path d="M21 3v5h-5"></path>
-                      </svg>
-                    </button>
                     <button
                       type="button"
                       class="viewer-control-button"
@@ -4725,7 +4699,7 @@
                   shadow-intensity="1"
                   exposure="0.65"
                   environment-image="neutral"
-                  loading="eager"
+                  loading="lazy"
                   reveal="auto"
                   interaction-prompt="none"
                 ></model-viewer>
@@ -4733,6 +4707,7 @@
                   id="heritage-model-sketchfab"
                   class="experience-3d-model sketchfab-model-embed"
                   title="Heritage 3D model"
+                  loading="lazy"
                   allow="autoplay; fullscreen; xr-spatial-tracking"
                   allowfullscreen
                   hidden
@@ -4763,31 +4738,6 @@
                     <path
                       d="M8 11.5 6.7 10.2a1.8 1.8 0 0 0-2.6 2.5l3.7 5.2a5 5 0 0 0 4.1 2.1h.6a5 5 0 0 0 5-5V12a1.75 1.75 0 0 0-3.5 0"
                     ></path>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="auto-rotate-btn viewer-control-button"
-                  id="auto-rotate-btn"
-                  aria-label="Start auto-rotation"
-                  aria-pressed="false"
-                  data-tooltip="Start auto-rotation"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"
-                    ></path>
-                    <path d="M21 3v5h-5"></path>
                   </svg>
                 </button>
                 <button
@@ -5090,32 +5040,6 @@
           <div class="fullscreen-primary-controls">
             <button
               type="button"
-              class="auto-rotate-btn fullscreen-auto-rotate-btn viewer-control-button"
-              id="fullscreen-auto-rotate-btn"
-              aria-label="Start auto-rotation"
-              aria-pressed="false"
-              data-tooltip="Start auto-rotation"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"
-                ></path>
-                <path d="M21 3v5h-5"></path>
-              </svg>
-            </button>
-            <button
-              type="button"
               class="pan-mode-btn fullscreen-pan-mode-btn viewer-control-button"
               id="fullscreen-pan-toggle"
               aria-label="Enable pan mode"
@@ -5251,7 +5175,7 @@
           shadow-intensity="1"
           exposure="0.65"
           environment-image="neutral"
-          loading="eager"
+          loading="lazy"
           reveal="auto"
           interaction-prompt="none"
           hidden
@@ -5260,6 +5184,7 @@
           id="fullscreen-model-sketchfab"
           class="heritage-fullscreen__model sketchfab-model-embed"
           title="Heritage 3D model"
+          loading="lazy"
           allow="autoplay; fullscreen; xr-spatial-tracking"
           allowfullscreen
           hidden
@@ -5389,7 +5314,9 @@
           photos: [],
           heroImage:
             "assets/data/Built Heritage/City Hall/Photographs/Old/2008-10-07 08-37.jpg",
-          available: false,
+          modelSrc:
+            "https://sketchfab.com/3d-models/city-hall-cc7e63e590374df9b61aaa5d5660a271",
+          available: true,
           desc: "The City Hall of Mati is the seat of the City Government of Mati, located along Nazareno Street in Barangay Central, Davao Oriental. As the municipal administrative center, it houses the offices responsible for local governance, public service, and community development. The building and its grounds form part of the city\u2019s civic core, together with the Centennial Park and Pathway of Leaders, serving as a focal point for municipal affairs and heritage in the poblacion.",
           specs: heritageSpecs(
             "City Hall",
@@ -6743,7 +6670,6 @@
               fullscreenModelSketchfab.setAttribute("src", sketchfabSrc);
             }
             fullscreenModelSketchfab.hidden = false;
-            bindSketchfabViewer(fullscreenModelSketchfab);
             hideFullscreenLoading();
           } else {
             heritageFullscreen.classList.remove("is-sketchfab");
@@ -6819,45 +6745,26 @@
 
       function sketchfabEmbedUrl(src) {
         const value = String(src || "").trim();
+        try {
+          const url = new URL(value);
+          if (url.hostname.toLowerCase() === "skfb.ly") {
+            const shortCode = url.pathname.match(/^\/([a-z0-9]+)\/?$/i)?.[1];
+            const shortLinkModelIds = {
+              pQAT6: "cc7e63e590374df9b61aaa5d5660a271",
+              pQCwY: "4f4dea1437964a84b3549a8810cbde7a",
+              pQC8I: "b0afe518dd9b43f486a149ef597e810c",
+              pQCAp: "0c60d865652e48ad999c8bbf56cf6011",
+            };
+            const modelId = shortCode ? shortLinkModelIds[shortCode] : "";
+            return modelId ? `https://sketchfab.com/models/${modelId}/embed` : "";
+          }
+        } catch {
+          return "";
+        }
         const match = value.match(
           /sketchfab\.com\/(?:models|3d-models)\/(?:embed\/)?(?:[^/?#\s]*-)?([a-f0-9]{32})(?:[/?#]|$)/i,
         );
         return match ? `https://sketchfab.com/models/${match[1]}/embed` : "";
-      }
-
-      const sketchfabViewerApis = new Map();
-
-      function bindSketchfabViewer(iframe) {
-        if (
-          !iframe ||
-          typeof window.SketchfabViewerAPI === "undefined" ||
-          sketchfabViewerApis.has(iframe)
-        ) {
-          return;
-        }
-        try {
-          const api = new window.SketchfabViewerAPI(iframe);
-          sketchfabViewerApis.set(iframe, api);
-          api.addEventListener("viewerready", () => {
-            try {
-              api.setAutoRotate?.(autoRotateEnabled);
-            } catch (error) {
-              /* auto-rotate unsupported for this embed */
-            }
-          });
-        } catch (error) {
-          console.warn("Sketchfab viewer API unavailable:", error);
-        }
-      }
-
-      function setSketchfabAutoRotate(enabled) {
-        sketchfabViewerApis.forEach((api) => {
-          try {
-            api.setAutoRotate?.(enabled);
-          } catch (error) {
-            /* ignore */
-          }
-        });
       }
 
       function updateViewer(site, options = {}) {
@@ -6913,7 +6820,6 @@
                 heritageModelSketchfab.setAttribute("src", sketchfabSrc);
               }
               heritageModelSketchfab.hidden = false;
-              bindSketchfabViewer(heritageModelSketchfab);
             }
             modelLoadingOverlay?.setAttribute("hidden", "");
             modelLoadingOverlay?.setAttribute("aria-busy", "false");
@@ -7031,9 +6937,9 @@
       const hasSiteFromQuery = initFromQuery();
       const shouldShowHeritageStory =
         hasSiteFromQuery ||
-        HERITAGE_3D_SITES.some((site) => site.id === "pylon");
+        HERITAGE_3D_SITES.some((site) => site.id === "city-hall");
       if (!hasSiteFromQuery && shouldShowHeritageStory) {
-        activeSiteId = "pylon";
+        activeSiteId = "city-hall";
       }
 
       const sitePicker = document.getElementById("explore-site-select");
@@ -7144,7 +7050,6 @@
         if (!heritageModel) return;
         heritageModel.autoRotate = enabled;
         heritageModel.toggleAttribute("auto-rotate", enabled);
-        setSketchfabAutoRotate(enabled);
         if (fullscreenModel) fullscreenModel.autoRotate = enabled;
         if (heritageStoryModel) {
           heritageStoryModel.autoRotate = heritageStoryModelAutoRotate;
@@ -7270,18 +7175,8 @@
         }
       });
 
-      // Set initial state for auto-rotate button when model is loaded
       const model = document.getElementById("heritage-model");
-      if (model && autoRotateBtn) {
-        // Set initial state
-        autoRotateEnabled = model.autoRotate;
-        updateAutoRotateButton(autoRotateBtn, autoRotateEnabled);
-
-        // Keep the button state synchronized with model-viewer.
-        model.addEventListener("change", () => {
-          updateAutoRotateButton(autoRotateBtn, model.autoRotate);
-        });
-
+      if (model) {
         // Adjust camera orbit for mobile devices
         function adjustCameraForMobile() {
           if (window.innerWidth <= 768) {
@@ -8482,7 +8377,7 @@
       (async function bootExplore() {
         const fallbackSite =
           getActiveSite() ||
-          HERITAGE_3D_SITES.find((site) => site.id === "pylon");
+          HERITAGE_3D_SITES.find((site) => site.id === "city-hall");
         if (fallbackSite && shouldShowHeritageStory) {
           renderHeritageSiteStory(fallbackSite);
         }

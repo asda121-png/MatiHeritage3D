@@ -3877,33 +3877,12 @@
   border-style: solid;
 }
 
-.admin-modal--model-upload #btn-remove-model {
-  color: #9a4949;
-  background: #fff;
-  border: 1px solid #e5caca;
-}
-
-.admin-modal--model-upload #btn-remove-model:hover {
-  color: #843c3c;
-  background: #fff8f8;
-  border-color: #d9b1b1;
-}
-
-.admin-modal--model-upload #btn-remove-model:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
 .admin-modal--model-upload .admin-modal__actions {
   justify-content: flex-end;
   margin: 0.65rem 0 0;
   padding: 0.85rem 1.25rem 1rem;
   background: #fbfcfb;
   border-top: 1px solid #edf1ef;
-}
-
-.admin-modal--model-upload .admin-modal__actions #btn-remove-model {
-  margin-right: auto;
 }
 
 .admin-modal--model-upload #btn-save-media {
@@ -5621,6 +5600,14 @@
     linear-gradient(135deg, #202c38, #3a3027);
 }
 
+.admin-heritage-card__sketchfab {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #101418;
+}
+
 .admin-heritage-card__model::part(default-progress-bar) {
   display: none;
 }
@@ -5939,6 +5926,11 @@ body.heritage-fullscreen-open {
   background: transparent;
 }
 
+#model-viewer-modal:has(#fullscreen-model-sketchfab:not([hidden]))
+  .heritage-fullscreen__top {
+  right: clamp(3rem, 4vw, 4rem);
+}
+
 .heritage-fullscreen__eyebrow {
   margin: 0 0 0.16rem;
   font-size: 0.496rem;
@@ -5981,6 +5973,18 @@ body.heritage-fullscreen-open {
 
 .heritage-fullscreen__model::part(default-progress-bar) {
   display: none;
+}
+
+.heritage-fullscreen__sketchfab {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #101418;
+}
+
+.heritage-fullscreen__sketchfab[hidden] {
+  display: none !important;
 }
 
 .heritage-fullscreen__photo {
@@ -6373,7 +6377,6 @@ body.heritage-fullscreen-open {
   color: #00296b;
 }
 
-/* Open menu must stack above sibling items' menus but stay below sticky header/tabs */
 .admin-media-list__menu:has(.admin-media-list__menu-panel:not([hidden])) {
   z-index: 15;
 }
@@ -8682,6 +8685,13 @@ html:has(#view-gallery:not([hidden])) .admin-body {
 .admin-media-library__icon svg {
   width: 100%;
   height: 100%;
+}
+
+.heritage-fullscreen__sketchfab {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #101418;
 }
 
 .admin-media-library__empty {

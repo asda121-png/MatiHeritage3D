@@ -396,6 +396,12 @@ const MatiAdminStore = (() => {
   }
 
   function resolveCoords(site) {
+    const coordinateOverride =
+      typeof HERITAGE_COORDINATE_OVERRIDES !== "undefined"
+        ? HERITAGE_COORDINATE_OVERRIDES[site.id]
+        : null;
+    if (coordinateOverride) return { ...coordinateOverride };
+
     const lat = parseCoord(site.lat);
     const lng = parseCoord(site.lng);
     if (lat !== null && lng !== null) return { lat, lng };

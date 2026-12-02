@@ -666,6 +666,7 @@ let mediaFormSnapshot = null;
     "#site-category",
     "#site-heritage-type",
     "#site-ownership",
+    "#site-barangay",
     "#site-location",
     "#site-lat",
     "#site-lng",
@@ -882,7 +883,7 @@ let mediaFormSnapshot = null;
             "#site-name",
             "#site-heritage-type",
             "#site-ownership",
-            "#site-location",
+            "#site-barangay",
             "#site-lat",
             "#site-lng",
             "#site-desc",
@@ -891,7 +892,7 @@ let mediaFormSnapshot = null;
           ? [
               "#site-name",
               "#site-heritage-type",
-              "#site-location",
+              "#site-barangay",
               "#site-lat",
               "#site-lng",
               "#site-desc",
@@ -900,16 +901,16 @@ let mediaFormSnapshot = null;
             ? [
                 "#site-name",
                 "#site-heritage-type",
-                "#site-location",
+                "#site-barangay",
                 "#site-desc",
               ]
-            : ["#site-name", "#site-location", "#site-desc"],
+            : ["#site-name", "#site-barangay", "#site-desc"],
     );
     [
       "#site-name",
       "#site-heritage-type",
       "#site-ownership",
-      "#site-location",
+      "#site-barangay",
       "#site-lat",
       "#site-lng",
       "#site-desc",
@@ -969,24 +970,11 @@ let mediaFormSnapshot = null;
 
     syncSiteMediaControls();
     syncMapPickMode();
-    syncBuiltDeleteUi();
   }
 
   function syncBuiltMediaPicker() {
     const builtActions = $("#site-media-actions-built");
     if (builtActions) builtActions.remove();
-  }
-
-  function syncBuiltDeleteUi() {
-    const isBuilt = isBuiltHeritageForm();
-    const siteId = $("#site-id")?.value?.trim();
-    const hasSavedSite =
-      Boolean(siteId) && !MatiAdminStore.isDraftSiteId?.(siteId);
-    const dangerZone = $("#site-danger-zone");
-    if (dangerZone) {
-      dangerZone.hidden =
-        !isBuilt || !hasSavedSite || Boolean(activeMediaBrowser);
-    }
   }
 
   function categoryMediaTypes(cat) {
@@ -1016,6 +1004,30 @@ let mediaFormSnapshot = null;
     return modelMedia?.src || "";
   }
 
+  function sketchfabEmbedUrl(src) {
+    try {
+      const url = new URL(String(src || "").trim());
+      if (url.hostname.toLowerCase() === "skfb.ly") {
+        const shortCode = url.pathname.match(/^\/([a-z0-9]+)\/?$/i)?.[1];
+        const shortLinkModelIds = {
+          pQAT6: "cc7e63e590374df9b61aaa5d5660a271",
+          pQCwY: "4f4dea1437964a84b3549a8810cbde7a",
+          pQC8I: "b0afe518dd9b43f486a149ef597e810c",
+          pQCAp: "0c60d865652e48ad999c8bbf56cf6011",
+        };
+        const modelId = shortCode ? shortLinkModelIds[shortCode] : "";
+        return modelId ? `https://sketchfab.com/models/${modelId}/embed` : "";
+      }
+      if (!/(^|\.)sketchfab\.com$/i.test(url.hostname)) return "";
+      const match = url.pathname.match(
+        /^\/(?:models|3d-models)\/(?:embed\/)?(?:[^/]+-)?([a-f0-9]{32})(?:\/embed)?\/?$/i,
+      );
+      return match ? `https://sketchfab.com/models/${match[1]}/embed` : "";
+    } catch {
+      return "";
+    }
+  }
+
   function modelFilename(modelSrc) {
     if (!modelSrc) return "";
     const path = String(modelSrc).split(/[?#]/, 1)[0];
@@ -1025,6 +1037,12 @@ let mediaFormSnapshot = null;
     } catch {
       return filename;
     }
+  }
+
+  function modelDisplayName(site, modelSrc) {
+    return sketchfabEmbedUrl(modelSrc)
+      ? site?.name || "Sketchfab 3D model"
+      : modelFilename(modelSrc);
   }
 
   async function isValidGlbFile(file) {
@@ -1080,6 +1098,7 @@ let mediaFormSnapshot = null;
     modelViewerRequest += 1;
     const modal = $("#model-viewer-modal");
     const fullscreenModel = $("#fullscreen-model");
+    const fullscreenSketchfab = $("#fullscreen-model-sketchfab");
     const fullscreenPhoto = $("#fullscreen-photo");
     const fullscreenLoading = $("#fullscreen-loading");
 
@@ -1089,6 +1108,10 @@ let mediaFormSnapshot = null;
     if (fullscreenModel) {
       fullscreenModel.hidden = true;
       fullscreenModel.autoRotate = false;
+    }
+    if (fullscreenSketchfab) {
+      fullscreenSketchfab.hidden = true;
+      fullscreenSketchfab.removeAttribute("src");
     }
     if (modal) {
       modal.hidden = true;
@@ -1114,9 +1137,31 @@ let mediaFormSnapshot = null;
 
     const modal = $("#model-viewer-modal");
     const fullscreenModel = $("#fullscreen-model");
+    const fullscreenSketchfab = $("#fullscreen-model-sketchfab");
     const fullscreenPhoto = $("#fullscreen-photo");
     const fullscreenLoading = $("#fullscreen-loading");
     if (!modal || !fullscreenModel) return;
+
+    const sketchfabSrc = sketchfabEmbedUrl(modelPath);
+    if (sketchfabSrc && fullscreenSketchfab) {
+      modal.hidden = false;
+      modal.removeAttribute("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("heritage-fullscreen-open");
+      fullscreenModel.hidden = true;
+      fullscreenModel.setAttribute("hidden", "");
+      fullscreenPhoto.hidden = true;
+      fullscreenPhoto.setAttribute("hidden", "");
+      fullscreenSketchfab.title = `${site.name} Sketchfab 3D model`;
+      fullscreenSketchfab.hidden = false;
+      fullscreenSketchfab.setAttribute("src", sketchfabSrc);
+      hideFullscreenLoading();
+      return;
+    }
+    if (fullscreenSketchfab) {
+      fullscreenSketchfab.hidden = true;
+      fullscreenSketchfab.removeAttribute("src");
+    }
 
     const src = await resolveModelViewerSrc(modelPath);
     if (requestId !== modelViewerRequest) return;
@@ -1492,20 +1537,14 @@ let mediaFormSnapshot = null;
       showEdit && !m.linked
         ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`
         : "";
-    const removeBtn = !m.linked
-      ? `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`
+    const actionsMenu = editBtn
+      ? `<div class="admin-media-list__menu">
+          <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
+          </button>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+        </div>`
       : "";
-    const actionsMenu =
-      editBtn || removeBtn
-        ? `<div class="admin-media-list__menu">
-            <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
-            </button>
-            <div class="admin-media-list__menu-panel" hidden>
-              ${editBtn}${removeBtn}
-            </div>
-          </div>`
-        : "";
     const viewerAttributes =
       viewerIndex == null
         ? ""
@@ -1826,7 +1865,7 @@ let mediaFormSnapshot = null;
   function renderModelCard(site) {
     const modelSrc = getSiteModelSource(site);
     if (modelSrc) {
-      const filename = modelFilename(modelSrc);
+      const displayName = modelDisplayName(site, modelSrc);
 
       return `
         <div class="admin-model-card admin-model-card--filled">
@@ -1837,7 +1876,7 @@ let mediaFormSnapshot = null;
           </div>
           <div class="admin-model-card__meta">
             <h5 class="admin-model-card__title">3D Model Uploaded</h5>
-            <p class="admin-model-card__filename">${escapeHtml(filename)}</p>
+            <p class="admin-model-card__filename">${escapeHtml(displayName)}</p>
           </div>
         </div>
       `;
@@ -2075,7 +2114,6 @@ let mediaFormSnapshot = null;
     const currentModelSection = $("#media-current-model-section");
     const currentModelPanel = $("#media-current-model");
     const currentModelName = $("#media-current-model-name");
-    const removeModelButton = $("#btn-remove-model");
     const chooseModelButton = $("#btn-choose-model-file");
     const clearModelFileButton = $("#btn-clear-model-file");
     const selectedModelPanel = $("#media-selected-model");
@@ -2282,16 +2320,7 @@ let mediaFormSnapshot = null;
     }
     if (currentModelPanel) currentModelPanel.hidden = false;
     if (currentModelName) {
-      currentModelName.textContent = modelFilename(currentModelSrc);
-    }
-    if (removeModelButton) {
-      removeModelButton.hidden = !hasCurrentModel;
-      removeModelButton.disabled =
-        !hasCurrentModel ||
-        modelFileValidationInProgress ||
-        modelSubmitInProgress ||
-        modelReplaceConfirmationInProgress ||
-        modelUploadInProgress;
+      currentModelName.textContent = modelDisplayName(site, currentModelSrc);
     }
     if (chooseModelButton) {
       chooseModelButton.disabled =
@@ -2683,8 +2712,22 @@ let mediaFormSnapshot = null;
   function syncSiteBarangayPreview() {
     const location = $("#site-location")?.value || "";
     const match = location.match(/barangay\s+([^,]+)/i);
+    const siteId = $("#site-id")?.value?.trim();
+    const mapSite =
+      typeof HERITAGE_MAP_SITES !== "undefined"
+        ? HERITAGE_MAP_SITES.find((site) => site.id === siteId)
+        : null;
     const field = $("#site-barangay");
-    if (field) field.value = match ? match[1].trim() : "";
+    if (field) {
+      field.value =
+        match?.[1].trim() || mapSite?.barangay || location.trim();
+    }
+  }
+
+  function syncSiteLocationFromBarangay() {
+    const barangay = $("#site-barangay")?.value.trim() || "";
+    const location = $("#site-location");
+    if (location) location.value = barangay ? `Barangay ${barangay}` : "";
   }
 
   function syncSiteCategoryUi() {
@@ -4145,6 +4188,24 @@ let mediaFormSnapshot = null;
     if (poster) poster.remove();
     if (placeholder) placeholder.remove();
 
+    const sketchfabSrc = sketchfabEmbedUrl(src);
+    if (sketchfabSrc) {
+      const frame = document.createElement("iframe");
+      frame.className = "admin-heritage-card__sketchfab";
+      frame.src = sketchfabSrc;
+      frame.title = `${title} Sketchfab 3D model`;
+      frame.allow = "autoplay; fullscreen; xr-spatial-tracking";
+      frame.allowFullscreen = true;
+      frame.loading = "lazy";
+      frame.addEventListener(
+        "load",
+        () => loadingOverlay?.setAttribute("hidden", ""),
+        { once: true },
+      );
+      slot.appendChild(frame);
+      return;
+    }
+
     const viewer = document.createElement("model-viewer");
     viewer.className = "admin-heritage-card__model";
     viewer.setAttribute("src", src);
@@ -4483,7 +4544,6 @@ let mediaFormSnapshot = null;
     mediaBrowserSuggestIndex = -1;
     mediaBrowserVisible = MEDIA_BROWSER_PAGE;
     renderSiteMediaList(siteId);
-    syncBuiltDeleteUi();
   }
 
   function closeInlineMediaBrowser() {
@@ -4493,7 +4553,6 @@ let mediaFormSnapshot = null;
     mediaBrowserSearch = "";
     mediaBrowserSuggestOpen = false;
     mediaBrowserSuggestIndex = -1;
-    syncBuiltDeleteUi();
     const siteId = $("#site-id")?.value?.trim();
     if (siteId) renderSiteMediaList(siteId);
     syncHeaderSaveButton();
@@ -4523,8 +4582,6 @@ let mediaFormSnapshot = null;
       : `<span class="admin-video-list__thumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`;
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
-    const removeBtn =
-      `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -4547,7 +4604,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
         </div>
       </li>`;
   }
@@ -4591,8 +4648,6 @@ let mediaFormSnapshot = null;
     const src = m.src ? adminMediaUrl(m.src) : "";
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
-    const removeBtn =
-      `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -4627,7 +4682,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
         </div>
       </li>`;
   }
@@ -4664,6 +4719,12 @@ let mediaFormSnapshot = null;
     const isVideo = type === "video";
     const isAudio = type === "audio";
     const isListMedia = isVideo || isAudio;
+    const hasTitleSearch = isListMedia || type === "photo";
+    const searchLabel = isVideo
+      ? "videos"
+      : isAudio
+        ? "audio recordings"
+        : "photographs";
     const rows = visible
       .map((item) => {
         const pos = viewable.indexOf(item);
@@ -4686,7 +4747,7 @@ let mediaFormSnapshot = null;
       : `admin-media-list admin-media-list--gallery admin-media-list--gallery-${
           type === "audio" ? "audio" : type === "video" ? "video" : "photo"
         }`;
-    const showSuggest = isListMedia && mediaBrowserSuggestOpen && query;
+    const showSuggest = hasTitleSearch && mediaBrowserSuggestOpen && query;
     const suggestItems = showSuggest
       ? mediaSearchSuggestions(all, query)
       : [];
@@ -4698,9 +4759,9 @@ let mediaFormSnapshot = null;
           </button>
           <div class="admin-media-inline__head-actions">
             ${
-              isListMedia
+              hasTitleSearch
                 ? `<div class="admin-search">
-                    <input id="media-browser-search" class="admin-input admin-input--sm" type="search" placeholder="Search ${isVideo ? "videos" : "audio"} by title…" value="${escapeAttr(mediaBrowserSearch)}" aria-label="Search ${isVideo ? "videos" : "audio"} by title" autocomplete="off" role="combobox" aria-expanded="${showSuggest ? "true" : "false"}" />
+                    <input id="media-browser-search" class="admin-input admin-input--sm" type="search" placeholder="Search ${searchLabel} by title…" value="${escapeAttr(mediaBrowserSearch)}" aria-label="Search ${searchLabel} by title" autocomplete="off" role="combobox" aria-expanded="${showSuggest ? "true" : "false"}" />
                     ${
                       showSuggest
                         ? `<div class="admin-search__dropdown" role="listbox">
@@ -4712,7 +4773,7 @@ let mediaFormSnapshot = null;
                                         `<button type="button" class="admin-search__suggestion${i === mediaBrowserSuggestIndex ? " is-active" : ""}" role="option" data-suggestion-title="${escapeAttr(title)}">${highlightSearchMatch(title, query)}</button>`,
                                     )
                                     .join("")
-                                : `<p class="admin-search__empty">No matching ${isVideo ? "videos" : "audio"} found</p>`
+                                : `<p class="admin-search__empty">No matching ${searchLabel} found</p>`
                             }
                           </div>`
                         : ""
@@ -5428,7 +5489,11 @@ let mediaFormSnapshot = null;
         category === "built"
           ? $("#site-ownership").value.trim()
           : existing?.ownership || "",
-      location: $("#site-location").value,
+      location:
+        $("#site-location").value ||
+        ($("#site-barangay").value.trim()
+          ? `Barangay ${$("#site-barangay").value.trim()}`
+          : ""),
       lat: latValue,
       lng: lngValue,
       cover: existing?.cover || "",
@@ -5473,7 +5538,7 @@ let mediaFormSnapshot = null;
       ...(category === "natural" || category === "intangible"
         ? [["#site-heritage-type", "heritage type"]]
         : []),
-      ["#site-location", "location"],
+      ["#site-barangay", "barangay"],
       ...(category === "built" || category === "natural"
         ? [
             ["#site-lat", "latitude"],
@@ -5827,85 +5892,6 @@ let mediaFormSnapshot = null;
     return modelSrc;
   }
 
-  async function removeCurrentModel() {
-    if (
-      modelFileValidationInProgress ||
-      modelSubmitInProgress ||
-      modelReplaceConfirmationInProgress ||
-      modelUploadInProgress
-    ) {
-      return;
-    }
-    const siteId = $("#media-site-id")?.value || editingSiteId;
-    const site = siteId ? MatiAdminStore.getSiteById(siteId) : null;
-    const modelSrc = getSiteModelSource(site);
-    if (!site || !modelSrc) {
-      showToast("Could not find the 3D model to remove.");
-      return;
-    }
-
-    const confirmed = await confirmAction({
-      title: "Remove 3D model?",
-      message: `Remove the 3D model from ${site.name}? Visitors will no longer be able to preview it.`,
-      confirmLabel: "Remove model",
-      variant: "large",
-    });
-    if (!confirmed) return;
-
-    const removeButton = $("#btn-remove-model");
-    const saveButton = $("#btn-save-media");
-    if (removeButton) removeButton.disabled = true;
-    if (saveButton) saveButton.disabled = true;
-
-    try {
-      const savedSite = await MatiAdminStore.saveSite({
-        ...site,
-        modelSrc: "",
-      });
-      if (!syncOk(savedSite)) {
-        showToast(
-          syncFailedMessage(savedSite, "Could not remove the 3D model."),
-        );
-        return;
-      }
-
-      const legacyModel = MatiAdminStore.getSiteMedia(siteId).find(
-        (item) => item.type === "model3d",
-      );
-      let storageCleanupFailed = false;
-      if (legacyModel) {
-        try {
-          await MatiAdminStore.deleteMedia(legacyModel.id);
-        } catch (error) {
-          storageCleanupFailed = true;
-          console.error("Could not remove legacy 3D model record:", error);
-        }
-      }
-
-      try {
-        await removeStoredModelObject(siteId, modelSrc);
-      } catch (error) {
-        storageCleanupFailed = true;
-        console.error("Could not remove stored 3D model file:", error);
-      }
-
-      closeMediaModal();
-      refreshSiteViews(siteId);
-      if ($("#site-modal") && !$("#site-modal").hidden) {
-        syncSiteFormSubmitLabel(siteId);
-      }
-      showToast(storageCleanupFailed
-        ? "Model removed from the heritage record, but its old record or stored file could not be deleted."
-        : "3D model removed.");
-    } catch (error) {
-      console.error("Could not remove 3D model:", error);
-      showToast(error?.message || "Could not remove the 3D model.");
-    } finally {
-      if (removeButton) removeButton.disabled = false;
-      if (saveButton) updateMediaFormUi();
-    }
-  }
-
   function isValidMediaDate(value) {
     const raw = String(value || "").trim();
     if (/^\d{4}$/.test(raw)) return true;
@@ -6082,6 +6068,15 @@ let mediaFormSnapshot = null;
     if (type === "model3d" && modelUrl) {
       if (!/^https?:\/\//i.test(modelUrl)) {
         showToast("Enter a valid http(s) model link.");
+        return;
+      }
+      if (
+        !sketchfabEmbedUrl(modelUrl) &&
+        !/\.glb(?:$|[?#])/i.test(modelUrl)
+      ) {
+        showToast(
+          "Use a direct .glb link or full Sketchfab model URL. For an unsupported skfb.ly short link, open it and copy the full sketchfab.com model URL.",
+        );
         return;
       }
       const previousModelSrc = getSiteModelSource(site);
@@ -8051,7 +8046,10 @@ let reportLeaderboardChart = null;
     $("#site-lat")?.addEventListener("input", syncMapPickMode);
     $("#site-lng")?.addEventListener("input", syncMapPickMode);
     $("#site-category-select")?.addEventListener("change", syncSiteCategoryUi);
-    $("#site-location")?.addEventListener("input", syncSiteBarangayPreview);
+    $("#site-barangay")?.addEventListener(
+      "input",
+      syncSiteLocationFromBarangay,
+    );
     $("#site-name")?.addEventListener("input", () => {
       if ($("#site-modal") && !$("#site-modal").hidden) {
         syncSiteMediaControls();
@@ -8079,21 +8077,16 @@ let reportLeaderboardChart = null;
 
     const mediaDateInput = $("#media-date");
     mediaDateInput?.addEventListener("input", () => {
-      if (/^\d{4}\s*s$/i.test(mediaDateInput.value.trim())) {
-        mediaDateInput.classList.remove("admin-input--invalid");
-        return;
-      }
-      const digits = mediaDateInput.value.replace(/\D/g, "").slice(0, 8);
-      let formatted;
-      if (digits.length <= 4) {
-        formatted = digits;
-      } else if (digits.length <= 6) {
-        formatted = `${digits.slice(0, 4)}-${digits.slice(4)}`;
-      } else {
-        formatted = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
-      }
-      if (formatted !== mediaDateInput.value) {
-        mediaDateInput.value = formatted;
+      const raw = mediaDateInput.value.trim();
+      mediaDateInput.classList.toggle(
+        "admin-input--invalid",
+        Boolean(raw) && !isValidMediaDate(raw),
+      );
+    });
+    mediaDateInput?.addEventListener("blur", () => {
+      const digits = mediaDateInput.value.replace(/\D/g, "");
+      if (/^\d{8}$/.test(digits)) {
+        mediaDateInput.value = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
       }
       const raw = mediaDateInput.value.trim();
       mediaDateInput.classList.toggle(
@@ -8641,20 +8634,6 @@ let reportLeaderboardChart = null;
       }
     });
 
-    document.addEventListener(
-      "scroll",
-      () => {
-        $$(".admin-media-list__menu-panel:not([hidden])").forEach((panel) => {
-          panel.hidden = true;
-          panel
-            .closest(".admin-media-list__menu")
-            ?.querySelector(".admin-media-list__menu-trigger")
-            ?.setAttribute("aria-expanded", "false");
-        });
-      },
-      true,
-    );
-
     $("#btn-add-site")?.addEventListener("click", () => openSiteModal(null));
 
     $("#site-form")?.addEventListener("submit", saveSiteForm);
@@ -8686,36 +8665,6 @@ let reportLeaderboardChart = null;
         e.preventDefault();
       }
     });
-    $("#btn-remove-model")?.addEventListener("click", () => {
-      void removeCurrentModel();
-    });
-
-    $("#btn-delete-site")?.addEventListener("click", async () => {
-      const id = $("#site-id")?.value?.trim();
-      if (!id || !isBuiltHeritageForm()) return;
-
-      const site = MatiAdminStore.getSiteById(id);
-      const confirmed = await showRemoveConfirmation(site?.name || "this site");
-      if (!confirmed) return;
-
-      try {
-        const result = await runSiteRemovalStatus(
-          site?.name || "Heritage site",
-          () => MatiAdminStore.deleteSite(id),
-        );
-        if (!result?.ok) {
-          showToast("Could not remove the heritage record from Supabase.");
-          return;
-        }
-        closeAllModals();
-        renderHeritage();
-        void renderDashboard();
-        renderLocation();
-      } catch (error) {
-        showToast(error?.message || "Could not delete site.");
-      }
-    });
-
     $("#admin-confirm-cancel")?.addEventListener("click", () => {
       closeConfirmModal(false);
     });

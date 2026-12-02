@@ -65,8 +65,7 @@
 
       /* Reset for gallery section to ensure full height */
       .gallery-cinematic,
-      .gallery-scene,
-      .gallery-scene--opening {
+      .gallery-scene:not(.gallery-scene--opening) {
         margin: 0 !important;
         padding-top: 0 !important;
         padding-bottom: 0 !important;
@@ -165,6 +164,20 @@
           transparent 55%
         );
         pointer-events: none;
+      }
+
+      .gallery-scene--opening .gallery-scene-eyebrow {
+        color: var(--forest);
+        text-shadow: none;
+      }
+
+      .gallery-scene--opening .gallery-scene-title {
+        color: var(--forest-dark);
+        text-shadow: none;
+      }
+
+      .gallery-scene--opening .gallery-green-background {
+        display: none;
       }
 
       .map-hero-bridge__line {
@@ -2938,8 +2951,8 @@
       .heritage-card-built:hover {
         box-shadow:
           0 40px 80px rgba(0, 0, 0, 0.28),
-          0 0 0 1px rgba(127, 166, 224, 0.35),
-          0 0 48px rgba(0, 80, 157, 0.15);
+          0 0 0 1px rgba(85, 133, 125, 0.35),
+          0 0 48px rgba(27, 91, 77, 0.14);
       }
 
       .heritage-card-intangible:hover {
@@ -2952,8 +2965,8 @@
       .heritage-card-natural:hover {
         box-shadow:
           0 40px 80px rgba(0, 0, 0, 0.28),
-          0 0 0 1px rgba(127, 166, 224, 0.4),
-          0 0 48px rgba(0, 80, 157, 0.18);
+          0 0 0 1px rgba(85, 133, 125, 0.4),
+          0 0 48px rgba(27, 91, 77, 0.16);
       }
 
       .heritage-card:hover {
@@ -2982,9 +2995,9 @@
         inset: 0;
         background: linear-gradient(
           to top,
-          rgba(0, 41, 107, 0.95) 0%,
-          rgba(0, 41, 107, 0.4) 45%,
-          transparent 70%
+          rgba(16, 41, 48, 0.94) 0%,
+          rgba(16, 41, 48, 0.42) 45%,
+          transparent 72%
         );
         transition: background 0.4s ease;
       }
@@ -2992,8 +3005,8 @@
       .heritage-card:hover .heritage-card-overlay {
         background: linear-gradient(
           to top,
-          rgba(0, 41, 107, 0.98) 0%,
-          rgba(0, 80, 157, 0.35) 50%,
+          rgba(13, 48, 46, 0.96) 0%,
+          rgba(26, 82, 68, 0.32) 50%,
           transparent 75%
         );
       }
@@ -3023,8 +3036,8 @@
       }
 
       .heritage-tag-built {
-        background: rgba(0, 80, 157, 0.22);
-        border-color: rgba(127, 166, 224, 0.45);
+        background: rgba(24, 76, 77, 0.38);
+        border-color: rgba(218, 234, 224, 0.46);
       }
 
       .heritage-tag-intangible {
@@ -3033,8 +3046,8 @@
       }
 
       .heritage-tag-natural {
-        background: rgba(0, 80, 157, 0.22);
-        border-color: rgba(127, 166, 224, 0.45);
+        background: rgba(24, 76, 77, 0.38);
+        border-color: rgba(218, 234, 224, 0.46);
       }
 
       .heritage-count {
@@ -3048,7 +3061,7 @@
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        background: rgba(0, 41, 107, 0.55);
+        background: rgba(16, 41, 48, 0.68);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.18);
         color: rgba(255, 255, 255, 0.92);
@@ -3122,29 +3135,61 @@
       .section-heritage {
         position: relative;
         padding: 7rem 1.5rem;
-        background: linear-gradient(
-          165deg,
-          #001226 0%,
-          #0d1f3c 55%,
-          #001226 100%
-        );
+        background:
+          radial-gradient(
+            ellipse at 12% 0%,
+            rgba(4, 120, 87, 0.07),
+            transparent 38%
+          ),
+          linear-gradient(145deg, #fbfaf6 0%, #f1ede3 100%);
         overflow: hidden;
       }
 
+      .heritage-section-grid {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .heritage-section-grid svg {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+      }
+
+      .heritage-section-grid path {
+        fill: none;
+        stroke: rgba(27, 74, 86, 0.11);
+        stroke-width: 1.2;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .heritage-section-grid .heritage-section-grid__green {
+        stroke: rgba(4, 120, 87, 0.09);
+      }
+
+      .heritage-section-grid circle {
+        fill: #b6924c;
+        opacity: 0.55;
+      }
+
       .section-heritage .section-label {
-        color: var(--amber-light);
+        color: #80632c;
       }
 
       .section-heritage .section-label::before {
-        display: none;
+        display: block;
+        background: linear-gradient(90deg, #17684d, #b6924c);
       }
 
       .section-heritage .section-title {
-        color: white;
+        color: #18364a;
       }
 
       .section-heritage .section-subtitle {
-        color: rgba(220, 232, 246, 0.72);
+        color: #58666b;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -3975,67 +4020,34 @@
         padding: 0;
       }
 
-      /* Video Background */
-      .gallery-video-background {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        z-index: 0;
-      }
-
-      .gallery-video {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        min-width: 100%;
-        min-height: 100%;
-        width: auto;
-        height: auto;
-        transform: translate(-50%, -50%);
-        object-fit: cover;
-        transition: opacity 0.5s ease-in-out;
-      }
-
-      .gallery-video-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.1);
-        z-index: 1;
-      }
-
-      /* Video Pause Button */
-      .gallery-video-pause-btn {
-        position: absolute;
-        bottom: 2rem;
-        right: 2rem;
-        width: 4rem;
-        height: 4rem;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.7);
-        backdrop-filter: blur(10px);
-        border: 2px solid rgba(255, 255, 255, 0.6);
+      .gallery-featured-video {
+        position: relative;
+        width: min(100%, 72rem);
+        margin: clamp(1.75rem, 3vw, 2.75rem) auto 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer;
-        z-index: 50;
-        transition: all 0.3s ease;
-        color: white;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        pointer-events: auto;
+        z-index: 8;
+        padding: 0.55rem;
+        border: 1px solid rgba(0, 41, 107, 0.1);
+        border-radius: 1.15rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 1.5rem 4rem rgba(0, 41, 107, 0.14);
       }
 
-      .gallery-video-pause-btn:hover {
-        background: rgba(0, 0, 0, 0.85);
-        transform: scale(1.1);
-        border-color: rgba(255, 255, 255, 0.9);
+      .gallery-featured-video__frame {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background: #000;
       }
 
-      .gallery-video-pause-btn svg {
-        width: 1.5rem;
-        height: 1.5rem;
+      .gallery-featured-video__frame iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
       }
 
       /* Premium Cinematic Overlay */
@@ -4134,18 +4146,100 @@
       }
 
       .gallery-scene--opening {
-        height: 115vh;
-        min-height: 115vh;
-        max-height: 115vh;
-        padding: 0 2rem;
-        text-align: left;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        padding: clamp(4rem, 7vw, 6.5rem) clamp(1.25rem, 4vw, 3rem)
+          clamp(3rem, 5vw, 4.5rem);
+        text-align: center;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
+        justify-content: flex-start;
+        align-items: center;
         overflow: hidden;
-        background: transparent;
+        background: #fbfaf7;
         margin: 0;
+      }
+
+      .gallery-scene--opening::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 18rem 12rem at 7% 42%,
+            transparent 71%,
+            rgba(27, 74, 86, 0.085) 71.4%,
+            transparent 72.1%,
+            transparent 78%,
+            rgba(4, 120, 87, 0.07) 78.4%,
+            transparent 79.1%
+          ),
+          radial-gradient(
+            ellipse 20rem 14rem at 95% 70%,
+            transparent 69%,
+            rgba(27, 74, 86, 0.08) 69.4%,
+            transparent 70.1%,
+            transparent 77%,
+            rgba(4, 120, 87, 0.06) 77.4%,
+            transparent 78.1%
+          ),
+          radial-gradient(
+            circle at 10% 22%,
+            rgba(182, 146, 76, 0.45) 0 2px,
+            transparent 2.5px
+          ),
+          radial-gradient(
+            circle at 91% 81%,
+            rgba(182, 146, 76, 0.35) 0 2px,
+            transparent 2.5px
+          );
+      }
+
+      .gallery-scene--opening .gallery-scene-content {
+        position: relative;
+        top: auto;
+        right: auto;
+        left: auto;
+        width: min(100%, 72rem);
+        height: auto;
+        max-width: 100%;
+        max-height: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        overflow: visible;
+        padding: 0;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .gallery-scene--opening .gallery-scene-eyebrow {
+        margin: 0 0 0.75rem;
+        color: #b68b1a;
+        font-size: 0.72rem;
+        letter-spacing: 0.28em;
+        text-shadow: none;
+      }
+
+      .gallery-scene--opening .gallery-scene-title {
+        max-width: 100%;
+        margin: 0;
+        color: var(--forest-dark);
+        font-size: clamp(2.4rem, 4.4vw, 4.25rem);
+        line-height: 1.04;
+        text-shadow: none;
+      }
+
+      .gallery-scene--opening .gallery-scene-title::after {
+        content: "";
+        display: block;
+        width: 3.5rem;
+        height: 2px;
+        margin: 1rem auto 0;
+        background: #e5d38c;
       }
 
       .gallery-scene--photo,
@@ -4651,24 +4745,18 @@
 
       @media (max-width: 1024px) {
         .gallery-scene--opening {
-          height: 115vh;
-          min-height: 115vh;
-          max-height: 115vh;
-          padding: 0 1.5rem;
-          overflow: hidden;
-          background: transparent;
-          text-align: left;
-          align-items: flex-start;
+          padding: 4.5rem 1.5rem 3.5rem;
         }
 
         .gallery-scene-content {
+          max-width: 58%;
           gap: 1.5rem;
           height: 100%;
           max-height: 100%;
           overflow: hidden;
           align-items: flex-start;
-          justify-content: flex-end;
-          padding-bottom: 3rem;
+          justify-content: center;
+          padding-bottom: 0;
           padding-left: clamp(3rem, 5vw, 4rem);
         }
 
@@ -4692,34 +4780,32 @@
 
       @media (max-width: 768px) {
         .gallery-scene--opening {
-          height: 115vh;
-          min-height: 115vh;
-          max-height: 115vh;
-          padding: 0 1rem;
-          overflow: hidden;
-          background: transparent;
-          text-align: left;
-          align-items: flex-start;
+          padding: 3.5rem 1rem 2.5rem;
         }
 
-        .gallery-scene-content {
-          gap: 1.25rem;
-          height: 100%;
-          max-height: 100%;
-          overflow: hidden;
-          align-items: flex-start;
-          justify-content: flex-end;
-          padding-bottom: 2.5rem;
-          padding-left: clamp(2rem, 4vw, 3rem);
+        .gallery-featured-video {
+          width: 100%;
+          margin-top: 1.5rem;
+          padding: 0.35rem;
+          border-radius: 0.9rem;
         }
 
-        .gallery-scene-eyebrow {
-          font-size: 0.7rem;
-          letter-spacing: 0.3em;
+        .gallery-featured-video__frame {
+          width: 100%;
+          border-radius: 0.6rem;
         }
 
-        .gallery-scene-title {
-          margin: 0;
+        .gallery-scene--opening .gallery-scene-content {
+          width: 100%;
+        }
+
+        .gallery-scene--opening .gallery-scene-eyebrow {
+          font-size: 0.65rem;
+          letter-spacing: 0.2em;
+        }
+
+        .gallery-scene--opening .gallery-scene-title {
+          font-size: clamp(2.15rem, 9vw, 3rem);
         }
 
         .gallery-scene-lead {
@@ -5010,7 +5096,25 @@
 
       <!-- Heritage Categories -->
       <section id="heritage" class="section-heritage">
-        <div class="heritage-section-grid" aria-hidden="true"></div>
+        <div class="heritage-section-grid" aria-hidden="true">
+          <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+            <g>
+              <path d="M-90 128C18 40 128 38 226 112s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
+              <path d="M-100 151C8 63 118 61 216 135s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
+              <path d="M-110 174C-2 86 108 84 206 158s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
+              <path d="M-95 552C16 466 125 460 219 531s150 100 247 34 174-95 274-25 179 110 278 30 173-92 264-29" />
+              <path d="M-105 575C6 489 115 483 209 554s150 100 247 34 174-95 274-25 179 110 278 30 173-92 264-29" />
+              <path class="heritage-section-grid__green" d="M812 228c58-48 141-47 192 3s48 131-3 181-135 51-186 1-54-136-3-185Z" />
+              <path class="heritage-section-grid__green" d="M832 249c45-36 107-35 145 2s36 99-2 137-101 39-139 1-42-103-4-140Z" />
+              <path class="heritage-section-grid__green" d="M851 270c31-25 74-24 99 1s24 67-1 93-68 26-94 1-29-70-4-95Z" />
+            </g>
+            <g>
+              <circle cx="229" cy="113" r="3" />
+              <circle cx="962" cy="412" r="3" />
+              <circle cx="216" cy="553" r="3" />
+            </g>
+          </svg>
+        </div>
         <div class="max-w-7xl mx-auto relative z-10">
           <div class="section-header reveal">
             <p class="section-label">Heritage Collections</p>
@@ -5116,57 +5220,27 @@
       >
         <!-- Opening Scene -->
         <div class="gallery-scene gallery-scene--opening">
-          <!-- Video Background -->
-          <div class="gallery-video-background">
-            <video
-              muted
-              loop
-              playsinline
-              preload="none"
-              class="gallery-video"
-              data-src="assets/data/Natural Heritage/Pujada Island/Videos/1.mp4"
-            ></video>
-            <div class="gallery-video-overlay"></div>
+          <div class="gallery-scene-content">
+            <p class="gallery-scene-eyebrow">
+              A Celebration of Mati's Living Culture
+            </p>
+            <h1 class="gallery-scene-title display-font">
+              Sambuokan Festival in Motion
+            </h1>
           </div>
 
-          <!-- Green Background Layer -->
-          <div class="gallery-green-background"></div>
-
-          <!-- Pause Button -->
-          <button
-            class="gallery-video-pause-btn"
-            id="galleryVideoPauseBtn"
-            aria-label="Pause video"
-          >
-            <svg
-              class="gallery-video-pause-icon"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-              0
-            </svg>
-            <svg
-              class="gallery-video-play-icon"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              style="display: none"
-            >
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </button>
-
-          <div class="gallery-scene-content">
-            <!-- Title Glow Effect -->
-            <div class="gallery-title-glow"></div>
-
-            <!-- Description Glow Effect -->
-            <div class="gallery-description-glow"></div>
-
-            <p class="gallery-scene-eyebrow">An Island Escape in Every Frame</p>
-            <h1 class="gallery-scene-title display-font">
-              Where Island Shores Come Alive
-            </h1>
+          <div class="gallery-featured-video">
+            <div class="gallery-featured-video__frame">
+              <iframe
+                src="https://www.youtube.com/embed/DUc4g-wyjtI?si=YPVqwXquuRlwZTX5"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
           </div>
         </div>
       </section>
@@ -6767,42 +6841,6 @@
           yoyo: true,
           ease: "sine.inOut",
         });
-      });
-
-      // Gallery Video Pause/Play Functionality
-      document.addEventListener("DOMContentLoaded", function () {
-        const pauseBtn = document.getElementById("galleryVideoPauseBtn");
-        const galleryVideo = document.querySelector(".gallery-video");
-
-        if (pauseBtn && galleryVideo) {
-          pauseBtn.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const pauseIcon = pauseBtn.querySelector(
-              ".gallery-video-pause-icon",
-            );
-            const playIcon = pauseBtn.querySelector(".gallery-video-play-icon");
-
-            if (galleryVideo.paused) {
-              galleryVideo
-                .play()
-                .then(() => {
-                  pauseIcon.style.display = "block";
-                  playIcon.style.display = "none";
-                })
-                .catch((err) => {
-                  // Error handling for video play
-                });
-            } else {
-              galleryVideo.pause();
-              pauseIcon.style.display = "none";
-              playIcon.style.display = "block";
-            }
-          });
-        } else {
-          // Pause button or video not found
-        }
       });
 
       // Before-After Comparison Slider Functionality

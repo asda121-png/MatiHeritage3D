@@ -27,6 +27,7 @@ const HERITAGE_BARANGAY_NAMES = {
 };
 
 const HERITAGE_COORDINATE_OVERRIDES = {
+  noventa: { lat: 6.866765, lng: 126.325185 },
   waniban: { lat: 6.8322894, lng: 126.2740039 },
   "oak-island": { lat: 6.7738539, lng: 126.283268 },
   "pujada-island": { lat: 6.7876834, lng: 126.2676343 },
@@ -136,8 +137,8 @@ const HERITAGE_MAP_SITES = [
     name: "Noventa Ancestral House",
     category: "built",
     barangay: "Bobon",
-    lat: 6.866667,
-    lng: 126.325,
+    lat: 6.866765,
+    lng: 126.325185,
     official: true,
     desc: "Preserved ancestral house in Barangay Bobon.",
     image:

@@ -69,15 +69,24 @@ const MatiAdminMap = (() => {
   function getAllMapSites() {
     // Prioritize dynamic data source that includes admin-added sites
     if (typeof getHeritageMapDisplaySites === "function") {
-      return getHeritageMapDisplaySites();
+      return applyMapCoordinateOverrides(getHeritageMapDisplaySites());
     }
     // Fallback to static HERITAGE_SITES if dynamic function not available
     if (typeof HERITAGE_SITES !== "undefined") {
-      return [...HERITAGE_SITES];
+      return applyMapCoordinateOverrides([...HERITAGE_SITES]);
     }
-    return typeof HERITAGE_MAP_SITES !== "undefined"
+    const sites = typeof HERITAGE_MAP_SITES !== "undefined"
       ? [...HERITAGE_MAP_SITES]
       : [];
+    return applyMapCoordinateOverrides(sites);
+  }
+
+  function applyMapCoordinateOverrides(sites) {
+    if (typeof HERITAGE_COORDINATE_OVERRIDES === "undefined") return sites;
+    return sites.map((site) => {
+      const override = HERITAGE_COORDINATE_OVERRIDES[site.id];
+      return override ? { ...site, ...override } : site;
+    });
   }
 
   function getMapSites() {
