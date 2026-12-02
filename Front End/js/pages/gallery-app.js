@@ -1491,9 +1491,22 @@
   }
 
   function bindSlideshowSkeleton(stage) {
+    const facebookLink = stage?.querySelector(".gal-facebook-watch-link");
+    if (facebookLink) {
+      stage.classList.add("is-loaded");
+      return;
+    }
+
     const media = stage?.querySelector("video, iframe");
     if (!media) return;
-    const markLoaded = () => stage.classList.add("is-loaded");
+    const isYouTubeFrame =
+      media.tagName === "IFRAME" && /youtube(?:-nocookie)?\.com/i.test(media.src);
+    const markLoaded = () => {
+      const delay = isYouTubeFrame ? 1200 : 0;
+      window.setTimeout(() => {
+        if (stage.contains(media)) stage.classList.add("is-loaded");
+      }, delay);
+    };
     if (media.tagName === "VIDEO") {
       media.addEventListener("loadeddata", markLoaded, { once: true });
       media.addEventListener("error", markLoaded, { once: true });
@@ -1501,6 +1514,20 @@
       media.addEventListener("load", markLoaded, { once: true });
       media.addEventListener("error", markLoaded, { once: true });
     }
+  }
+
+  function slideshowLoadingHtml() {
+    return `<div class="gal-slideshow__loading" role="status"><span class="gal-slideshow__spinner" aria-hidden="true"></span><span>Loading video...</span></div>`;
+  }
+
+  function facebookWatchLinkHtml(item) {
+    const title = item.title || "video";
+    return `
+      <a class="gal-facebook-watch-link" href="${escapeHtml(item.src)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${escapeHtml(title)} on Facebook (opens in a new tab)">
+        <span class="gal-facebook-watch-link__play" aria-hidden="true">&#9654;</span>
+        <span class="gal-facebook-watch-link__action">Watch on Facebook</span>
+        <span class="gal-facebook-watch-link__hint">Opens in a new tab</span>
+      </a>`;
   }
 
   function updateSlideshow(wrap) {
@@ -1518,7 +1545,9 @@
     if (stage && slide) {
       stage.classList.remove("is-loaded");
       stage.innerHTML =
-        '<div class="gal-slideshow__skeleton" aria-hidden="true"></div>' + slide;
+        '<div class="gal-slideshow__skeleton" aria-hidden="true"></div>' +
+        slideshowLoadingHtml() +
+        slide;
       bindSlideshowSkeleton(stage);
     }
 
@@ -1619,6 +1648,9 @@
     if (item.type === "link") {
       const embed = getLinkEmbed(item.src);
       if (embed?.embedUrl) {
+        if (embed.provider === "facebook") {
+          return facebookWatchLinkHtml(item);
+        }
         const slideEmbedUrl = embed.embedUrl.replace(/autoplay=1/, "autoplay=0");
         return `<iframe class="gal-slideshow__embed" src="${escapeHtml(slideEmbedUrl)}" title="${escapeHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`;
       }
@@ -1637,7 +1669,7 @@
       <section class="gal-flat-section gal-flat-section--videos">
         <h3 class="gal-flat-section__title">Videos <span class="gal-flat-section__count">${total}</span></h3>
         <div class="gal-slideshow" data-video-total="${total}">
-          <div class="gal-slideshow__stage"><div class="gal-slideshow__skeleton" aria-hidden="true"></div>${slide}</div>
+          <div class="gal-slideshow__stage"><div class="gal-slideshow__skeleton" aria-hidden="true"></div>${slideshowLoadingHtml()}${slide}</div>
           ${renderMediaMetaBlock(current)}
           <div class="gal-slideshow__controls">
             <button type="button" class="gal-slideshow__btn" data-video-nav="prev" aria-label="Previous video">&lsaquo; Prev</button>
@@ -3050,11 +3082,6 @@
     }
 
     if (item.type === "photo") {
-      if (item.caption) {
-        parts.push(
-          `<p class="gal-lightbox-citation__figure"><span class="gal-lightbox-citation__label">Photograph Caption:</span> ${escapeHtml(item.caption)}</p>`,
-        );
-      }
       if (item.author || item.credit) {
         parts.push(
           `<p class="gal-lightbox-citation__source"><span class="gal-lightbox-citation__label">Photographer/Publisher:</span> ${linkifyCitation(item.author || item.credit)}.</p>`,
@@ -3136,7 +3163,9 @@
     const citation = $("galLightboxCitation");
     if (!item || !box || !media) return;
     const isAudio = item.type === "audio";
+    const isPhoto = item.type === "photo";
     box.classList.toggle("gal-lightbox--audio", isAudio);
+    box.classList.toggle("gal-lightbox--photo", isPhoto);
 
     const site = resolveSiteById(state.siteId);
 
@@ -3160,11 +3189,11 @@
         </div>`;
     } else if (isEmbeddableLink(item)) {
       const embed = getLinkEmbed(item.src);
-      const fallback =
-        embed.provider === "facebook"
-          ? `<a class="gal-lightbox-embed-fallback" href="${escapeHtml(item.src)}" target="_blank" rel="noopener noreferrer">Open on Facebook if the player does not load</a>`
-          : "";
-      media.innerHTML = `<div class="gal-lightbox-embed-wrap"><div class="gal-lightbox-embed-stage"><iframe class="gal-lightbox-embed gal-lightbox-embed--${embed.provider}" src="${escapeHtml(embed.embedUrl)}" title="${escapeHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>${renderPlayerCreditOverlay(item)}</div>${fallback}</div>`;
+      if (embed.provider === "facebook") {
+        media.innerHTML = `<div class="gal-lightbox-player-wrap">${facebookWatchLinkHtml(item)}</div>`;
+      } else {
+        media.innerHTML = `<div class="gal-lightbox-embed-wrap"><div class="gal-lightbox-embed-stage"><iframe class="gal-lightbox-embed gal-lightbox-embed--${embed.provider}" src="${escapeHtml(embed.embedUrl)}" title="${escapeHtml(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>${renderPlayerCreditOverlay(item)}</div></div>`;
+      }
     } else {
       const poster = site?.cover ? ` poster="${escapeHtml(site.cover)}"` : "";
       media.innerHTML = `<div class="gal-lightbox-player-wrap"><video src="${escapeHtml(mediaUrl(item.src))}" controls autoplay playsinline preload="metadata"${poster}></video>${renderPlayerCreditOverlay(item)}</div>`;
@@ -3201,7 +3230,7 @@
       meta.hidden = isAudio || !item.siteName;
     }
 
-    const citationHtml = isAudio ? "" : renderLightboxCitation(item);
+    const citationHtml = isAudio || isPhoto ? "" : renderLightboxCitation(item);
     if (citation) {
       if (citationHtml) {
         citation.innerHTML = citationHtml;
@@ -3233,6 +3262,7 @@
       citation.innerHTML = "";
       citation.hidden = true;
     }
+    box?.classList.remove("gal-lightbox--photo");
     box?.classList.remove("active");
     document.body.style.overflow = "";
   }

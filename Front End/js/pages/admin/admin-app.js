@@ -1609,7 +1609,6 @@ let mediaFormSnapshot = null;
   }
 
   const YOUTUBE_EMBED_BLOCKED_IDS = new Set(["3lcgyYy1Gx4"]);
-  const FACEBOOK_EMBED_BLOCKED_IDS = new Set(["4569069496696998"]);
 
   function facebookVideoSourceUrl(src) {
     let value = String(src || "").trim();
@@ -1640,18 +1639,6 @@ let mediaFormSnapshot = null;
     }
   }
 
-  function facebookVideoId(src) {
-    const sourceUrl = facebookVideoSourceUrl(src);
-    if (!sourceUrl) return "";
-    try {
-      const parsed = new URL(sourceUrl);
-      const pathMatch = parsed.pathname.match(/\/(?:videos?|reel|reels)\/(\d+)/i);
-      return pathMatch?.[1] || parsed.searchParams.get("v") || "";
-    } catch {
-      return "";
-    }
-  }
-
   function facebookDirectLinkHtml(src, title) {
     const sourceUrl = facebookVideoSourceUrl(src);
     if (!sourceUrl) return "";
@@ -1660,10 +1647,8 @@ let mediaFormSnapshot = null;
     </a>`;
   }
 
-  function facebookVideoEmbedUrl(src) {
-    const sourceUrl = facebookVideoSourceUrl(src);
-    if (!sourceUrl) return "";
-    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(sourceUrl)}&show_text=false&width=500`;
+  function adminMediaViewerLoadingHtml() {
+    return `<div class="admin-media-viewer__loading" role="status"><span class="admin-media-viewer__spinner" aria-hidden="true"></span><span>Loading video...</span></div>`;
   }
 
   function adminMediaUrl(src) {
@@ -2829,7 +2814,8 @@ let mediaFormSnapshot = null;
       const fallback = image.parentElement.querySelector(
         "[data-admin-profile-avatar-fallback]",
       );
-      const avatarUrl = session.avatarUrl;
+      const avatarUrl =
+        "assets/logos/City of Mati Tourism and Promotions Office.png";
       const showFallback = () => {
         image.hidden = true;
         fallback.hidden = false;
@@ -5092,54 +5078,39 @@ let mediaFormSnapshot = null;
       stage.innerHTML = `<div class="admin-media-viewer__audio"><span aria-hidden="true">♫</span><audio src="${escapeAttr(src)}" controls preload="metadata"></audio></div>`;
     } else if (item.type === "link") {
       const youtubeId = youtubeVideoId(item.src);
-      const facebookId = facebookVideoId(item.src);
       const youtubeEmbed = YOUTUBE_EMBED_BLOCKED_IDS.has(youtubeId)
         ? ""
         : youtubeEmbedUrl(item.src);
-      const facebookBlocked = FACEBOOK_EMBED_BLOCKED_IDS.has(facebookId);
-      const facebookEmbed = facebookBlocked
-        ? ""
-        : facebookVideoEmbedUrl(item.src);
-      const embed = youtubeEmbed || facebookEmbed;
+      const facebookSource = facebookVideoSourceUrl(item.src);
       stage.innerHTML = YOUTUBE_EMBED_BLOCKED_IDS.has(youtubeId)
         ? youtubeDirectLinkHtml(item.src, item.title)
-        : facebookBlocked
+        : facebookSource
           ? facebookDirectLinkHtml(item.src, item.title)
-          : embed
-            ? `<div class="admin-media-viewer__embed-wrap"><iframe src="${escapeAttr(embed)}" title="${escapeAttr(item.title || "External video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
+          : youtubeEmbed
+            ? `<div class="admin-media-viewer__embed-wrap">${adminMediaViewerLoadingHtml()}<iframe src="${escapeAttr(youtubeEmbed)}" title="${escapeAttr(item.title || "External video")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
             : `<div class="admin-media-viewer__link"><p>This video can't be embedded here.</p><a class="admin-btn admin-btn--primary" href="${escapeAttr(src)}" target="_blank" rel="noopener noreferrer">Open Original Video</a></div>`;
+      const iframe = stage.querySelector(".admin-media-viewer__embed-wrap > iframe");
+      const embedWrap = iframe?.parentElement;
+      if (iframe && embedWrap) {
+        const markLoaded = () => {
+          window.setTimeout(() => {
+            if (iframe.isConnected) embedWrap.classList.add("is-loaded");
+          }, 400);
+        };
+        iframe.addEventListener("load", markLoaded, { once: true });
+        iframe.addEventListener(
+          "error",
+          () => embedWrap.classList.add("is-loaded"),
+          { once: true },
+        );
+      }
     } else {
       return;
     }
 
     if (title) title.textContent = item.title || TYPE_LABELS[item.type] || "Media";
     if (meta) {
-      const position = `${siteMediaViewerIndex + 1} of ${siteMediaViewerItems.length}`;
-      const photographer = item.author || item.credit || "";
-      const taken = item.year || item.date || "";
-      const sizeBytes = Number(item.fileSize);
-      const hasSize = Number.isFinite(sizeBytes) && sizeBytes > 0;
-      const detailLines = [
-        photographer ? `Photographer/Publisher: ${photographer}` : "",
-        taken ? `Date Taken: ${taken}` : "",
-        hasSize ? `File Size: ${formatBytes(sizeBytes)}` : "",
-      ].filter(Boolean);
-      const sourceUrl =
-        item.sourceUrl ||
-        (item.type === "link"
-          ? facebookVideoSourceUrl(item.src) || item.src
-          : "");
-      const sourceHtml = sourceUrl
-        ? `<a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc">${escapeHtml(sourceUrl)}</a>`
-        : "";
-      meta.innerHTML = [
-        escapeHtml(position),
-        item.caption ? escapeHtml(item.caption) : "",
-        ...detailLines.map((line) => escapeHtml(line)),
-        sourceHtml ? `Source: ${sourceHtml}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n");
+      meta.textContent = `${siteMediaViewerIndex + 1} of ${siteMediaViewerItems.length}`;
     }
     viewer.querySelectorAll("[data-admin-media-viewer-nav]").forEach((button) => {
       button.disabled = siteMediaViewerItems.length < 2;
@@ -7676,6 +7647,45 @@ let reportLeaderboardChart = null;
     return `"${text.replace(/"/g, '""')}"`;
   }
 
+  function buildCurrentReportRows() {
+    const { counts, users, leaderboard, generatedAt } = generatedReport;
+    const registrationHistory = monthlyRegistrationData(users, generatedAt);
+    return [
+      ["REPORT SUMMARY"],
+      ["Category", "Total records"],
+      ...REPORT_CATEGORIES.map(({ key, label }) => [label, counts[key]]),
+      [],
+      ["USER REGISTRATION TREND"],
+      ["Month", "Registrations"],
+      ...registrationHistory.labels.map((label, index) => [
+        label,
+        registrationHistory.values[index],
+      ]),
+      [],
+      ["LEADERBOARD RECORDS"],
+      ["Rank", "Username", "Heritage points"],
+      ...leaderboard.map((entry, index) => [
+        index + 1,
+        entry.username,
+        entry.points,
+      ]),
+      [],
+      ["REGISTERED USERS"],
+      ["Username", "Email", "Registered Date"],
+      ...users.map((user) => [
+        user.username || user.displayName || "—",
+        user.email || "—",
+        user.createdAt
+          ? new Date(user.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+          : "—",
+      ]),
+    ];
+  }
+
   async function exportCurrentReport() {
     if (!generatedReport) {
       setReportStatus("Generate a report before exporting it.", "error");
@@ -7694,42 +7704,8 @@ let reportLeaderboardChart = null;
         );
       }
 
-      const { counts, users, leaderboard, generatedAt } = generatedReport;
-      const registrationHistory = monthlyRegistrationData(users, generatedAt);
-      const rows = [
-        ["REPORT SUMMARY"],
-        ["Category", "Total records"],
-        ...REPORT_CATEGORIES.map(({ key, label }) => [label, counts[key]]),
-        [],
-        ["USER REGISTRATION TREND"],
-        ["Month", "Registrations"],
-        ...registrationHistory.labels.map((label, index) => [
-          label,
-          registrationHistory.values[index],
-        ]),
-        [],
-        ["LEADERBOARD RECORDS"],
-        ["Rank", "Username", "Heritage points"],
-        ...leaderboard.map((entry, index) => [
-          index + 1,
-          entry.username,
-          entry.points,
-        ]),
-        [],
-        ["REGISTERED USERS"],
-        ["Username", "Email", "Registered Date"],
-        ...users.map((user) => [
-          user.username || user.displayName || "—",
-          user.email || "—",
-          user.createdAt
-            ? new Date(user.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
-            : "—",
-        ]),
-      ];
+      const { generatedAt } = generatedReport;
+      const rows = buildCurrentReportRows();
       const csvContent = `\uFEFF${rows
         .map((row) => row.map(reportCsvValue).join(","))
         .join("\r\n")}`;
