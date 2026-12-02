@@ -508,30 +508,26 @@ const MatiSupabaseAuth = (() => {
       return availability;
     }
 
-    // Update profile directly to preserve case
-    console.log("Updating username to:", cleanUsername, "(original case)");
-    const { data, error } = await sb
-      .from("profiles")
-      .update({
-        username: cleanUsername,
-        display_name: cleanDisplay,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", userId)
-      .select("username, email, heritage_points, display_name")
-      .single();
-
-    console.log("Database returned username:", data?.username);
+    const { data, error } = await sb.rpc("update_player_profile", {
+      p_username: cleanUsername,
+      p_display_name: cleanDisplay,
+    });
 
     if (error) {
       const message = String(error.message || "Could not update profile.");
-      if (message.toLowerCase().includes("already taken")) {
+      if (
+        message.toLowerCase().includes("already taken") ||
+        message.toLowerCase().startsWith("username")
+      ) {
         return { ok: false, field: "username", message };
       }
       return { ok: false, message };
     }
 
-    const profile = data;
+    const profile = Array.isArray(data) ? data[0] : data;
+    if (!profile) {
+      return { ok: false, message: "Could not update profile." };
+    }
     const points = Math.max(0, Number(profile?.heritage_points) || 0);
 
     // Update auth metadata BEFORE syncing points to ensure new username is used
