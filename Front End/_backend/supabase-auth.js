@@ -354,12 +354,12 @@ const MatiSupabaseAuth = (() => {
 
   function emailConfirmationRedirectUrl() {
     const cfg = window.MATI_SUPABASE_CONFIG || {};
-    if (cfg.emailConfirmationRedirect) {
-      const path = window.location.pathname.replace(/[^/]*$/, "");
-      return `${window.location.origin}${path}${cfg.emailConfirmationRedirect}`;
-    }
     const path = window.location.pathname.replace(/[^/]*$/, "");
-    return `${window.location.origin}${path}login.html`;
+    const baseUrl = `${window.location.origin}${path}`;
+    if (cfg.emailConfirmationRedirect) {
+      return new URL(cfg.emailConfirmationRedirect, baseUrl).toString();
+    }
+    return new URL("login.html", baseUrl).toString();
   }
 
   function googleSignInEnabled() {

@@ -12,6 +12,6 @@ window.MATI_SUPABASE_CONFIG = {
   /** Public URL after Pylon.glb is in Storage → heritage-models → pylon/Pylon.glb */
   pylonModelUrl:
     "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-models/pylon/Pylon.glb",
-  /** Redirect URL after email confirmation - defaults to login.html */
-  emailConfirmationRedirect: "login.html",
+  /** Public login destination after email confirmation. */
+  emailConfirmationRedirect: "https://matiheritage3d.netlify.app/login",
 };
