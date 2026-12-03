@@ -196,7 +196,7 @@
 
             <form id="login-form" class="auth-portal-fields" novalidate>
               <div class="auth-portal-field">
-                <label for="login-identifier">Email or username</label>
+                <label for="login-email">Email address</label>
                 <div class="auth-portal-input">
                   <svg
                     class="auth-portal-input__icon"
@@ -213,10 +213,10 @@
                     />
                   </svg>
                   <input
-                    id="login-identifier"
-                    type="text"
-                    autocomplete="username"
-                    placeholder="Registered email or username"
+                    id="login-email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="Registered email address"
                     required
                   />
                 </div>
@@ -376,7 +376,7 @@
         const form = document.getElementById("login-form");
         const alertEl = document.getElementById("login-alert");
         const submitBtn = document.getElementById("login-submit");
-        const identifierInput = document.getElementById("login-identifier");
+        const emailInput = document.getElementById("login-email");
 
         // Show loading overlay if OAuth redirect is in progress
         const params = new URLSearchParams(window.location.search);
@@ -410,7 +410,7 @@
         if (
           !window.matchMedia("(max-width: 768px), (pointer: coarse)").matches
         ) {
-          identifierInput?.focus();
+          emailInput?.focus();
         }
 
         if (params.get("reset") === "success") {
@@ -485,19 +485,23 @@
           e.preventDefault();
           alertEl?.classList.add("hidden");
 
-          const identifier = identifierInput?.value?.trim() || "";
+          const email = emailInput?.value?.trim() || "";
           const password =
             document.getElementById("login-password")?.value || "";
 
-          if (!identifier || !password) {
-            showAlert("Please enter your email or username and password.");
+          if (
+            !email ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+            !password
+          ) {
+            showAlert("Please enter a valid email address and password.");
             return;
           }
 
           setLoading(true);
           const rememberMe =
             document.getElementById("login-remember")?.checked ?? true;
-          const result = await MatiAuth.login(identifier, password, rememberMe);
+          const result = await MatiAuth.login(email, password, rememberMe);
           setLoading(false);
 
           if (!result.ok) {

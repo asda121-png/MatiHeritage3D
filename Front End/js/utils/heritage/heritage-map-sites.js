@@ -94,7 +94,7 @@ const HERITAGE_MAP_SITES = [
     official: true,
     desc: "Subangan Museum is the provincial museum of Davao Oriental, serving as a cultural repository that showcases the rich heritage and natural history of the province. The museum features the famous skeletal remains of Davor, a 43-foot whale that became an iconic symbol of marine conservation in the region. Beyond its natural history exhibits, Subangan Museum houses extensive collections highlighting Mandaya indigenous culture, traditional artifacts, and the historical narrative of Davao Oriental. The museum serves as an educational institution and tourist attraction, providing visitors with insights into the province's diverse cultural tapestry and ecological treasures.",
     image:
-      "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
+      "assets/data/Built Heritage/Subangan Museum/Photographs/New/images (7).jpg",
   },
   {
     id: "capitol",

@@ -35,29 +35,16 @@ const MatiAdminMap = (() => {
       if (rings.length) return rings;
     }
 
-    try {
-      const res = await fetch("assets/data/mati-city-boundary.json");
-      if (res.ok) {
-        const data = await res.json();
-        const rings = ringsFromGeojson(data[0]?.geojson);
-        if (rings.length) return rings;
-      }
-    } catch {
-      /* fallback below */
+    const response = await fetch("assets/data/mati-city-boundary.json");
+    if (!response.ok) {
+      throw new Error(`Unable to load Mati City boundary (${response.status})`);
     }
-
-    return [
-      [
-        [6.99547, 126.09071],
-        [6.72291, 126.19004],
-        [6.13412, 126.19226],
-        [6.24148, 126.33157],
-        [6.86135, 126.48227],
-        [7.03119, 126.29238],
-        [7.0484, 126.11576],
-        [6.99547, 126.09071],
-      ],
-    ];
+    const data = await response.json();
+    const rings = ringsFromGeojson(data[0]?.geojson);
+    if (!rings.length) {
+      throw new Error("Mati City boundary data contains no polygon rings");
+    }
+    return rings;
   }
 
   function getMainRing(rings) {
@@ -351,14 +338,15 @@ const MatiAdminMap = (() => {
       maxBoundsViscosity: 1.0,
       maxZoom: 17,
       zoomControl: true,
-      attributionControl: false,
+      attributionControl: true,
       scrollWheelZoom: false,
     });
+    map.attributionControl.setPrefix(false);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 20,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; boundary: <a href="https://www.openstreetmap.org/relation/1507186">Mati relation 1507186</a> (ODbL)',
     }).addTo(map);
 
     addOutsideMask(map, mainRing);

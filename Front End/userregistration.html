@@ -153,13 +153,13 @@
       }
 
       .auth-password-checklist__item.is-met {
-        color: #166534;
+        color: #8a6500;
       }
 
       .auth-password-checklist__item.is-met::before {
-        border-color: #15803d;
-        background: #15803d;
-        color: #ffffff;
+        border-color: var(--amber-dark);
+        background: var(--amber);
+        color: var(--forest-dark);
         content: "✓";
         font-size: 0.65rem;
         font-weight: 700;
@@ -281,6 +281,11 @@
                       type="text"
                       autocomplete="username"
                       placeholder="yourname"
+                      minlength="2"
+                      maxlength="24"
+                      pattern="[A-Za-z0-9_.]+"
+                      title="No spaces. Use A-Z, 0-9, _ or ."
+                      aria-describedby="register-username-hint"
                     />
                   </div>
                   <p
@@ -593,13 +598,27 @@
 
         async function validateAvailability() {
           const email = emailInput?.value?.trim() || "";
-          const username = usernameInput?.value?.trim() || "";
+          const username = usernameInput?.value || "";
+          if (username) {
+            const usernameValidation =
+              MatiSupabaseAuth.validateUsername(username);
+            if (!usernameValidation.ok) {
+              setFieldHint(usernameHint, usernameValidation.message, "error");
+              return { ...usernameValidation, field: "username" };
+            }
+          }
           if (!email && !username) return { ok: true };
 
           const result = await MatiAuth.checkRegistrationAvailability(
             email,
             username,
           );
+          if (
+            (emailInput?.value?.trim() || "") !== email ||
+            (usernameInput?.value || "") !== username
+          ) {
+            return { ok: true };
+          }
 
           if (result.field === "email") {
             setFieldHint(emailHint, result.message, "error");
@@ -628,7 +647,19 @@
         }
 
         emailInput?.addEventListener("input", scheduleAvailabilityCheck);
-        usernameInput?.addEventListener("input", scheduleAvailabilityCheck);
+        usernameInput?.addEventListener("input", () => {
+          const username = usernameInput.value;
+          if (username) {
+            const usernameValidation =
+              MatiSupabaseAuth.validateUsername(username);
+            if (!usernameValidation.ok) {
+              clearTimeout(availabilityTimer);
+              setFieldHint(usernameHint, usernameValidation.message, "error");
+              return;
+            }
+          }
+          scheduleAvailabilityCheck();
+        });
         emailInput?.addEventListener("blur", () => {
           void validateAvailability();
         });
@@ -658,6 +689,15 @@
 
           if (!document.getElementById("register-terms")?.checked) {
             showAlert("Please agree to the Terms and Privacy Policy.");
+            return;
+          }
+
+          const username = usernameInput?.value || "";
+          const usernameValidation =
+            MatiSupabaseAuth.validateUsername(username);
+          if (!usernameValidation.ok) {
+            setFieldHint(usernameHint, usernameValidation.message, "error");
+            showAlert(usernameValidation.message);
             return;
           }
 
@@ -701,6 +741,9 @@
 
           if (!result.ok) {
             showAlert(result.message);
+            if (result.field === "username") {
+              setFieldHint(usernameHint, result.message, "error");
+            }
             return;
           }
 

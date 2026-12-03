@@ -175,13 +175,14 @@
       }
 
       .heritage-site-story__hero-content {
-        width: min(
-          calc(100% - var(--explore-content-gutter) * 2),
-          var(--explore-content-width)
-        );
-        margin: 0 auto;
-        padding-block: clamp(3rem, 7vw, 6rem);
-        color: #fff;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
 
       .heritage-site-story__eyebrow {
@@ -212,6 +213,89 @@
         line-height: 1.65;
       }
 
+      .heritage-site-story__hero-nav {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        display: flex;
+        width: 6rem;
+        height: 7.5rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-family: Arial, sans-serif;
+        font-size: clamp(5.5rem, 6.5vw, 7.5rem);
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transform: translateY(-50%);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        transition: color 160ms ease, opacity 160ms ease, transform 160ms ease;
+      }
+
+      .heritage-site-story__hero-nav--previous {
+        left: clamp(0.75rem, 2vw, 2rem);
+      }
+
+      .heritage-site-story__hero-nav--next {
+        right: clamp(0.75rem, 2vw, 2rem);
+      }
+
+      .heritage-site-story__hero-nav:hover:not(:disabled) {
+        color: #ffcc00;
+        transform: translateY(-50%) scale(1.12);
+      }
+
+      .heritage-site-story__hero-nav:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+      .heritage-site-story__hero-nav:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .heritage-site-story__pagination {
+        display: flex;
+        min-height: 3rem;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.75rem 1rem;
+        background: #ebe8df;
+      }
+
+      .heritage-site-story__page-dot {
+        width: 0.7rem;
+        height: 0.7rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #b8afa4;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      .heritage-site-story__page-dot:hover,
+      .heritage-site-story__page-dot[aria-current="page"] {
+        background: #003f88;
+      }
+
+      .heritage-site-story__page-dot[aria-current="page"] {
+        transform: scale(1.3);
+      }
+
+      .heritage-site-story__page-dot:focus-visible {
+        outline: 2px solid #003f88;
+        outline-offset: 3px;
+      }
+
       .heritage-site-story__content {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
@@ -232,9 +316,9 @@
         margin: 0 0 1.25rem;
         color: #44372e;
         font-family: "Cormorant Garamond", Georgia, serif;
-        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-size: clamp(2.2rem, 4vw, 3rem);
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1;
       }
 
       .heritage-site-story__description {
@@ -247,7 +331,17 @@
       }
 
       .heritage-site-story__gallery {
-        margin-top: clamp(2rem, 4vw, 3rem);
+        width: min(
+          calc(100% - var(--explore-content-gutter) * 2),
+          var(--explore-content-width)
+        );
+        margin: 0 auto;
+        padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+        --gal-border: #e2e8f0;
+        --gal-card: #ffffff;
+        --gal-forest: #00509d;
+        --gal-ink: #0f172a;
+        --gal-muted: #64748b;
       }
 
       .heritage-site-story__gallery[hidden] {
@@ -316,8 +410,18 @@
 
       .heritage-site-story__gallery-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
+        align-items: start;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      .heritage-site-story__gallery .gal-flat-meta__title {
+        display: -webkit-box;
+        min-height: 2.6em;
+        overflow: hidden;
+        line-height: 1.3;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
       }
 
       .heritage-site-story__gallery-grid[hidden],
@@ -438,9 +542,36 @@
         transform: scale(1.04);
       }
 
-      @media (min-width: 761px) {
+      .heritage-site-story__gallery .gal-flat-card__media.is-loading {
+        background: #e2e8f0;
+        animation: heritage-story-skeleton-pulse 1.5s ease-in-out infinite;
+      }
+
+      .heritage-site-story__gallery
+        .gal-flat-card__media.is-loading
+        .gal-flat-card__img {
+        visibility: hidden;
+      }
+
+      .heritage-site-story__gallery .explore3d-instagram-embed {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+      }
+
+      .heritage-site-story__gallery .gal-flat-card--photo:has(iframe)::before {
+        display: none;
+      }
+
+      @media (min-width: 560px) {
         .heritage-site-story__gallery-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1000px) {
+        .heritage-site-story__gallery-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
 
@@ -1430,6 +1561,51 @@
         width: min(540px, 100%);
         height: 640px;
         max-height: 85vh;
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-caption {
+        display: none;
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-backdrop {
+        background: rgba(10, 15, 20, 0.78);
+      }
+
+      .gal-lightbox--admin-media {
+        padding: 3.75rem 1.5rem 1.5rem;
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-inner {
+        width: 100%;
+        max-width: min(96vw, 96rem);
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-media {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: min(90vh, 58rem);
+        height: min(90dvh, 58rem);
+        max-height: min(90dvh, 58rem);
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-stage,
+      .gal-lightbox--admin-media .gal-lightbox-frame {
+        width: 100%;
+      }
+
+      .gal-lightbox--admin-media .gal-lightbox-media img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
       }
 
       .js-instagram-embed-fallback {
@@ -4277,9 +4453,32 @@
             <p
               class="heritage-site-story__summary"
               id="heritage-site-story-summary"
+              aria-hidden="true"
             ></p>
           </div>
+          <button
+            class="heritage-site-story__hero-nav heritage-site-story__hero-nav--previous"
+            id="heritage-site-story-previous"
+            type="button"
+            aria-label="Previous heritage site"
+          >
+            ‹
+          </button>
+          <button
+            class="heritage-site-story__hero-nav heritage-site-story__hero-nav--next"
+            id="heritage-site-story-next"
+            type="button"
+            aria-label="Next heritage site"
+          >
+            ›
+          </button>
         </header>
+        <nav
+          class="heritage-site-story__pagination"
+          id="heritage-site-story-pagination"
+          aria-label="Heritage site pages"
+          aria-live="polite"
+        ></nav>
         <div class="heritage-site-story__content">
           <article class="heritage-site-story__article">
             <h2
@@ -4290,68 +4489,6 @@
               class="heritage-site-story__description"
               id="heritage-site-story-description"
             ></p>
-            <section
-              class="heritage-site-story__gallery"
-              id="heritage-site-story-gallery"
-              aria-labelledby="heritage-site-story-gallery-title"
-              hidden
-            >
-              <div
-                class="heritage-site-story__gallery-head"
-              >
-                <h2
-                  class="heritage-site-story__gallery-title"
-                  id="heritage-site-story-gallery-title"
-                >
-                  Photographs
-                </h2>
-                <div
-                  class="heritage-year-filter"
-                  id="heritage-story-year-filter-bar"
-                  hidden
-                >
-                  <select
-                    class="heritage-year-filter__select"
-                    id="heritage-story-year-filter"
-                    aria-label="Filter photographs by year"
-                  ></select>
-                </div>
-              </div>
-              <div
-                class="heritage-site-story__gallery-skeleton"
-                id="heritage-story-gallery-skeleton"
-                hidden
-              >
-                <div
-                  class="heritage-site-story__gallery-grid"
-                  aria-hidden="true"
-                >
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                  <div class="heritage-site-story__gallery-item placeholder"></div>
-                </div>
-              </div>
-              <p
-                class="heritage-site-story__gallery-empty"
-                id="heritage-story-gallery-empty"
-                hidden
-              >
-                No photographs for the selected year.
-              </p>
-              <div
-                class="heritage-site-story__gallery-grid"
-                id="heritage-site-story-gallery-grid"
-              ></div>
-              <nav
-                class="heritage-site-story__gallery-pagination"
-                id="heritage-site-story-gallery-pagination"
-                aria-label="Photo gallery pages"
-                hidden
-              ></nav>
-            </section>
             <section
               class="heritage-site-story__model"
               id="heritage-site-story-model-section"
@@ -4595,6 +4732,66 @@
             </section>
           </div>
         </div>
+        <section
+          class="heritage-site-story__gallery"
+          id="heritage-site-story-gallery"
+          aria-labelledby="heritage-site-story-gallery-title"
+          hidden
+        >
+          <div class="heritage-site-story__gallery-head">
+            <h2
+              class="heritage-site-story__gallery-title"
+              id="heritage-site-story-gallery-title"
+            >
+              Photographs
+            </h2>
+            <div
+              class="heritage-year-filter"
+              id="heritage-story-year-filter-bar"
+              hidden
+            >
+              <select
+                class="heritage-year-filter__select"
+                id="heritage-story-year-filter"
+                aria-label="Filter photographs by year"
+              ></select>
+            </div>
+          </div>
+          <div
+            class="heritage-site-story__gallery-skeleton"
+            id="heritage-story-gallery-skeleton"
+            hidden
+          >
+            <div
+              class="heritage-site-story__gallery-grid"
+              aria-hidden="true"
+            >
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+              <div class="heritage-site-story__gallery-item placeholder"></div>
+            </div>
+          </div>
+          <p
+            class="heritage-site-story__gallery-empty"
+            id="heritage-story-gallery-empty"
+            hidden
+          >
+            No photographs for the selected year.
+          </p>
+          <div
+            class="heritage-site-story__gallery-grid"
+            id="heritage-site-story-gallery-grid"
+          ></div>
+          <nav
+            class="heritage-site-story__gallery-pagination"
+            id="heritage-site-story-gallery-pagination"
+            aria-label="Photo gallery pages"
+            hidden
+          ></nav>
+        </section>
       </section>
 
       <div id="explore3d-viewer" class="explore3d-workspace">
@@ -6397,7 +6594,7 @@
           const details = meta?.get(src) || null;
           return {
             src,
-            title: site.name,
+            title: details?.title || details?.event || site.name,
             meta: `Built Heritage · Photograph ${index + 1} of ${list.length}`,
             caption: details?.caption || "",
             author: details?.author || details?.credit || "",
@@ -7620,7 +7817,7 @@
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
           }).addTo(heritageStoryMap);
           L.control.zoom({ position: "topright" }).addTo(heritageStoryMap);
           heritageStoryMarker = L.marker(location, {
@@ -7656,6 +7853,70 @@
           gridEl.append(item);
         }
         skeleton.append(gridEl);
+      }
+
+      function createStoryPhotoMetadata(site, src) {
+        const details =
+          site?.photoMeta instanceof Map ? site.photoMeta.get(src) : null;
+        const titleText =
+          String(details?.title || details?.event || site.name).trim() ||
+          site.name;
+        const meta = document.createElement("div");
+        meta.className = "gal-flat-meta gal-flat-meta--compact";
+
+        const title = document.createElement("strong");
+        title.className = "gal-flat-meta__title";
+        title.textContent = titleText;
+        meta.append(title);
+
+        const disclosure = document.createElement("details");
+        disclosure.className = "gal-flat-meta__details";
+        const summary = document.createElement("summary");
+        summary.textContent = "More details";
+        const content = document.createElement("div");
+        content.className = "gal-flat-meta__details-content";
+
+        if (details?.caption) {
+          const caption = document.createElement("span");
+          caption.className = "gal-flat-meta__desc";
+          caption.textContent = details.caption;
+          content.append(caption);
+        }
+
+        const appendLine = (label, value, link = false) => {
+          const line = document.createElement("span");
+          line.className = "gal-flat-meta__line";
+          const name = document.createElement("em");
+          name.textContent = `${label}:`;
+          line.append(name, document.createTextNode(" "));
+
+          if (link && /^https?:\/\//i.test(value)) {
+            const anchor = document.createElement("a");
+            anchor.className = "gal-flat-meta__link";
+            anchor.href = value;
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+            anchor.textContent = value;
+            line.append(anchor);
+          } else {
+            line.append(document.createTextNode(value));
+          }
+          content.append(line);
+        };
+
+        const author = details?.author || details?.credit;
+        if (author) appendLine("Photographer/Publisher", String(author));
+        appendLine(
+          "Date Taken / Published",
+          String(details?.year || details?.date || "Year Unknown"),
+        );
+        if (details?.sourceUrl) {
+          appendLine("Source", String(details.sourceUrl), true);
+        }
+
+        disclosure.append(summary, content);
+        meta.append(disclosure);
+        return { element: meta, title: titleText };
       }
 
       function renderHeritageStoryGallery(site) {
@@ -7715,33 +7976,21 @@
           pageStart + HERITAGE_STORY_GALLERY_PAGE_SIZE,
         );
 
-        // Ensure we always have HERITAGE_STORY_GALLERY_PAGE_SIZE items to maintain grid layout
-        const displayItems = [...visiblePhotos];
-        while (displayItems.length < HERITAGE_STORY_GALLERY_PAGE_SIZE) {
-          displayItems.push(null); // Add null placeholders
-        }
-        renderStoryGallerySkeleton(displayItems.length);
+        renderStoryGallerySkeleton(visiblePhotos.length);
 
         let firstPhotoImage = true;
-        displayItems.forEach((src, visibleIndex) => {
-          if (src === null) {
-            // Create empty placeholder to maintain grid layout
-            const placeholder = document.createElement("div");
-            placeholder.className = "heritage-site-story__gallery-item placeholder";
-            placeholder.setAttribute("aria-hidden", "true");
-            grid.append(placeholder);
-            return;
-          }
-
+        visiblePhotos.forEach((src, visibleIndex) => {
           const photoIndex = pageStart + visibleIndex;
+          const photoMetadata = createStoryPhotoMetadata(site, src);
+          const card = document.createElement("article");
+          card.className = "gal-flat-card gal-flat-card--photo";
           const button = document.createElement("button");
           button.type = "button";
-          button.className =
-            "heritage-site-story__gallery-item is-loading";
+          button.className = "gal-flat-card__media is-loading";
           button.dataset.photoIndex = String(photoIndex);
           button.setAttribute(
             "aria-label",
-            `${site.name} — photograph ${photoIndex + 1} of ${photos.length}`,
+            `${photoMetadata.title} — photograph ${photoIndex + 1} of ${photos.length}`,
           );
           button.addEventListener("click", () =>
             openPhotoLightbox(Number(button.dataset.photoIndex)),
@@ -7751,7 +8000,8 @@
           const image = document.createElement(isIgEmbed ? "iframe" : "img");
           if (isIgEmbed) {
             image.src = instagramEmbedUrl(src);
-            image.className = "explore3d-instagram-embed";
+            image.className =
+              "explore3d-instagram-embed gal-flat-card__img gal-media-img-lazy is-loaded";
             image.setAttribute("allowtransparency", "true");
             image.setAttribute("scrolling", "no");
             image.setAttribute("frameborder", "0");
@@ -7761,16 +8011,19 @@
             image.src = mediaUrl(instagramPhotoSrc(src));
             const igEmbed = instagramEmbedUrl(src);
             if (igEmbed) image.dataset.igEmbed = igEmbed;
-            image.alt = `${site.name} — photograph ${photoIndex + 1}`;
+            image.className = "gal-flat-card__img gal-media-img-lazy";
+            image.alt = photoMetadata.title;
             image.loading = firstPhotoImage ? "eager" : "lazy";
             firstPhotoImage = false;
             image.decoding = "async";
-            if (image.complete && image.naturalWidth > 0) {
+            const markImageLoaded = () => {
+              image.classList.add("is-loaded");
               button.classList.remove("is-loading");
+            };
+            if (image.complete && image.naturalWidth > 0) {
+              markImageLoaded();
             } else {
-              image.addEventListener("load", () => {
-                button.classList.remove("is-loading");
-              });
+              image.addEventListener("load", markImageLoaded, { once: true });
             }
             image.addEventListener("error", () => {
               if (image.dataset.igEmbed) {
@@ -7786,7 +8039,8 @@
           }
 
           button.append(image);
-          grid.append(button);
+          card.append(button, photoMetadata.element);
+          grid.append(card);
         });
 
         if (pageCount > 1) {
@@ -8064,6 +8318,41 @@
           siteDescription.length > 280
             ? `${siteDescription.slice(0, 277).trimEnd()}…`
             : siteDescription;
+        const siteIndex = HERITAGE_3D_SITES.findIndex(
+          (item) => item.id === site.id,
+        );
+        const previousButton = document.getElementById(
+          "heritage-site-story-previous",
+        );
+        const nextButton = document.getElementById("heritage-site-story-next");
+        const pagination = document.getElementById(
+          "heritage-site-story-pagination",
+        );
+        if (siteIndex >= 0) {
+          if (previousButton) previousButton.disabled = siteIndex === 0;
+          if (nextButton) {
+            nextButton.disabled = siteIndex === HERITAGE_3D_SITES.length - 1;
+          }
+        }
+        if (pagination) {
+          pagination.replaceChildren();
+          HERITAGE_3D_SITES.forEach((pageSite, pageIndex) => {
+            const pageButton = document.createElement("button");
+            pageButton.type = "button";
+            pageButton.className = "heritage-site-story__page-dot";
+            pageButton.setAttribute(
+              "aria-label",
+              `Go to ${pageSite.name}`,
+            );
+            if (pageIndex === siteIndex) {
+              pageButton.setAttribute("aria-current", "page");
+            }
+            pageButton.addEventListener("click", () =>
+              navigateHeritageStoryTo(pageSite),
+            );
+            pagination.append(pageButton);
+          });
+        }
         description.textContent = siteDescription;
         articleTitle.textContent = site.name;
 
@@ -8126,24 +8415,30 @@
         renderHeritageStoryMap(site);
       }
 
-      const MATI_CITY_BOUNDARY_FALLBACK = [
-        [6.99547, 126.09071],
-        [6.72291, 126.19004],
-        [6.63428, 126.15502],
-        [6.32186, 126.19861],
-        [6.13412, 126.19226],
-        [6.13576, 126.21427],
-        [6.16922, 126.28439],
-        [6.24148, 126.33157],
-        [6.62428, 126.36241],
-        [6.74499, 126.47326],
-        [6.86135, 126.48227],
-        [6.9278, 126.37202],
-        [7.01857, 126.37133],
-        [7.03119, 126.29238],
-        [7.08391, 126.29581],
-        [7.0484, 126.11576],
-      ];
+      function navigateHeritageStory(direction) {
+        const siteIndex = HERITAGE_3D_SITES.findIndex(
+          (site) => site.id === activeSiteId,
+        );
+        navigateHeritageStoryTo(HERITAGE_3D_SITES[siteIndex + direction]);
+      }
+
+      function navigateHeritageStoryTo(site) {
+        if (!site || site.id === activeSiteId) return;
+        activeSiteId = site.id;
+        const sitePicker = document.getElementById("explore-site-select");
+        if (sitePicker) sitePicker.value = site.id;
+        const url = new URL(window.location.href);
+        url.searchParams.set("site", site.id);
+        history.replaceState(null, "", url);
+        renderHeritageSiteStory(site);
+      }
+
+      document
+        .getElementById("heritage-site-story-previous")
+        ?.addEventListener("click", () => navigateHeritageStory(-1));
+      document
+        .getElementById("heritage-site-story-next")
+        ?.addEventListener("click", () => navigateHeritageStory(1));
 
       const WORLD_MASK_RING = [
         [-90, -180],
@@ -8170,16 +8465,18 @@
           const rings = ringsFromGeojson(window.MATI_CITY_GEOJSON);
           if (rings.length) return rings;
         }
-        try {
-          const res = await fetch("assets/data/mati-city-boundary.json");
-          if (!res.ok) throw new Error("boundary fetch failed");
-          const data = await res.json();
-          const rings = ringsFromGeojson(data[0]?.geojson);
-          if (rings.length) return rings;
-        } catch (err) {
-          console.warn("Using fallback Mati City boundary:", err);
+        const response = await fetch("assets/data/mati-city-boundary.json");
+        if (!response.ok) {
+          throw new Error(
+            `Unable to load Mati City boundary (${response.status})`,
+          );
         }
-        return [MATI_CITY_BOUNDARY_FALLBACK];
+        const data = await response.json();
+        const rings = ringsFromGeojson(data[0]?.geojson);
+        if (!rings.length) {
+          throw new Error("Mati City boundary data contains no polygon rings");
+        }
+        return rings;
       }
 
       function getMainRing(rings) {
@@ -8335,14 +8632,15 @@
           maxBoundsViscosity: 1.0,
           maxZoom: 17,
           zoomControl: true,
-          attributionControl: false,
+          attributionControl: true,
           scrollWheelZoom: false,
         });
+        map.attributionControl.setPrefix(false);
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 20,
           attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; boundary: <a href="https://www.openstreetmap.org/relation/1507186">Mati relation 1507186</a> (ODbL)',
         }).addTo(map);
 
         addOutsideMask(map, mainRing);

@@ -155,7 +155,7 @@ const BUILT_HERITAGE_SITES = [
     category: "built",
     categoryLabel: "Built Heritage",
     cover:
-      "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
+      "assets/data/Built Heritage/Subangan Museum/Photographs/New/images (7).jpg",
     description:
       "The Subangan Museum was inaugurated on January 8, 2014. As the flagship project of the provincial government, the museum was designed to centralize and preserve the region's heritage. The concept originated around 2010 after a sperm whale was discovered in the town of Governor Generoso, sparking the initiative to build a permanent home for its remains and other local treasures. Its name is derived from the Cebuano term \"Subangon\", meaning 'east' or 'place of the rising sun,' symbolizing the province's geographic position and cultural identity.",
     location: "Barangay Central, Capitol Hills",

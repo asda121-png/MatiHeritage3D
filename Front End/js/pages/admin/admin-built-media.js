@@ -6,7 +6,7 @@ const BUILT_HERITAGE_MEDIA = [
     "siteName": "Provincial Capitol of Davao Oriental",
     "type": "photo",
     "title": "Provincial Capitol of Davao Oriental — Capitol White House1",
-    "src": "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg",
+    "src": "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House1.jpg",
     "caption": "",
     "credit": "",
     "year": ""

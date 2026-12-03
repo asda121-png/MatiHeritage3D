@@ -1360,7 +1360,15 @@
 
     push("Heritage type", site.categoryLabel || site.category || "");
     push("Site category", site.heritageCategory || "");
-    push("Ownership", site.ownership || "");
+    const ownership = String(site.ownership || "").trim();
+    const noOwnershipValues = ["", "na", "n/a", "not applicable"];
+    push(
+      "Ownership",
+      site.category === "intangible" &&
+        noOwnershipValues.includes(ownership.toLowerCase())
+        ? "No ownership"
+        : ownership,
+    );
 
     const location = site.location || "";
     if (location) {

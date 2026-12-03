@@ -45,6 +45,7 @@ let mediaFormSnapshot = null;
     link: "Link",
     model3d: "3D model",
   };
+  const CITYWIDE_BARANGAY = "All Barangays, City of Mati";
 
   const DYNAMIC_STYLES = {
     photoPile: `
@@ -826,97 +827,120 @@ let mediaFormSnapshot = null;
       .map((type) => `<option value="${escapeAttr(type)}"></option>`)
       .join("");
   }
+
+  function populateSiteBarangayOptions(category) {
+    const field = $("#site-barangay");
+    if (!field) return;
+
+    const features = window.MATI_BARANGAY_GEOJSON?.features;
+    if (!Array.isArray(features)) {
+      console.error(
+        "Mati barangay data is unavailable; the site barangay dropdown cannot be populated.",
+      );
+      return;
+    }
+
+    const barangays = [
+      ...new Set(
+        features
+          .filter((feature) => feature?.properties?.geo_level === "Bgy")
+          .map((feature) =>
+            String(
+              feature.properties.adm4_en || feature.properties.NAME || "",
+            ).trim(),
+          )
+          .filter(Boolean),
+      ),
+    ].sort((a, b) => a.localeCompare(b));
+    if (!barangays.length) {
+      console.error("Mati barangay data contains no official barangays.");
+      return;
+    }
+
+    const selectedBarangay = field.value.trim();
+    field.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.disabled = true;
+    placeholder.textContent = "Select barangay";
+    field.appendChild(placeholder);
+
+    barangays.forEach((barangay) => {
+      const option = document.createElement("option");
+      option.value = barangay;
+      option.textContent = barangay;
+      field.appendChild(option);
+    });
+
+    if (category === "intangible") {
+      const option = document.createElement("option");
+      option.value = CITYWIDE_BARANGAY;
+      option.textContent = CITYWIDE_BARANGAY;
+      field.appendChild(option);
+    }
+
+    field.disabled = category === "intangible";
+    field.value =
+      category === "intangible"
+        ? CITYWIDE_BARANGAY
+        : barangays.includes(selectedBarangay)
+          ? selectedBarangay
+          : "";
+  }
+
   function updateSiteFormFields() {
     const builtForm = isBuiltHeritageForm();
     const cat = builtForm
       ? "built"
       : $("#site-category")?.value || currentCategory;
     syncSiteCategoryValue(cat);
+    populateSiteBarangayOptions(cat);
 
     const builtWrap = $("#site-category-built-wrap");
     const selectWrap = $("#site-category-select-wrap");
     const heritageType = $("#site-heritage-type-field");
     const ownershipField = $("#site-ownership-field");
-    const coordinateWrap = $("#site-coordinates-wrap");
-    const latField = $("#site-lat");
-    const lngField = $("#site-lng");
+    const coordinatesRequired = cat !== "intangible";
+    const longitudeField = $("#site-lng-field");
+    const latitudeField = $("#site-lat-field");
+    const coordinatesNotApplicable = $("#site-coordinates-na");
 
     if (builtWrap) builtWrap.hidden = true;
     if (selectWrap) selectWrap.hidden = false;
     if (heritageType)
       heritageType.hidden =
         cat !== "built" && cat !== "natural" && cat !== "intangible";
-    if (ownershipField) ownershipField.hidden = !builtForm;
-    const latLabel = $("#site-lat-field .admin-label");
-    const lngLabel = $("#site-lng-field .admin-label");
-    const isIntangible = cat === "intangible";
-
-    if (coordinateWrap) {
-      coordinateWrap.hidden = isIntangible;
-      coordinateWrap.style.display = isIntangible ? "none" : "";
-    }
-    if (latField) {
-      latField.hidden = isIntangible;
-      latField.style.display = isIntangible ? "none" : "";
-    }
-    if (lngField) {
-      lngField.hidden = isIntangible;
-      lngField.style.display = isIntangible ? "none" : "";
-    }
-    if (latLabel) {
-      latLabel.hidden = isIntangible;
-      latLabel.style.display = isIntangible ? "none" : "";
-    }
-    if (lngLabel) {
-      lngLabel.hidden = isIntangible;
-      lngLabel.style.display = isIntangible ? "none" : "";
-    }
-
-    if (isIntangible) {
-      if (latField) latField.value = "";
-      if (lngField) lngField.value = "";
-    }
-
-    const requiredFields = new Set(
-      builtForm
-        ? [
-            "#site-name",
-            "#site-heritage-type",
-            "#site-ownership",
-            "#site-barangay",
-            "#site-lat",
-            "#site-lng",
-            "#site-desc",
-          ]
-        : cat === "natural"
-          ? [
-              "#site-name",
-              "#site-heritage-type",
-              "#site-barangay",
-              "#site-lat",
-              "#site-lng",
-              "#site-desc",
-            ]
-          : cat === "intangible"
-            ? [
-                "#site-name",
-                "#site-heritage-type",
-                "#site-barangay",
-                "#site-desc",
-              ]
-            : ["#site-name", "#site-barangay", "#site-desc"],
-    );
+    if (ownershipField) ownershipField.hidden = false;
+    if (longitudeField) longitudeField.hidden = !coordinatesRequired;
+    if (latitudeField) latitudeField.hidden = !coordinatesRequired;
+    if (coordinatesNotApplicable)
+      coordinatesNotApplicable.hidden = coordinatesRequired;
     [
-      "#site-name",
-      "#site-heritage-type",
-      "#site-ownership",
-      "#site-barangay",
-      "#site-lat",
-      "#site-lng",
-      "#site-desc",
-    ].forEach((selector) => {
-      const field = $(selector);
-      if (field) field.required = requiredFields.has(selector);
+      ["#site-name", "#site-name-label", true],
+      ["#site-heritage-type", 'label[for="site-heritage-type"]', true],
+      ["#site-category-select", 'label[for="site-category-select"]', true],
+      ["#site-ownership", 'label[for="site-ownership"]', true],
+      ["#site-desc", 'label[for="site-desc"]', true],
+      ["#site-barangay", 'label[for="site-barangay"]', true],
+      ["#site-lng", 'label[for="site-lng"]', coordinatesRequired],
+      ["#site-lat", 'label[for="site-lat"]', coordinatesRequired],
+      ["#site-province", 'label[for="site-province"]', true],
+      ["#site-region", 'label[for="site-region"]', true],
+    ].forEach(([fieldSelector, labelSelector, isRequired]) => {
+      const field = $(fieldSelector);
+      if (field) {
+        field.required = isRequired && !field.disabled;
+        if (field.required) {
+          field.setAttribute("aria-required", "true");
+        } else {
+          field.removeAttribute("aria-required");
+        }
+      }
+      $(labelSelector)?.classList.toggle(
+        "admin-label--required",
+        isRequired,
+      );
     });
 
     const nameLabel = $("#site-name-label");
@@ -2704,6 +2728,13 @@ let mediaFormSnapshot = null;
         : null;
     const field = $("#site-barangay");
     if (field) {
+      if ($("#site-category")?.value === "intangible") {
+        field.value = CITYWIDE_BARANGAY;
+        if ($("#site-location")) {
+          $("#site-location").value = CITYWIDE_BARANGAY;
+        }
+        return;
+      }
       field.value =
         match?.[1].trim() || mapSite?.barangay || location.trim();
     }
@@ -2712,7 +2743,14 @@ let mediaFormSnapshot = null;
   function syncSiteLocationFromBarangay() {
     const barangay = $("#site-barangay")?.value.trim() || "";
     const location = $("#site-location");
-    if (location) location.value = barangay ? `Barangay ${barangay}` : "";
+    if (location) {
+      location.value =
+        $("#site-category")?.value === "intangible"
+          ? CITYWIDE_BARANGAY
+          : barangay
+            ? `Barangay ${barangay}`
+            : "";
+    }
   }
 
   function syncSiteCategoryUi() {
@@ -2764,7 +2802,11 @@ let mediaFormSnapshot = null;
     }
     if (view === "reports") {
       const generateButton = $("#btn-generate-report");
-      if (!generatedReport && generateButton && !generateButton.disabled) {
+      if (
+        generateButton &&
+        !generateButton.disabled &&
+        !reportGenerationRunning
+      ) {
         $("#report-skeleton").hidden = false;
         $("#report-results").hidden = true;
         silentNextReportGeneration = true;
@@ -3024,7 +3066,7 @@ let mediaFormSnapshot = null;
         if (Number.isFinite(lat) && Number.isFinite(lng)) {
           siteLocationMap.setView([lat, lng], 16, { animate: true });
         } else {
-          siteLocationMap.setView([6.9523, 126.5465], 12, { animate: true });
+          siteLocationMap.setView([6.9523, 126.2167], 12, { animate: true });
         }
       });
     }
@@ -3037,14 +3079,26 @@ let mediaFormSnapshot = null;
       siteLocationMap = L.map("site-location-map", {
         scrollWheelZoom: true,
       }).setView(
-        hasCoords ? [lat, lng] : [6.9523, 126.5465],
+        hasCoords ? [lat, lng] : [6.9523, 126.2167],
         hasCoords ? 15 : 12,
       );
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; boundary: <a href="https://www.openstreetmap.org/relation/1507186">Mati relation 1507186</a> (ODbL)',
       }).addTo(siteLocationMap);
+      if (window.MATI_CITY_GEOJSON) {
+        L.geoJSON(window.MATI_CITY_GEOJSON, {
+          style: {
+            color: "#00296b",
+            weight: 2,
+            dashArray: "3 6",
+            lineCap: "round",
+            fillOpacity: 0,
+          },
+          interactive: false,
+        }).addTo(siteLocationMap);
+      }
       if (typeof ResizeObserver !== "undefined") {
         new ResizeObserver(() => {
           siteLocationMap.invalidateSize();
@@ -3123,6 +3177,24 @@ let mediaFormSnapshot = null;
     ) {
       const [previousLat, previousLng] = ring[previous];
       const [currentLat, currentLng] = ring[index];
+      const segmentLength = Math.hypot(
+        currentLat - previousLat,
+        currentLng - previousLng,
+      );
+      const cross =
+        (lng - previousLng) * (currentLat - previousLat) -
+        (lat - previousLat) * (currentLng - previousLng);
+      const tolerance = 1e-8;
+      if (
+        segmentLength > 0 &&
+        Math.abs(cross) <= tolerance * segmentLength &&
+        lng >= Math.min(previousLng, currentLng) - tolerance &&
+        lng <= Math.max(previousLng, currentLng) + tolerance &&
+        lat >= Math.min(previousLat, currentLat) - tolerance &&
+        lat <= Math.max(previousLat, currentLat) + tolerance
+      ) {
+        return null;
+      }
       const intersects =
         currentLng > lng !== previousLng > lng &&
         lat <
@@ -3152,10 +3224,15 @@ let mediaFormSnapshot = null;
     return polygons.some((polygon) => {
       const [outerRing, ...holes] = polygon;
       const toLatLng = ([ringLng, ringLat]) => [ringLat, ringLng];
+      const outerResult = pointInRing(
+        latitude,
+        longitude,
+        outerRing.map(toLatLng),
+      );
       return (
-        pointInRing(latitude, longitude, outerRing.map(toLatLng)) &&
+        outerResult !== false &&
         !holes.some((hole) =>
-          pointInRing(latitude, longitude, hole.map(toLatLng)),
+          pointInRing(latitude, longitude, hole.map(toLatLng)) === true,
         )
       );
     });
@@ -3767,6 +3844,11 @@ let mediaFormSnapshot = null;
     const titleEl = $("#site-modal-title");
     const submitBtn = $("#btn-save-site");
     const site = resolvedId ? MatiAdminStore.getSiteById(resolvedId) : null;
+    const deleteZone = $("#site-delete-zone");
+    if (deleteZone) {
+      deleteZone.hidden =
+        !site || MatiAdminStore.isDraftSiteId(resolvedId);
+    }
 
     if (titleEl) {
       titleEl.textContent = site
@@ -3824,10 +3906,8 @@ let mediaFormSnapshot = null;
     $("#site-category-select").value = site.heritageCategory || "";
     $("#site-ownership").value = site.ownership || "";
     $("#site-location").value = site.location || "";
-    $("#site-lat").value =
-      site.category === "intangible" ? "" : (coords?.lat ?? "");
-    $("#site-lng").value =
-      site.category === "intangible" ? "" : (coords?.lng ?? "");
+    $("#site-lat").value = coords?.lat ?? "";
+    $("#site-lng").value = coords?.lng ?? "";
     $("#site-desc").value = site.description || "";
     syncSiteCategoryUi();
     syncSiteBarangayPreview();
@@ -5264,10 +5344,8 @@ let mediaFormSnapshot = null;
       $("#site-category-select").value = site.heritageCategory || "";
       $("#site-ownership").value = site.ownership || "";
       $("#site-location").value = site.location || "";
-      $("#site-lat").value =
-        site.category === "intangible" ? "" : (coords?.lat ?? "");
-      $("#site-lng").value =
-        site.category === "intangible" ? "" : (coords?.lng ?? "");
+      $("#site-lat").value = coords?.lat ?? "";
+      $("#site-lng").value = coords?.lng ?? "";
       $("#site-desc").value = site.description || "";
       renderSiteMediaList(site.id);
       renderBuiltSiteModalPreview(site);
@@ -5433,8 +5511,10 @@ let mediaFormSnapshot = null;
       (name ? MatiAdminStore.slugId(name) : createDraftSiteId());
     const displayName = name || existing?.name || "Untitled site";
     const classificationValue = $("#site-category-select")?.value.trim() || "";
-    const latValue = category === "intangible" ? "" : $("#site-lat").value;
-    const lngValue = category === "intangible" ? "" : $("#site-lng").value;
+    const latValue =
+      category === "intangible" ? "" : $("#site-lat").value;
+    const lngValue =
+      category === "intangible" ? "" : $("#site-lng").value;
 
     if (!draft && !name && MatiAdminStore.isDraftSiteId(siteId)) {
       return null;
@@ -5456,10 +5536,7 @@ let mediaFormSnapshot = null;
       categoryLabel: MatiAdminStore.categoryLabel(category),
       heritageCategory:
         classificationValue || existing?.heritageCategory || fixedHeritageType,
-      ownership:
-        category === "built"
-          ? $("#site-ownership").value.trim()
-          : existing?.ownership || "",
+      ownership: $("#site-ownership").value.trim(),
       location:
         $("#site-location").value ||
         ($("#site-barangay").value.trim()
@@ -5500,22 +5577,18 @@ let mediaFormSnapshot = null;
     const category = $("#site-category")?.value || currentCategory;
     const requiredFields = [
       ["#site-name", "heritage name"],
-      ...(category === "built"
-        ? [
-            ["#site-heritage-type", "heritage type"],
-            ["#site-ownership", "ownership"],
-          ]
-        : []),
-      ...(category === "natural" || category === "intangible"
-        ? [["#site-heritage-type", "heritage type"]]
-        : []),
+      ["#site-heritage-type", "heritage type"],
+      ["#site-category-select", "site category"],
+      ["#site-ownership", "ownership"],
       ["#site-barangay", "barangay"],
-      ...(category === "built" || category === "natural"
-        ? [
+      ...(category === "intangible"
+        ? []
+        : [
             ["#site-lat", "latitude"],
             ["#site-lng", "longitude"],
-          ]
-        : []),
+          ]),
+      ["#site-province", "province"],
+      ["#site-region", "region"],
       ["#site-desc", "description"],
     ];
     const missingField = requiredFields.find(
@@ -5676,7 +5749,13 @@ let mediaFormSnapshot = null;
         modal.id = "removeConfirmationModal";
         modal.className = "admin-modal admin-remove-modal";
         modal.innerHTML = `
-          <div class="admin-remove-modal__content">
+          <div
+            class="admin-remove-modal__content"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="remove-site-title"
+            aria-describedby="remove-site-message remove-site-note"
+          >
             <div class="admin-remove-modal__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -5685,18 +5764,37 @@ let mediaFormSnapshot = null;
               </svg>
             </div>
             <div class="admin-remove-modal__copy">
-              <h3 class="admin-remove-modal__title">Remove Heritage Site</h3>
-              <p class="admin-remove-modal__message">
-                Are you sure you want to remove <strong id="removeSiteName"></strong>?
+              <h3 class="admin-remove-modal__title" id="remove-site-title">
+                Remove this heritage site?
+              </h3>
+              <p class="admin-remove-modal__message" id="remove-site-message">
+                Remove <strong id="removeSiteName"></strong> from the heritage collection?
               </p>
-              <p class="admin-remove-modal__note">This action cannot be undone.</p>
+              <p class="admin-remove-modal__note" id="remove-site-note">
+                This action cannot be undone.
+              </p>
             </div>
             <div class="admin-remove-modal__actions">
               <button type="button" id="btn-keep-site" class="admin-btn admin-btn--ghost">
-                No, Keep it
+                Keep site
               </button>
               <button type="button" id="btn-confirm-remove" class="admin-btn admin-btn--danger">
-                Yes, Remove it
+                <svg
+                  class="admin-btn__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4h8v2" />
+                  <path d="m19 6-1 14H6L5 6" />
+                  <path d="M10 11v5M14 11v5" />
+                </svg>
+                Remove site
               </button>
             </div>
           </div>
@@ -5715,6 +5813,7 @@ let mediaFormSnapshot = null;
 
       const keepBtn = $("#btn-keep-site");
       const removeBtn = $("#btn-confirm-remove");
+      const previouslyFocused = document.activeElement;
 
       const cleanup = () => {
         modal.hidden = true;
@@ -5723,12 +5822,16 @@ let mediaFormSnapshot = null;
         document.body.style.overflowY = "auto";
         keepBtn.removeEventListener("click", onKeep);
         removeBtn.removeEventListener("click", onRemove);
+        document.removeEventListener("keydown", onKeyDown);
       };
 
       const onKeep = (e) => {
         e?.stopPropagation();
         cleanup();
         resolve(false);
+        if (previouslyFocused instanceof HTMLElement) {
+          previouslyFocused.focus();
+        }
       };
 
       const onRemove = (e) => {
@@ -5737,8 +5840,31 @@ let mediaFormSnapshot = null;
         resolve(true);
       };
 
+      const onKeyDown = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onKeep(e);
+        } else if (
+          e.key === "Tab" &&
+          e.shiftKey &&
+          document.activeElement === keepBtn
+        ) {
+          e.preventDefault();
+          removeBtn.focus();
+        } else if (
+          e.key === "Tab" &&
+          !e.shiftKey &&
+          document.activeElement === removeBtn
+        ) {
+          e.preventDefault();
+          keepBtn.focus();
+        }
+      };
+
       keepBtn.addEventListener("click", onKeep);
       removeBtn.addEventListener("click", onRemove);
+      document.addEventListener("keydown", onKeyDown);
+      keepBtn.focus();
     });
   }
 
@@ -7326,16 +7452,18 @@ let reportLeaderboardChart = null;
       throw new Error("Could not load registered users.");
     }
 
-    progress(85, "Building leaderboard and totals...");
+    progress(85, "Refreshing leaderboard and totals...");
+
+    const leaderboardRows = await MatiSupabaseApi.getLeaderboard(50);
+    if (!Array.isArray(leaderboardRows)) {
+      throw new Error("Could not load leaderboard records.");
+    }
 
     progress(95, "Finalizing report...");
-    const leaderboard = users
-      .filter(
-        (user) => String(user.role || "").trim().toLowerCase() !== "admin",
-      )
-      .map((user) => ({
-        username: user.username || user.displayName || "User",
-        points: Number(user.points ?? user.heritagePoints) || 0,
+    const leaderboard = leaderboardRows
+      .map((entry) => ({
+        username: entry.username || entry.displayName || "User",
+        points: Number(entry.points ?? entry.heritagePoints) || 0,
       }))
       .filter((user) => user.points > 0)
       .sort((a, b) => b.points - a.points);
@@ -7352,6 +7480,11 @@ let reportLeaderboardChart = null;
 
     return {
       counts,
+      heritageSites: {
+        built: builtRows,
+        intangible: intangibleRows,
+        natural: naturalRows,
+      },
       users: nonAdminUsers,
       leaderboard,
       generatedAt: new Date(),
@@ -7396,7 +7529,13 @@ let reportLeaderboardChart = null;
     };
   }
 
-  function renderReport(counts, users, leaderboard, generatedAt) {
+  function renderReport(
+    counts,
+    users,
+    leaderboard,
+    generatedAt,
+    heritageSites,
+  ) {
     $("#stat-built").textContent = counts.built.toLocaleString();
     $("#stat-intangible").textContent = counts.intangible.toLocaleString();
     $("#stat-natural").textContent = counts.natural.toLocaleString();
@@ -7412,11 +7551,61 @@ let reportLeaderboardChart = null;
     renderReportUsersChart(history);
     renderReportLeaderboard(leaderboard);
     renderReportLeaderboardChart(leaderboard);
+    renderReportHeritageInventory(heritageSites);
 
     const timestamp = $("#report-generated-at");
     timestamp.dateTime = generatedAt.toISOString();
     timestamp.textContent = `Generated ${generatedAt.toLocaleString()}`;
     timestamp.hidden = false;
+  }
+
+  function renderReportHeritageInventory(heritageSites) {
+    const inventory = $("#report-heritage-inventory");
+    if (!inventory) return;
+
+    const categories = [
+      { key: "built", label: "Built Heritage" },
+      { key: "intangible", label: "Intangible Cultural Heritage" },
+      { key: "natural", label: "Natural Heritage" },
+    ];
+
+    inventory.innerHTML = categories
+      .map(({ key, label }) => {
+        const sites = heritageSites?.[key] || [];
+        const rows = sites.length
+          ? sites
+              .map(
+                (site) => `
+                  <tr>
+                    <td>${escapeHtml(site.name || "Untitled site")}</td>
+                    <td>${escapeHtml(site.location || "—")}</td>
+                  </tr>
+                `,
+              )
+              .join("")
+          : `<tr><td colspan="2" class="admin-reports__table-empty">No ${escapeHtml(label.toLowerCase())} records.</td></tr>`;
+
+        return `
+          <section class="admin-reports__inventory-group" aria-label="${escapeHtml(label)}">
+            <h4 class="admin-reports__inventory-heading">
+              <span>${escapeHtml(label)}</span>
+              <span class="admin-reports__count">${sites.length.toLocaleString()}</span>
+            </h4>
+            <div class="admin-reports__table-wrap">
+              <table class="admin-reports__table admin-reports__inventory-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Heritage site</th>
+                    <th scope="col">Barangay / location</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      })
+      .join("");
   }
 
   function renderReportHeritageChart(counts) {
@@ -7648,8 +7837,32 @@ let reportLeaderboardChart = null;
   }
 
   function buildCurrentReportRows() {
-    const { counts, users, leaderboard, generatedAt } = generatedReport;
+    const {
+      counts,
+      heritageSites,
+      users,
+      leaderboard,
+      generatedAt,
+    } = generatedReport;
     const registrationHistory = monthlyRegistrationData(users, generatedAt);
+    const inventoryRows = [];
+    [
+      { key: "built", label: "BUILT HERITAGE" },
+      { key: "intangible", label: "INTANGIBLE CULTURAL HERITAGE" },
+      { key: "natural", label: "NATURAL HERITAGE" },
+    ].forEach(({ key, label }) => {
+      const sites = heritageSites?.[key] || [];
+      inventoryRows.push([label], ["Heritage site", "Barangay / location"]);
+      if (sites.length) {
+        sites.forEach((site) => {
+          inventoryRows.push([site.name || "Untitled site", site.location || "—"]);
+        });
+      } else {
+        inventoryRows.push(["No records", "—"]);
+      }
+      inventoryRows.push([]);
+    });
+
     return [
       ["REPORT SUMMARY"],
       ["Category", "Total records"],
@@ -7662,14 +7875,8 @@ let reportLeaderboardChart = null;
         registrationHistory.values[index],
       ]),
       [],
-      ["LEADERBOARD RECORDS"],
-      ["Rank", "Username", "Heritage points"],
-      ...leaderboard.map((entry, index) => [
-        index + 1,
-        entry.username,
-        entry.points,
-      ]),
-      [],
+      ["HERITAGE INVENTORY"],
+      ...inventoryRows,
       ["REGISTERED USERS"],
       ["Username", "Email", "Registered Date"],
       ...users.map((user) => [
@@ -7682,6 +7889,14 @@ let reportLeaderboardChart = null;
               day: "numeric",
             })
           : "—",
+      ]),
+      [],
+      ["LEADERBOARD RECORDS"],
+      ["Rank", "Username", "Heritage points"],
+      ...leaderboard.map((entry, index) => [
+        index + 1,
+        entry.username,
+        entry.points,
       ]),
     ];
   }
@@ -8023,7 +8238,7 @@ let reportLeaderboardChart = null;
     $("#site-lng")?.addEventListener("input", syncMapPickMode);
     $("#site-category-select")?.addEventListener("change", syncSiteCategoryUi);
     $("#site-barangay")?.addEventListener(
-      "input",
+      "change",
       syncSiteLocationFromBarangay,
     );
     $("#site-name")?.addEventListener("input", () => {
@@ -8613,6 +8828,16 @@ let reportLeaderboardChart = null;
     $("#btn-add-site")?.addEventListener("click", () => openSiteModal(null));
 
     $("#site-form")?.addEventListener("submit", saveSiteForm);
+    $("#btn-delete-site")?.addEventListener("click", async () => {
+      const siteId = $("#site-id")?.value?.trim();
+      if (!siteId || MatiAdminStore.isDraftSiteId(siteId)) return;
+
+      const removed = await removeSiteFromGallery(siteId);
+      if (!removed) return;
+
+      editingSiteId = null;
+      closeAllModals();
+    });
 
     // Prevent Enter inside fields from implicitly submitting the form —
     // site info must only save via the Save and Update button.
@@ -8798,12 +9023,11 @@ let reportLeaderboardChart = null;
           report.users,
           report.leaderboard,
           report.generatedAt,
+          report.heritageSites,
         );
-        if (useModal) {
-          generatedReport = report;
-          exportButton.disabled = false;
-          printButton.disabled = false;
-        }
+        generatedReport = report;
+        exportButton.disabled = false;
+        printButton.disabled = false;
         $("#report-skeleton").hidden = true;
         $("#report-results").hidden = false;
         if (useModal) {

@@ -19,7 +19,7 @@ values
     'capitol',
     'photo',
     'Provincial Capitol of Davao Oriental — Capitol White House1',
-    'data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/New/Capitol White House1.jpg',
+    'data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House1.jpg',
     null,
     null,
     null,

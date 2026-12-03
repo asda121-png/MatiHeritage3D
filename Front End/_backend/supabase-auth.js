@@ -49,6 +49,26 @@ const MatiSupabaseAuth = (() => {
     };
   }
 
+  function validateUsername(username) {
+    const value = typeof username === "string" ? username : "";
+    if (!value) {
+      return { ok: false, message: "Username is required." };
+    }
+    if (value.length < 2 || value.length > 24) {
+      return {
+        ok: false,
+        message: "Username must be 2–24 characters.",
+      };
+    }
+    if (!/^[A-Za-z0-9_.]+$/.test(value)) {
+      return {
+        ok: false,
+        message: "No spaces. Use A-Z, 0-9, _ or .",
+      };
+    }
+    return { ok: true, message: "" };
+  }
+
   function enabled() {
     return Boolean(
       MatiSupabase?.isConfigured?.() &&
@@ -96,6 +116,12 @@ const MatiSupabaseAuth = (() => {
   }
 
   async function checkRegistrationAvailability(email, username) {
+    if (username) {
+      const usernameValidation = validateUsername(username);
+      if (!usernameValidation.ok) {
+        return { ...usernameValidation, field: "username" };
+      }
+    }
     if (!enabled()) return { ok: true };
 
     const cleanEmail = normalizeEmail(email);
@@ -125,7 +151,7 @@ const MatiSupabaseAuth = (() => {
       const { data: usernameMatch, error: usernameError } = await sb
         .from("profiles")
         .select("id")
-        .ilike("username", cleanUsername)
+        .ilike("username", escapeIlikePattern(cleanUsername))
         .maybeSingle();
 
       if (usernameError) {
@@ -146,21 +172,20 @@ const MatiSupabaseAuth = (() => {
     if (!enabled()) return null;
 
     const sb = client();
+    const usernameValidation = validateUsername(username);
+    if (!usernameValidation.ok) {
+      return { ...usernameValidation, field: "username" };
+    }
     const cleanUsername = normalizeUsername(username);
     const cleanEmail = normalizeEmail(email);
 
-    if (!cleanUsername || !cleanEmail || !password) {
+    if (!cleanEmail || !password) {
       return { ok: false, message: "Please fill in all fields." };
     }
 
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.ok) {
       return passwordValidation;
-    }
-
-    // Allow any username format - just check it's not empty
-    if (!cleanUsername) {
-      return { ok: false, message: "Username is required." };
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -220,58 +245,25 @@ const MatiSupabaseAuth = (() => {
     };
   }
 
-  async function login(identifier, password) {
+  async function login(email, password) {
     if (!enabled()) return null;
 
     const sb = client();
-    const cleanIdentifier = String(identifier || "").trim();
-    const email = cleanIdentifier.includes("@")
-      ? cleanIdentifier.toLowerCase()
-      : null;
-
-    if (!email) {
-      const { data: profile, error: profileError } = await sb
-        .from("profiles")
-        .select("email, username, role")
-        .ilike("username", escapeIlikePattern(cleanIdentifier))
-        .maybeSingle();
-
-      if (profileError || !profile?.email) {
-        console.error("Profile lookup failed:", profileError);
-        return { ok: false, message: "Invalid email/username or password." };
-      }
-
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: profile.email,
-        password,
-      });
-
-      if (error) {
-        console.error("Supabase login error:", error);
-        return { ok: false, message: friendlyAuthError(error) };
-      }
-
-      await revokeOtherSessions();
-      await storePasswordDigest(password);
-
+    const cleanEmail = normalizeEmail(email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !password) {
       return {
-        ok: true,
-        user: {
-          username: profile.username,
-          email: profile.email,
-          role: profile.role,
-        },
-        session: data.session,
+        ok: false,
+        message: "Please enter a valid email address and password.",
       };
     }
 
     const { data, error } = await sb.auth.signInWithPassword({
-      email,
+      email: cleanEmail,
       password,
     });
 
     if (error) {
-      return { ok: false, message: "Invalid email/username or password." };
+      return { ok: false, message: "Invalid email or password." };
     }
 
     await revokeOtherSessions();
@@ -280,15 +272,16 @@ const MatiSupabaseAuth = (() => {
     const { data: profile } = await sb
       .from("profiles")
       .select("username, email, role")
-      .eq("email", email)
+      .eq("email", cleanEmail)
       .maybeSingle();
 
     const meta = data.user?.user_metadata || {};
     return {
       ok: true,
       user: {
-        username: profile?.username || meta.username || email.split("@")[0],
-        email: profile?.email || email,
+        username:
+          profile?.username || meta.username || cleanEmail.split("@")[0],
+        email: profile?.email || cleanEmail,
         role: profile?.role || null,
       },
       session: data.session,
@@ -337,6 +330,7 @@ const MatiSupabaseAuth = (() => {
       avatarUrl: profile?.avatar_url || meta.avatar_url || meta.picture || null,
       role: profile?.role || null,
       displayName: meta.name || meta.full_name || profile?.display_name || null,
+      createdAt: session.user.created_at || null,
       loggedInAt: session.user.last_sign_in_at || new Date().toISOString(),
     };
   }
@@ -456,7 +450,7 @@ const MatiSupabaseAuth = (() => {
     const { data, error } = await sb
       .from("profiles")
       .select("id")
-      .eq("username", cleanUsername)
+      .ilike("username", escapeIlikePattern(cleanUsername))
       .maybeSingle();
 
     if (error) {
@@ -497,6 +491,11 @@ const MatiSupabaseAuth = (() => {
 
     const cleanUsername = normalizeUsername(username);
     const cleanDisplay = String(displayName || "").trim();
+
+    const usernameValidation = validateUsername(cleanUsername);
+    if (!usernameValidation.ok) {
+      return { ...usernameValidation, field: "username" };
+    }
 
     if (!cleanDisplay) {
       return { ok: false, message: "Please enter a display name." };
@@ -917,6 +916,7 @@ const MatiSupabaseAuth = (() => {
     enabled,
     getPasswordRequirements,
     validatePassword,
+    validateUsername,
     register,
     login,
     logout,

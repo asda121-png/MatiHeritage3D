@@ -255,43 +255,6 @@ const MatiSupabaseApi = (() => {
     };
   }
 
-  async function mergeProfileAvatars(rows) {
-    const sb = client();
-    const usernames = rows
-      .map((row) => row.username)
-      .filter(Boolean);
-    if (!sb || usernames.length === 0) return rows;
-
-    const { data, error } = await sb
-      .from("profiles")
-      .select("username, display_name, avatar_url")
-      .in("username", usernames);
-
-    if (error) {
-      console.warn("Could not refresh leaderboard profile avatars:", error);
-      return rows;
-    }
-
-    const profiles = new Map(
-      (data || []).map((profile) => [
-        String(profile.username).trim().toLowerCase(),
-        profile,
-      ])
-    );
-
-    return rows.map((row) => {
-      const profile = profiles.get(
-        String(row.username).trim().toLowerCase()
-      );
-      if (!profile) return row;
-      return {
-        ...row,
-        displayName: profile.display_name || row.displayName,
-        avatarUrl: profile.avatar_url || row.avatarUrl || null,
-      };
-    });
-  }
-
   async function getLeaderboard(limit = 50) {
     const sb = client();
     if (!sb) return null;
@@ -307,33 +270,45 @@ const MatiSupabaseApi = (() => {
     if (!primary.error) {
       // Filter out entries for users that no longer exist in profiles
       const entries = primary.data || [];
-      const usernames = entries.map((e) => e.username).filter(Boolean);
-      
-      if (usernames.length === 0) {
-        return mergeProfileAvatars([]);
-      }
+      if (entries.length === 0) return [];
 
-      // Check which usernames still exist in profiles (excluding admins)
-      const { data: existingProfiles } = await sb
+      // Match usernames without changing the casing shown to players.
+      const { data: profiles, error: profilesError } = await sb
         .from("profiles")
-        .select("username, role")
-        .in("username", usernames);
+        .select("username, display_name, avatar_url, role");
+      if (profilesError) throw profilesError;
 
-      const existingUsernames = new Set(
-        (existingProfiles || [])
-          .filter(
-            (p) => String(p.role || "").trim().toLowerCase() !== "admin"
-          )
-          .map((p) => String(p.username || "").trim())
+      const profilesByUsername = new Map(
+        (profiles || []).map((profile) => [
+          String(profile.username || "").trim().toLowerCase(),
+          profile,
+        ]),
       );
 
-      const filteredEntries = entries.filter((e) =>
-        existingUsernames.has(String(e.username || "").trim())
-      );
+      return entries.flatMap((entry) => {
+        const profile = profilesByUsername.get(
+          String(entry.username || "").trim().toLowerCase(),
+        );
+        if (
+          !profile ||
+          String(profile.role || "").trim().toLowerCase() === "admin"
+        ) {
+          return [];
+        }
 
-      return mergeProfileAvatars(
-        filteredEntries.map(mapLeaderboardRow)
-      );
+        return [
+          {
+            ...mapLeaderboardRow(entry),
+            username: profile.username || entry.username,
+            displayName:
+              profile.display_name ||
+              entry.display_name ||
+              profile.username ||
+              entry.username,
+            avatarUrl: profile.avatar_url || entry.avatar_url || null,
+          },
+        ];
+      });
     }
 
     const { data, error } = await sb

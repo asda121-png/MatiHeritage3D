@@ -257,10 +257,15 @@ const MatiVisitorAuth = (() => {
     const trigger = $(".site-profile__trigger");
     const avatar = $(".site-profile__avatar");
     if (!profile || !trigger) return;
+    const viewAvatar = $(".site-profile__view-avatar", profile);
 
     // Add click handler for avatar to view image in lightbox
     if (avatar) {
+      const mobileProfile = window.matchMedia(
+        "(max-width: 640px), (pointer: coarse)",
+      );
       avatar.addEventListener("click", (event) => {
+        if (mobileProfile.matches) return;
         console.log("Avatar clicked!", {
           hasAvatar: !!avatar,
           avatarUrl: avatar.dataset.avatarUrl,
@@ -284,6 +289,13 @@ const MatiVisitorAuth = (() => {
     } else {
       console.log("Avatar element not found!");
     }
+
+    viewAvatar?.addEventListener("click", (event) => {
+      event.preventDefault();
+      profile.classList.remove("is-open");
+      const avatarUrl = avatar?.dataset.avatarUrl || avatar?.src;
+      if (avatarUrl) showAvatarLightbox(avatarUrl);
+    });
 
     trigger.addEventListener("click", (event) => {
       event.preventDefault();
@@ -339,6 +351,7 @@ const MatiVisitorAuth = (() => {
           "User",
         email: user.email || null,
         avatarUrl: user.user_metadata?.avatar_url || null,
+        createdAt: user.created_at || null,
         loggedInAt: user.last_sign_in_at || new Date().toISOString(),
       };
     }

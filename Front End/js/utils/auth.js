@@ -58,6 +58,7 @@ const MatiAuth = (() => {
       email: user.email,
       avatarUrl: user.avatarUrl,
       role: user.role || null,
+      createdAt: user.createdAt || user.created_at || null,
       loggedInAt: new Date().toISOString(),
     };
     const sessionJson = JSON.stringify(session);
@@ -114,6 +115,13 @@ const MatiAuth = (() => {
     const cleanEmail = normalizeEmail(email);
     const cleanUsername = normalizeUsernameForCheck(username);
     const users = readUsers();
+
+    if (username) {
+      const usernameValidation = MatiSupabaseAuth.validateUsername(username);
+      if (!usernameValidation.ok) {
+        return { ...usernameValidation, field: "username" };
+      }
+    }
 
     if (cleanEmail && users.some((user) => user.email === cleanEmail)) {
       return {
@@ -173,6 +181,11 @@ const MatiAuth = (() => {
       return { ok: false, message: "Please fill in all fields." };
     }
 
+    const usernameValidation = MatiSupabaseAuth.validateUsername(username);
+    if (!usernameValidation.ok) {
+      return { ...usernameValidation, field: "username" };
+    }
+
     const passwordValidation = MatiSupabaseAuth.validatePassword(password);
     if (!passwordValidation.ok) {
       return passwordValidation;
@@ -180,11 +193,6 @@ const MatiAuth = (() => {
 
     const cleanUsername = normalizeUsername(username);
     const cleanEmail = normalizeEmail(email);
-
-    // Allow any username format - just check it's not empty
-    if (!cleanUsername) {
-      return { ok: false, message: "Username is required." };
-    }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return { ok: false, message: "Please enter a valid email address." };
@@ -216,9 +224,9 @@ const MatiAuth = (() => {
     return { ok: true, user: newUser, needsVerification: true };
   }
 
-  async function login(identifier, password, remember = true) {
+  async function login(email, password, remember = true) {
     if (usesSupabaseAuth()) {
-      const result = await MatiSupabaseAuth.login(identifier, password);
+      const result = await MatiSupabaseAuth.login(email, password);
       if (!result) {
         return {
           ok: false,
@@ -235,31 +243,22 @@ const MatiAuth = (() => {
       return result;
     }
 
-    return loginLocal(identifier, password, remember);
+    return loginLocal(email, password, remember);
   }
 
-  async function loginLocal(identifier, password, remember = true) {
-    if (!identifier || !password) {
+  async function loginLocal(email, password, remember = true) {
+    if (!email || !password) {
       return {
         ok: false,
-        message: "Please enter your email/username and password.",
+        message: "Please enter your email address and password.",
       };
     }
 
-    const cleanIdentifier = String(identifier).trim();
-    const isEmail = cleanIdentifier.includes("@");
-    const key = isEmail
-      ? normalizeEmail(cleanIdentifier)
-      : normalizeUsernameForCheck(cleanIdentifier);
-
+    const key = normalizeEmail(String(email).trim());
     const users = readUsers();
-    const user = users.find((entry) =>
-      isEmail
-        ? entry.email === key
-        : normalizeUsernameForCheck(entry.username) === key,
-    );
+    const user = users.find((entry) => entry.email === key);
     if (!user) {
-      return { ok: false, message: "Invalid email/username or password." };
+      return { ok: false, message: "Invalid email or password." };
     }
 
     let passwordOk = false;
@@ -282,7 +281,7 @@ const MatiAuth = (() => {
     }
 
     if (!user || !passwordOk) {
-      return { ok: false, message: "Invalid email/username or password." };
+      return { ok: false, message: "Invalid email or password." };
     }
 
     setSession(user, remember);
@@ -400,23 +399,22 @@ const MatiAuth = (() => {
     const cleanUsername = normalizeUsername(username);
     const cleanDisplay = String(displayName || "").trim();
 
-    if (!cleanDisplay) {
-      return { ok: false, message: "Please enter a display name." };
+    const usernameValidation = MatiSupabaseAuth.validateUsername(cleanUsername);
+    if (!usernameValidation.ok) {
+      return { ...usernameValidation, field: "username" };
     }
 
-    // Allow any username format - just check it's not empty
-    if (!cleanUsername) {
-      return {
-        ok: false,
-        field: "username",
-        message: "Username is required.",
-      };
+    if (!cleanDisplay) {
+      return { ok: false, message: "Please enter a display name." };
     }
 
     const users = readUsers();
     const taken = users.some(
       (entry) =>
-        entry.username === cleanUsername && entry.username !== session.username,
+        normalizeUsernameForCheck(entry.username) ===
+          normalizeUsernameForCheck(cleanUsername) &&
+        normalizeUsernameForCheck(entry.username) !==
+          normalizeUsernameForCheck(session.username),
     );
     if (taken) {
       return {
@@ -460,8 +458,10 @@ const MatiAuth = (() => {
     const users = readUsers();
     const taken = users.some(
       (entry) =>
-        entry.username === cleanUsername &&
-        entry.username !== session?.username,
+        normalizeUsernameForCheck(entry.username) ===
+          normalizeUsernameForCheck(cleanUsername) &&
+        normalizeUsernameForCheck(entry.username) !==
+          normalizeUsernameForCheck(session?.username || ""),
     );
     if (taken) {
       return {

@@ -134,7 +134,7 @@
 
       .leaderboard-table tbody tr {
         border-bottom: 1px solid #e5e7eb;
-        transition: background 0.2s ease;
+        transition: background 0.2s ease, filter 0.2s ease;
       }
 
       .leaderboard-table tbody tr:hover {
@@ -176,22 +176,81 @@
         color: #6b7280;
       }
 
+      .leaderboard-rank--1,
+      .leaderboard-rank--2,
+      .leaderboard-rank--3 {
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+
       .leaderboard-rank--1 {
-        background: linear-gradient(135deg, #fbbf24, #f59e0b);
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        color: #d99a00;
       }
 
       .leaderboard-rank--2 {
-        background: linear-gradient(135deg, #9ca3af, #6b7280);
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+        color: #8794a2;
       }
 
       .leaderboard-rank--3 {
-        background: linear-gradient(135deg, #d97706, #b45309);
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        color: #bc6b35;
+      }
+
+      .leaderboard-rank__trophy {
+        display: block;
+        width: 2.75rem;
+        height: 2.75rem;
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--1 {
+        background: linear-gradient(90deg, #fff5d6, #fffdf8 56%, #fff);
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--2 {
+        background: linear-gradient(90deg, #f0f3f6, #fff 58%);
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--3 {
+        background: linear-gradient(90deg, #fff0e5, #fff 58%);
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--1:hover {
+        filter: drop-shadow(0 0 12px rgba(230, 169, 20, 0.8));
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--2:hover {
+        filter: drop-shadow(0 0 12px rgba(135, 148, 162, 0.8));
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--3:hover {
+        filter: drop-shadow(0 0 12px rgba(188, 107, 53, 0.8));
+      }
+
+      .leaderboard-row--1 .leaderboard-name,
+      .leaderboard-row--1 td:last-child {
+        color: #805900;
+      }
+
+      .leaderboard-row--2 .leaderboard-name {
+        color: #465361;
+      }
+
+      .leaderboard-row--3 .leaderboard-name {
+        color: #87431f;
+      }
+
+      .leaderboard-row--1 .leaderboard-avatar {
+        box-shadow: 0 0 0 3px #f4c64e, 0 5px 14px rgba(174, 119, 0, 0.2);
+      }
+
+      .leaderboard-row--2 .leaderboard-avatar {
+        box-shadow: 0 0 0 3px #b5c0ca, 0 5px 14px rgba(70, 83, 97, 0.16);
+      }
+
+      .leaderboard-row--3 .leaderboard-avatar {
+        box-shadow: 0 0 0 3px #dca078, 0 5px 14px rgba(135, 67, 31, 0.16);
       }
 
       .leaderboard-user {
@@ -588,6 +647,32 @@
           return null;
         }
 
+        function bindAvatarFallbacks(container) {
+          container
+            .querySelectorAll(
+              "img.leaderboard-avatar, img.leaderboard-user-summary-avatar",
+            )
+            .forEach((image) => {
+              image.addEventListener(
+                "error",
+                () => {
+                  const fallback = document.createElement("span");
+                  fallback.className = `${image.className} leaderboard-avatar--fallback`;
+                  fallback.textContent = getInitials(image.alt);
+                  fallback.setAttribute("role", "img");
+                  fallback.setAttribute(
+                    "aria-label",
+                    image.alt
+                      ? `${image.alt} profile picture unavailable`
+                      : "Profile picture unavailable",
+                  );
+                  image.replaceWith(fallback);
+                },
+                { once: true },
+              );
+            });
+        }
+
         async function resolveCurrentUser() {
           const localSession =
             typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() : null;
@@ -682,6 +767,25 @@
                     : rank === 3
                       ? "leaderboard-rank--3"
                       : "";
+              const podiumClass = rank <= 3 ? `leaderboard-row--${rank}` : "";
+              const trophyIcon = `
+                <svg class="leaderboard-rank__trophy" aria-hidden="true" viewBox="0 0 48 48" fill="currentColor">
+                  <path
+                    d="M15 5h18v9c0 7-3.8 12.7-9 14.5V34h8v5H16v-5h8v-5.5C18.8 26.7 15 21 15 14V5z"
+                  />
+                  <path
+                    d="M15 9H7v5c0 5.2 3.3 9.2 8.4 10.5M33 9h8v5c0 5.2-3.3 9.2-8.4 10.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="4"
+                  />
+                  <path
+                    d="m24 9.5 1.7 4.1 4.5.3-3.5 2.9 1.2 4.4-3.9-2.5-3.9 2.5 1.2-4.4-3.5-2.9 4.5-.3z"
+                    fill="#fff"
+                  />
+                </svg>`;
+              const rankDisplay = rank <= 3 ? trophyIcon : rank;
               const initials = getInitials(player.displayName);
               const isCurrentUser =
                 currentUser?.username &&
@@ -694,8 +798,8 @@
                 : getProfileAvatarUrl(player);
 
               return `
-                <tr>
-                  <td><span class="leaderboard-rank ${rankClass}">${rank}</span></td>
+                <tr class="leaderboard-row ${podiumClass}">
+                  <td><span class="leaderboard-rank ${rankClass}" role="img" aria-label="Rank ${rank}">${rankDisplay}</span></td>
                   <td>
                     <div class="leaderboard-user">
                       ${
@@ -711,6 +815,8 @@
               `;
             })
             .join("");
+
+          bindAvatarFallbacks(tbody);
 
           // Render user stats
           renderUserStats(players, currentUser);
@@ -916,6 +1022,7 @@
 
           if (avatarUrl) {
             userAvatar.outerHTML = `<img id="user-avatar" src="${avatarUrl}" class="leaderboard-user-summary-avatar" alt="${profile.displayName || "Your profile"}" />`;
+            bindAvatarFallbacks(userSummary);
           } else {
             userAvatar.textContent = initials;
           }

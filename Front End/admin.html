@@ -1229,75 +1229,94 @@
                     </div>
                   </section>
 
-                  
-                  <section
-                    class="admin-reports__chart admin-reports__chart--leaderboard"
-                  >
-                    <div class="admin-reports__chart-heading">
-                      <div>
-                        <h3 class="admin-reports__chart-title">
-                          Leaderboard Records
-                        </h3>
-                        <p class="admin-reports__chart-description">
-                          Top participants by heritage points
-                        </p>
-                      </div>
-                    </div>
-                    <div class="admin-reports__table-wrap">
-                      <table class="admin-reports__table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Rank</th>
-                            <th scope="col">Username</th>
-                            <th scope="col">Heritage points</th>
-                          </tr>
-                        </thead>
-                        <tbody id="report-leaderboard-rows"></tbody>
-                      </table>
-                      <p
-                        id="report-leaderboard-empty"
-                        class="admin-reports__table-empty"
-                        hidden
+                <section
+                  class="admin-reports__inventory"
+                  aria-labelledby="report-heritage-inventory-title"
+                >
+                  <div class="admin-reports__chart-heading">
+                    <div>
+                      <h3
+                        class="admin-reports__chart-title"
+                        id="report-heritage-inventory-title"
                       >
-                        No leaderboard records are available yet.
+                        Heritage Inventory
+                      </h3>
+                      <p class="admin-reports__chart-description">
+                        Heritage sites grouped by category
                       </p>
                     </div>
-                  </section>
+                  </div>
+                  <div id="report-heritage-inventory"></div>
+                </section>
 
-                  <section
-                    class="admin-reports__chart admin-reports__chart--leaderboard"
-                  >
-                    <div class="admin-reports__chart-heading">
-                      <div>
-                        <h3 class="admin-reports__chart-title">
-                          Registered Users
-                        </h3>
-                        <p class="admin-reports__chart-description">
-                          All registered user accounts
-                        </p>
-                      </div>
-                    </div>
-                    <div class="admin-reports__table-wrap">
-                      <table class="admin-reports__table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Username</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Registered Date</th>
-                          </tr>
-                        </thead>
-                        <tbody id="report-users-rows"></tbody>
-                      </table>
-                      <p
-                        id="report-users-empty"
-                        class="admin-reports__table-empty"
-                        hidden
-                      >
-                        No registered users yet.
+                <section
+                  class="admin-reports__chart admin-reports__chart--leaderboard"
+                >
+                  <div class="admin-reports__chart-heading">
+                    <div>
+                      <h3 class="admin-reports__chart-title">
+                        Registered Users
+                      </h3>
+                      <p class="admin-reports__chart-description">
+                        All registered user accounts
                       </p>
                     </div>
-                  </section>
-                </div>
+                  </div>
+                  <div class="admin-reports__table-wrap">
+                    <table class="admin-reports__table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Username</th>
+                          <th scope="col">Email</th>
+                          <th scope="col">Registered Date</th>
+                        </tr>
+                      </thead>
+                      <tbody id="report-users-rows"></tbody>
+                    </table>
+                    <p
+                      id="report-users-empty"
+                      class="admin-reports__table-empty"
+                      hidden
+                    >
+                      No registered users yet.
+                    </p>
+                  </div>
+                </section>
+
+                <section
+                  class="admin-reports__chart admin-reports__chart--leaderboard"
+                >
+                  <div class="admin-reports__chart-heading">
+                    <div>
+                      <h3 class="admin-reports__chart-title">
+                        Leaderboard Records
+                      </h3>
+                      <p class="admin-reports__chart-description">
+                        Top participants by heritage points
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-reports__table-wrap">
+                    <table class="admin-reports__table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Rank</th>
+                          <th scope="col">Username</th>
+                          <th scope="col">Heritage points</th>
+                        </tr>
+                      </thead>
+                      <tbody id="report-leaderboard-rows"></tbody>
+                    </table>
+                    <p
+                      id="report-leaderboard-empty"
+                      class="admin-reports__table-empty"
+                      hidden
+                    >
+                      No leaderboard records are available yet.
+                    </p>
+                  </div>
+                </section>
+              </div>
               </div>
 
               <div id="report-initial-empty" class="admin-reports__empty" hidden>
@@ -1888,7 +1907,7 @@
                   />
                   <datalist id="site-classification-list"></datalist>
                 </div>
-                <div class="admin-field" id="site-ownership-field" hidden>
+                <div class="admin-field" id="site-ownership-field">
                   <label class="admin-label" for="site-ownership"
                     >Ownership</label
                   >
@@ -1900,6 +1919,7 @@
                     <option value="Government Property">
                       Government Property
                     </option>
+                    <option value="No ownership">No ownership</option>
                   </select>
                 </div>
                 <input type="hidden" id="site-category" value="built" />
@@ -1946,11 +1966,12 @@
                 <input type="hidden" id="site-location" />
                 <div class="admin-field">
                   <label class="admin-label" for="site-barangay">Barangay</label>
-                  <input
+                  <select
                     id="site-barangay"
-                    class="admin-input"
-                    placeholder="Enter barangay"
-                  />
+                    class="admin-select"
+                  >
+                    <option value="" disabled selected>Select barangay</option>
+                  </select>
                 </div>
                 <div class="admin-field" id="site-lng-field">
                   <label class="admin-label" for="site-lng">Longitude</label>
@@ -1982,14 +2003,23 @@
                     aria-live="polite"
                   ></p>
                 </div>
+                <div
+                  class="admin-field admin-field--span-2"
+                  id="site-coordinates-na"
+                  hidden
+                >
+                  <span class="admin-label">Coordinates</span>
+                  <p class="admin-readonly-value">
+                    Not applicable for intangible cultural heritage
+                  </p>
+                </div>
                 <div class="admin-field">
                   <label class="admin-label" for="site-province">Province</label>
                   <input
                     id="site-province"
                     class="admin-input admin-input--readonly"
                     value="Davao Oriental"
-                    readonly
-                    tabindex="-1"
+                    disabled
                   />
                 </div>
                 <div class="admin-field">
@@ -1998,8 +2028,7 @@
                     id="site-region"
                     class="admin-input admin-input--readonly"
                     value="Davao Region (Region XI)"
-                    readonly
-                    tabindex="-1"
+                    disabled
                   />
                 </div>
               </div>
@@ -2030,6 +2059,21 @@
                 </button>
               </div>
             </section>
+            <div class="admin-danger-zone" id="site-delete-zone" hidden>
+              <div class="admin-danger-zone__copy">
+                <h3 class="admin-danger-zone__title">Remove site</h3>
+                <p class="admin-danger-zone__description">
+                  Permanently remove this heritage site.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-delete-site"
+                class="admin-btn admin-btn--danger"
+              >
+                Remove site
+              </button>
+            </div>
 
             </div>
             <div class="admin-editor__panel" data-editor-panel="media" hidden>

@@ -38,7 +38,7 @@
       .account-page {
         flex-grow: 1;
         min-height: 115vh;
-        background: #f4f4f4;
+        background: #ebe8df;
         padding: 1.5rem;
         display: flex;
         align-items: center;
@@ -243,6 +243,8 @@
 
       .account-field {
         display: grid;
+        align-content: start;
+        align-self: start;
         gap: 0.35rem;
       }
 
@@ -277,6 +279,44 @@
         border-color: #e2e8f0;
       }
 
+      .account-password-input {
+        position: relative;
+      }
+
+      .account-password-input input {
+        padding-right: 3rem;
+      }
+
+      .account-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.25rem;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        cursor: pointer;
+      }
+
+      .account-password-toggle:hover {
+        color: var(--forest);
+      }
+
+      .account-password-toggle:focus-visible {
+        outline: 2px solid var(--forest);
+        outline-offset: 2px;
+        border-radius: 0.25rem;
+      }
+
+      .account-password-toggle svg {
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+
       .account-field-hint {
         font-family: "Source Sans 3", sans-serif;
         font-size: 0.75rem;
@@ -289,6 +329,68 @@
 
       .account-field-hint.is-ok {
         color: var(--forest);
+      }
+
+      .auth-password-checklist {
+        margin-top: 0.25rem;
+      }
+
+      .auth-password-checklist__heading {
+        margin: 0 0 0.35rem;
+        color: #475569;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .auth-password-checklist__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .auth-password-checklist__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+        color: #64748b;
+        font-size: 0.72rem;
+        line-height: 1.35;
+        transition: color 0.15s ease;
+      }
+
+      .auth-password-checklist__item::before {
+        display: flex;
+        flex: 0 0 0.9rem;
+        align-items: center;
+        justify-content: center;
+        width: 0.9rem;
+        height: 0.9rem;
+        margin-top: 0.05rem;
+        border: 1px solid #94a3b8;
+        border-radius: 50%;
+        content: "";
+      }
+
+      .auth-password-checklist__item.is-met {
+        color: #166534;
+      }
+
+      .auth-password-checklist__item.is-met::before {
+        border-color: #15803d;
+        background: #15803d;
+        color: #ffffff;
+        content: "✓";
+        font-size: 0.65rem;
+        font-weight: 700;
+      }
+
+      @media (max-width: 380px) {
+        .auth-password-checklist__list {
+          grid-template-columns: 1fr;
+        }
       }
 
       .account-alert {
@@ -583,6 +685,7 @@
                       <input
                         id="account-edit-username"
                         type="text"
+                        minlength="2"
                         maxlength="24"
                         autocomplete="username"
                         required
@@ -604,37 +707,204 @@
                       />
                     </div>
 
-                    <div class="account-field">
+                    <div class="account-field full-width">
                       <label for="account-edit-current-password"
                         >Current Password</label
                       >
-                      <input
-                        id="account-edit-current-password"
-                        type="password"
-                        autocomplete="current-password"
-                        placeholder="Required to change"
-                      />
+                      <div class="account-password-input">
+                        <input
+                          id="account-edit-current-password"
+                          type="password"
+                          autocomplete="current-password"
+                          placeholder="Required to change"
+                        />
+                        <button
+                          type="button"
+                          id="account-current-password-toggle"
+                          class="account-password-toggle"
+                          aria-label="Show password"
+                        >
+                          <svg
+                            id="account-current-password-eye-open"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                          <svg
+                            id="account-current-password-eye-closed"
+                            class="hidden"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                            />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
-                    <div class="account-field">
+                    <div class="account-field full-width">
                       <label for="account-edit-new-password"
                         >New Password</label
                       >
-                      <input
-                        id="account-edit-new-password"
-                        type="password"
-                        autocomplete="new-password"
-                        placeholder="12+ chars, upper/lower, number, symbol"
-                      />
+                      <div class="account-password-input">
+                        <input
+                          id="account-edit-new-password"
+                          type="password"
+                          autocomplete="new-password"
+                          placeholder="At least 12 characters"
+                          aria-describedby="account-password-hint"
+                        />
+                        <button
+                          type="button"
+                          id="account-new-password-toggle"
+                          class="account-password-toggle"
+                          aria-label="Show password"
+                        >
+                          <svg
+                            id="account-new-password-eye-open"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                          <svg
+                            id="account-new-password-eye-closed"
+                            class="hidden"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                      <div
+                        id="account-password-hint"
+                        class="auth-password-checklist"
+                      >
+                        <p class="auth-password-checklist__heading">
+                          Password requirements
+                        </p>
+                        <ul
+                          id="account-password-requirements"
+                          class="auth-password-checklist__list"
+                        >
+                          <li
+                            class="auth-password-checklist__item"
+                            data-password-rule="length"
+                          >
+                            At least 12 characters
+                          </li>
+                          <li
+                            class="auth-password-checklist__item"
+                            data-password-rule="mixed-case"
+                          >
+                            Uppercase and lowercase letters
+                          </li>
+                          <li
+                            class="auth-password-checklist__item"
+                            data-password-rule="number"
+                          >
+                            At least one number
+                          </li>
+                          <li
+                            class="auth-password-checklist__item"
+                            data-password-rule="symbol"
+                          >
+                            At least one symbol
+                          </li>
+                        </ul>
+                      </div>
                     </div>
                     <div class="account-field full-width">
                       <label for="account-edit-confirm-password"
                         >Confirm New Password</label
                       >
-                      <input
-                        id="account-edit-confirm-password"
-                        type="password"
-                        autocomplete="new-password"
-                      />
+                      <div class="account-password-input">
+                        <input
+                          id="account-edit-confirm-password"
+                          type="password"
+                          autocomplete="new-password"
+                        />
+                        <button
+                          type="button"
+                          id="account-confirm-password-toggle"
+                          class="account-password-toggle"
+                          aria-label="Show password"
+                        >
+                          <svg
+                            id="account-confirm-password-eye-open"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                            />
+                          </svg>
+                          <svg
+                            id="account-confirm-password-eye-closed"
+                            class="hidden"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                            />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -662,6 +932,7 @@
     <script src="_backend/supabase-client.js"></script>
     <script src="_backend/supabase-api.js"></script>
     <script src="_backend/supabase-auth.js"></script>
+    <script src="js/utils/auth-ui.js"></script>
     <script src="js/utils/auth.js"></script>
     <script src="js/utils/heritage/heritage-points.js"></script>
     <script src="js/utils/visitor-auth.js"></script>
@@ -696,8 +967,30 @@
         const newPasswordInput = document.getElementById(
           "account-edit-new-password",
         );
+        MatiAuthUI.bindPasswordRequirements(
+          "account-edit-new-password",
+          "account-password-requirements",
+        );
         const confirmPasswordInput = document.getElementById(
           "account-edit-confirm-password",
+        );
+        MatiAuthUI.bindPasswordToggle(
+          "account-edit-current-password",
+          "account-current-password-toggle",
+          "account-current-password-eye-open",
+          "account-current-password-eye-closed",
+        );
+        MatiAuthUI.bindPasswordToggle(
+          "account-edit-new-password",
+          "account-new-password-toggle",
+          "account-new-password-eye-open",
+          "account-new-password-eye-closed",
+        );
+        MatiAuthUI.bindPasswordToggle(
+          "account-edit-confirm-password",
+          "account-confirm-password-toggle",
+          "account-confirm-password-eye-open",
+          "account-confirm-password-eye-closed",
         );
         const profileAlert = document.getElementById("account-profile-alert");
         const profileForm = document.getElementById("account-profile-form");
@@ -725,7 +1018,7 @@
           // Update placeholders
           const newPasswordInput = document.getElementById("account-edit-new-password");
           const confirmPasswordInput = document.getElementById("account-edit-confirm-password");
-          if (newPasswordInput) newPasswordInput.placeholder = "At least 6 characters";
+          if (newPasswordInput) newPasswordInput.placeholder = "At least 12 characters";
           if (confirmPasswordInput) confirmPasswordInput.placeholder = "Re-enter password";
           
           // Make both password fields full-width for consistency
@@ -1238,8 +1531,14 @@
         const points = await MatiVisitorAuth.hydratePoints();
         document.getElementById("account-points").textContent = String(points);
 
-        if (session.loggedInAt) {
-          const since = new Date(session.loggedInAt);
+        const localUser = MatiAuth.readUsers?.().find(
+          (user) =>
+            user.username === session.username ||
+            (session.email && user.email === session.email),
+        );
+        const accountCreatedAt = session.createdAt || localUser?.createdAt;
+        if (accountCreatedAt) {
+          const since = new Date(accountCreatedAt);
           document.getElementById("account-since").textContent = Number.isNaN(
             since.getTime(),
           )

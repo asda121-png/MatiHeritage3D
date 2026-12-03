@@ -63,9 +63,29 @@
   z-index: 1000;
 }
 
+@keyframes heritage-marker-selected-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.2);
+  }
+
+  50% {
+    transform: translateY(-7px) scale(1.2);
+  }
+}
+
 .heritage-marker-wrap.is-selected .heritage-photo-marker {
-  transform: scale(1.12);
-  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 3px 5px rgba(15, 23, 42, 0.4));
+  position: relative;
+  z-index: 1;
+  animation: heritage-marker-selected-bounce 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 4px 7px rgba(15, 23, 42, 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heritage-marker-wrap.is-selected .heritage-photo-marker {
+    animation: none;
+    transform: scale(1.2);
+  }
 }
 
 .map-popup-photo {

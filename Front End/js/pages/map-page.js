@@ -152,7 +152,8 @@
   L.control.zoom({ position: "topright" }).addTo(map);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 20,
-    attribution: "",
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; boundary: <a href="https://www.openstreetmap.org/relation/1507186">Mati relation 1507186</a> (ODbL)',
   }).addTo(map);
 
   const boundary = window.MATI_CITY_GEOJSON;
@@ -162,6 +163,8 @@
         color: "#00296b",
         weight: 3,
         opacity: 0.9,
+        dashArray: "3 6",
+        lineCap: "round",
         fillColor: "#ffffff",
         fillOpacity: 0.08,
         interactive: false,
