@@ -349,24 +349,59 @@
       }
 
       .heritage-site-story__gallery-head {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         align-items: center;
-        justify-content: space-between;
         gap: 1rem;
         margin-bottom: 1rem;
       }
 
       .heritage-site-story__gallery-head .heritage-year-filter {
+        grid-column: 3;
+        justify-self: end;
         margin: 0;
       }
 
       .heritage-site-story__gallery-title {
+        grid-column: 1;
+        justify-self: start;
         margin: 0;
-        color: #44372e;
-        font-family: "Cormorant Garamond", Georgia, serif;
-        font-size: 1.55rem;
+        color: var(--gal-ink, #0f172a);
+        font-family: inherit;
+        font-size: 1.15rem;
         font-weight: 700;
+      }
+
+      .heritage-site-story__gallery-count {
+        grid-column: 2;
+        justify-self: center;
+        color: var(--gal-forest, #00509d);
+        font-size: 1.2rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .heritage-site-story__gallery-head .heritage-year-filter__label {
+        color: var(--gal-muted, #64748b);
+        font-size: 0.9rem;
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      @media (max-width: 640px) {
+        .heritage-site-story__gallery-head {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .heritage-site-story__gallery-count {
+          grid-column: 2;
+          justify-self: end;
+        }
+
+        .heritage-site-story__gallery-head .heritage-year-filter {
+          grid-column: 1 / -1;
+          justify-self: end;
+        }
       }
 
       .heritage-year-filter {
@@ -390,16 +425,18 @@
 
       .heritage-year-filter__select {
         appearance: none;
-        border: 1px solid #d8c9b8;
-        border-radius: 999px;
+        min-width: 10.5rem;
+        border: 1px solid var(--gal-border, #e2e8f0);
+        border-radius: 0.7rem;
         background-color: #fff;
-        color: #44372e;
-        font-size: 0.95rem;
-        font-weight: 600;
-        padding: 0.5rem 2rem 0.5rem 1.1rem;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b5d4f' stroke-width='1.5'/%3E%3C/svg%3E");
+        color: var(--gal-ink, #0f172a);
+        font-size: 1.02rem;
+        font-weight: 700;
+        padding: 0.8rem 2.75rem 0.8rem 1.1rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
-        background-position: right 0.7rem center;
+        background-position: right 0.9rem center;
+        background-size: 0.9rem;
         cursor: pointer;
       }
 
@@ -453,46 +490,6 @@
 
       .heritage-site-story__gallery-empty[hidden] {
         display: none !important;
-      }
-
-      .heritage-site-story__gallery-pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        margin-top: 1rem;
-      }
-
-      .heritage-site-story__gallery-pagination[hidden] {
-        display: none !important;
-      }
-
-      .heritage-site-story__gallery-page-button {
-        padding: 0.55rem 0.9rem;
-        border: 1px solid rgba(0, 63, 136, 0.2);
-        border-radius: 999px;
-        background: #fff;
-        color: var(--forest-dark);
-        font: inherit;
-        font-size: 0.9rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      .heritage-site-story__gallery-page-button:hover:not(:disabled) {
-        background: #e6edf7;
-      }
-
-      .heritage-site-story__gallery-page-button:disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-      }
-
-      .heritage-site-story__gallery-page-label {
-        color: #6b6258;
-        font-size: 0.9rem;
-        font-weight: 600;
-        white-space: nowrap;
       }
 
       .heritage-site-story__gallery-item {
@@ -561,18 +558,6 @@
 
       .heritage-site-story__gallery .gal-flat-card--photo:has(iframe)::before {
         display: none;
-      }
-
-      @media (min-width: 560px) {
-        .heritage-site-story__gallery-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (min-width: 1000px) {
-        .heritage-site-story__gallery-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
       }
 
       .heritage-site-story__model {
@@ -1572,12 +1557,14 @@
       }
 
       .gal-lightbox--admin-media {
-        padding: 3.75rem 1.5rem 1.5rem;
+        padding: 2.5rem 0.5rem 0.5rem;
       }
 
       .gal-lightbox--admin-media .gal-lightbox-inner {
         width: 100%;
-        max-width: min(96vw, 96rem);
+        height: 100%;
+        max-width: none;
+        max-height: 100%;
       }
 
       .gal-lightbox--admin-media .gal-lightbox-media {
@@ -1585,14 +1572,14 @@
         display: grid;
         place-items: center;
         width: 100%;
-        height: min(90vh, 58rem);
-        height: min(90dvh, 58rem);
-        max-height: min(90dvh, 58rem);
+        height: 100%;
+        max-height: 100%;
       }
 
       .gal-lightbox--admin-media .gal-lightbox-stage,
       .gal-lightbox--admin-media .gal-lightbox-frame {
         width: 100%;
+        height: 100%;
       }
 
       .gal-lightbox--admin-media .gal-lightbox-media img {
@@ -1606,6 +1593,61 @@
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
+      }
+
+      #galLightbox .gal-lightbox-nav {
+        width: 3rem;
+        height: 4rem;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        font-size: 1rem;
+      }
+
+      #galLightboxClose {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        line-height: 0;
+      }
+
+      #galLightboxClose svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+      }
+
+      #galLightbox .gal-lightbox-nav.prev {
+        left: 3.5vw;
+      }
+
+      #galLightbox .gal-lightbox-nav.next {
+        right: 3.5vw;
+      }
+
+      #galLightbox .gal-lightbox-nav:hover {
+        border-color: transparent;
+        background: transparent;
+        color: #ffcc00;
+        transform: translateY(-50%) scale(1.12);
+      }
+
+      #galLightbox .gal-lightbox-nav:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
+      }
+
+      #galLightbox .gal-lightbox-nav__icon {
+        font-size: 3.75rem;
+        font-weight: 700;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      }
+
+      #galLightbox .gal-lightbox-nav__label {
+        display: none;
       }
 
       .js-instagram-embed-fallback {
@@ -4745,11 +4787,20 @@
             >
               Photographs
             </h2>
+            <span
+              class="heritage-site-story__gallery-count"
+              id="heritage-story-gallery-count"
+            ></span>
             <div
               class="heritage-year-filter"
               id="heritage-story-year-filter-bar"
               hidden
             >
+              <label
+                class="heritage-year-filter__label"
+                for="heritage-story-year-filter"
+                >Filter by year</label
+              >
               <select
                 class="heritage-year-filter__select"
                 id="heritage-story-year-filter"
@@ -4785,12 +4836,6 @@
             class="heritage-site-story__gallery-grid"
             id="heritage-site-story-gallery-grid"
           ></div>
-          <nav
-            class="heritage-site-story__gallery-pagination"
-            id="heritage-site-story-gallery-pagination"
-            aria-label="Photo gallery pages"
-            hidden
-          ></nav>
         </section>
       </section>
 
@@ -5163,7 +5208,19 @@
         id="galLightboxClose"
         aria-label="Close"
       >
-        &times;
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
       </button>
       <button
         type="button"
@@ -5171,7 +5228,7 @@
         id="galLightboxPrev"
         aria-label="Previous photograph"
       >
-        <span class="gal-lightbox-nav__icon" aria-hidden="true">&lsaquo;</span>
+        <span class="gal-lightbox-nav__icon" aria-hidden="true">&#10094;</span>
         <span class="gal-lightbox-nav__label">Previous</span>
       </button>
       <button
@@ -5181,7 +5238,7 @@
         aria-label="Next photograph"
       >
         <span class="gal-lightbox-nav__label">Next</span>
-        <span class="gal-lightbox-nav__icon" aria-hidden="true">&rsaquo;</span>
+        <span class="gal-lightbox-nav__icon" aria-hidden="true">&#10095;</span>
       </button>
       <div class="gal-lightbox-inner">
         <div class="gal-lightbox-stage">
@@ -6023,7 +6080,6 @@
         [explorePhotoYearSelect, heritageStoryYearSelect].forEach((select) => {
           if (select) select.value = explorePhotoYearFilter;
         });
-        heritageStoryGalleryPage = 0;
         const site = getActiveSite();
         if (!site) return;
         renderPhotoGallery(site);
@@ -7726,6 +7782,26 @@
       });
 
       document.addEventListener("keydown", (event) => {
+        if (galLightbox?.classList.contains("active")) {
+          if (
+            event.key === "<" ||
+            (event.code === "Comma" && event.shiftKey) ||
+            event.key === "ArrowLeft"
+          ) {
+            event.preventDefault();
+            navigatePhotoLightbox(-1);
+            return;
+          }
+          if (
+            event.key === ">" ||
+            (event.code === "Period" && event.shiftKey) ||
+            event.key === "ArrowRight"
+          ) {
+            event.preventDefault();
+            navigatePhotoLightbox(1);
+            return;
+          }
+        }
         if (event.key !== "Escape") return;
         if (heritageStoryModelHelp && !heritageStoryModelHelp.hidden) {
           heritageStoryModelHelp.hidden = true;
@@ -7741,7 +7817,7 @@
           return;
         }
         closeFullscreenHeritage();
-      });
+      }, true);
 
       window.addEventListener("pagehide", () => {
         heritageStoryModelObjectUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -7790,10 +7866,7 @@
 
       let heritageStoryMap = null;
       let heritageStoryMarker = null;
-      const HERITAGE_STORY_GALLERY_PAGE_SIZE = 12;
       let heritageStoryGalleryPhotos = [];
-      let heritageStoryGalleryPage = 0;
-      let heritageStoryGallerySiteId = null;
       let heritageCatalogHydrated = false;
 
       function renderHeritageStoryMap(site) {
@@ -7924,160 +7997,141 @@
         const grid = document.getElementById(
           "heritage-site-story-gallery-grid",
         );
-        const pagination = document.getElementById(
-          "heritage-site-story-gallery-pagination",
-        );
         const skeleton = document.getElementById(
           "heritage-story-gallery-skeleton",
         );
-        if (!gallery || !grid || !pagination) return;
+        if (!gallery || !grid) return;
 
         const allPhotos = getSitePhotos(site);
         syncYearFilterSelects(site, allPhotos);
         const photos = filterPhotosByYear(site, allPhotos);
-        if (heritageStoryGallerySiteId !== site.id) {
-          heritageStoryGallerySiteId = site.id;
-          heritageStoryGalleryPage = 0;
+        const photoCount = document.getElementById(
+          "heritage-story-gallery-count",
+        );
+        if (photoCount) {
+          photoCount.textContent =
+            photos.length === allPhotos.length
+              ? `${allPhotos.length} total`
+              : `${photos.length} of ${allPhotos.length} total`;
         }
         heritageStoryGalleryPhotos = photos;
         photoLightboxItems = buildPhotoLightboxItems(site, photos);
         grid.replaceChildren();
-        pagination.replaceChildren();
         const emptyNote = document.getElementById(
           "heritage-story-gallery-empty",
         );
-        const awaitingPhotos =
-          allPhotos.length === 0 && !heritageCatalogHydrated;
         gallery.hidden = allPhotos.length === 0 && heritageCatalogHydrated;
         if (skeleton) {
           skeleton.hidden = gallery.hidden;
           if (!gallery.hidden) {
-            renderStoryGallerySkeleton(HERITAGE_STORY_GALLERY_PAGE_SIZE);
+            renderStoryGallerySkeleton(Math.min(allPhotos.length, 6));
           }
         }
         grid.hidden = true;
-        pagination.hidden = true;
         if (emptyNote) {
           emptyNote.hidden = !(allPhotos.length > 0 && photos.length === 0);
         }
-        if (!photos.length) return;
+        if (!photos.length) {
+          if (skeleton) skeleton.hidden = true;
+          return;
+        }
 
-        const pageCount = Math.ceil(
-          photos.length / HERITAGE_STORY_GALLERY_PAGE_SIZE,
-        );
-        heritageStoryGalleryPage = Math.min(
-          heritageStoryGalleryPage,
-          pageCount - 1,
-        );
-        const pageStart =
-          heritageStoryGalleryPage * HERITAGE_STORY_GALLERY_PAGE_SIZE;
-        const visiblePhotos = photos.slice(
-          pageStart,
-          pageStart + HERITAGE_STORY_GALLERY_PAGE_SIZE,
-        );
+        renderStoryGallerySkeleton(Math.min(photos.length, 6));
 
-        renderStoryGallerySkeleton(visiblePhotos.length);
-
-        let firstPhotoImage = true;
-        visiblePhotos.forEach((src, visibleIndex) => {
-          const photoIndex = pageStart + visibleIndex;
-          const photoMetadata = createStoryPhotoMetadata(site, src);
-          const card = document.createElement("article");
-          card.className = "gal-flat-card gal-flat-card--photo";
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "gal-flat-card__media is-loading";
-          button.dataset.photoIndex = String(photoIndex);
-          button.setAttribute(
-            "aria-label",
-            `${photoMetadata.title} — photograph ${photoIndex + 1} of ${photos.length}`,
-          );
-          button.addEventListener("click", () =>
-            openPhotoLightbox(Number(button.dataset.photoIndex)),
-          );
-
-          const isIgEmbed = instagramEmbedOnly(src);
-          const image = document.createElement(isIgEmbed ? "iframe" : "img");
-          if (isIgEmbed) {
-            image.src = instagramEmbedUrl(src);
-            image.className =
-              "explore3d-instagram-embed gal-flat-card__img gal-media-img-lazy is-loaded";
-            image.setAttribute("allowtransparency", "true");
-            image.setAttribute("scrolling", "no");
-            image.setAttribute("frameborder", "0");
-            image.title = "Instagram post";
-            button.classList.remove("is-loading");
-          } else {
-            image.src = mediaUrl(instagramPhotoSrc(src));
-            const igEmbed = instagramEmbedUrl(src);
-            if (igEmbed) image.dataset.igEmbed = igEmbed;
-            image.className = "gal-flat-card__img gal-media-img-lazy";
-            image.alt = photoMetadata.title;
-            image.loading = firstPhotoImage ? "eager" : "lazy";
-            firstPhotoImage = false;
-            image.decoding = "async";
-            const markImageLoaded = () => {
-              image.classList.add("is-loaded");
-              button.classList.remove("is-loading");
-            };
-            if (image.complete && image.naturalWidth > 0) {
-              markImageLoaded();
-            } else {
-              image.addEventListener("load", markImageLoaded, { once: true });
-            }
-            image.addEventListener("error", () => {
-              if (image.dataset.igEmbed) {
-                button.classList.remove("is-loading");
-                return;
-              }
-              const failedIndex = Number(button.dataset.photoIndex);
-              if (heritageStoryGalleryPhotos[failedIndex] !== src) return;
-              heritageStoryGalleryPhotos.splice(failedIndex, 1);
-              photoLightboxItems.splice(failedIndex, 1);
-              renderHeritageStoryGallery(site);
-            });
-          }
-
-          button.append(image);
-          card.append(button, photoMetadata.element);
-          grid.append(card);
+        const photosByYear = new Map();
+        photos.forEach((src, photoIndex) => {
+          const year = photoYearForSrc(site, src) || "Year Unknown";
+          if (!photosByYear.has(year)) photosByYear.set(year, []);
+          photosByYear.get(year).push({ src, photoIndex });
+        });
+        const years = [...photosByYear.keys()].sort((a, b) => {
+          if (a === "Year Unknown") return 1;
+          if (b === "Year Unknown") return -1;
+          return Number(b) - Number(a);
         });
 
-        if (pageCount > 1) {
-          const previous = document.createElement("button");
-          previous.type = "button";
-          previous.className = "heritage-site-story__gallery-page-button";
-          previous.textContent = "Previous";
-          previous.disabled = heritageStoryGalleryPage === 0;
-          previous.addEventListener("click", () => {
-            heritageStoryGalleryPage -= 1;
-            renderHeritageStoryGallery(site);
+        let firstPhotoImage = true;
+        years.forEach((year) => {
+          const yearPhotos = photosByYear.get(year);
+          const yearGroup = document.createElement("div");
+          yearGroup.className = "gal-flat-year-group";
+
+          const heading = document.createElement("h4");
+          heading.className = "gal-flat-year-group__title";
+          heading.append(document.createTextNode(year));
+
+          const photoGrid = document.createElement("div");
+          photoGrid.className = "gal-flat-photos";
+          yearPhotos.forEach(({ src, photoIndex }) => {
+            const photoMetadata = createStoryPhotoMetadata(site, src);
+            const card = document.createElement("article");
+            card.className = "gal-flat-card gal-flat-card--photo";
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "gal-flat-card__media is-loading";
+            button.dataset.photoIndex = String(photoIndex);
+            button.setAttribute(
+              "aria-label",
+              `${photoMetadata.title} — photograph ${photoIndex + 1} of ${photos.length}`,
+            );
+            button.addEventListener("click", () =>
+              openPhotoLightbox(Number(button.dataset.photoIndex)),
+            );
+
+            const isIgEmbed = instagramEmbedOnly(src);
+            const image = document.createElement(isIgEmbed ? "iframe" : "img");
+            if (isIgEmbed) {
+              image.src = instagramEmbedUrl(src);
+              image.className =
+                "explore3d-instagram-embed gal-flat-card__img gal-media-img-lazy is-loaded";
+              image.setAttribute("allowtransparency", "true");
+              image.setAttribute("scrolling", "no");
+              image.setAttribute("frameborder", "0");
+              image.title = "Instagram post";
+              button.classList.remove("is-loading");
+            } else {
+              image.src = mediaUrl(instagramPhotoSrc(src));
+              const igEmbed = instagramEmbedUrl(src);
+              if (igEmbed) image.dataset.igEmbed = igEmbed;
+              image.className = "gal-flat-card__img gal-media-img-lazy";
+              image.alt = photoMetadata.title;
+              image.loading = firstPhotoImage ? "eager" : "lazy";
+              firstPhotoImage = false;
+              image.decoding = "async";
+              const markImageLoaded = () => {
+                image.classList.add("is-loaded");
+                button.classList.remove("is-loading");
+              };
+              if (image.complete && image.naturalWidth > 0) {
+                markImageLoaded();
+              } else {
+                image.addEventListener("load", markImageLoaded, { once: true });
+              }
+              image.addEventListener("error", () => {
+                if (image.dataset.igEmbed) {
+                  button.classList.remove("is-loading");
+                  return;
+                }
+                const failedIndex = Number(button.dataset.photoIndex);
+                if (heritageStoryGalleryPhotos[failedIndex] !== src) return;
+                heritageStoryGalleryPhotos.splice(failedIndex, 1);
+                photoLightboxItems.splice(failedIndex, 1);
+                renderHeritageStoryGallery(site);
+              });
+            }
+
+            button.append(image);
+            card.append(button, photoMetadata.element);
+            photoGrid.append(card);
           });
 
-          const pageLabel = document.createElement("span");
-          pageLabel.className = "heritage-site-story__gallery-page-label";
-          pageLabel.textContent = `Page ${heritageStoryGalleryPage + 1} of ${pageCount}`;
-          pageLabel.setAttribute("aria-live", "polite");
-
-          const next = document.createElement("button");
-          next.type = "button";
-          next.className = "heritage-site-story__gallery-page-button";
-          next.textContent = "Next";
-          next.disabled = heritageStoryGalleryPage >= pageCount - 1;
-          next.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            heritageStoryGalleryPage += 1;
-            renderHeritageStoryGallery(site);
-          });
-
-          pagination.append(previous, pageLabel, next);
-        }
+          yearGroup.append(heading, photoGrid);
+          grid.append(yearGroup);
+        });
 
         const revealGallery = () => {
           if (skeleton) skeleton.hidden = true;
           grid.hidden = false;
-          pagination.hidden = pageCount <= 1;
         };
         const firstImage = grid.querySelector("img");
         if (

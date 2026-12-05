@@ -13,6 +13,8 @@
   let siteMediaViewerOpener = null;
   const libraryViewerItems = {};
   const mediaFileTitleOverrides = new Map();
+  const mediaFilePreviewUrls = new Map();
+  let mediaFileValidationMessage = "";
   let mapPickSession = false;
   let siteLocationMap = null;
   let siteLocationMarker = null;
@@ -1561,12 +1563,24 @@ let mediaFormSnapshot = null;
       showEdit && !m.linked
         ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`
         : "";
-    const actionsMenu = editBtn
+    const removableType = ["photo", "video", "link"].includes(m.type);
+    const removeLabel = "Remove";
+    const removeTypeLabel = m.type === "photo" ? "photograph" : "video";
+    const removeBtn =
+      showEdit && removableType
+        ? `<button
+            type="button"
+            class="admin-btn admin-btn--danger admin-btn--sm"
+            data-delete-media="${escapeAttr(m.id)}"
+            aria-label="Remove ${removeTypeLabel} ${escapeAttr(title)}"
+          >${removeLabel}</button>`
+        : "";
+    const actionsMenu = editBtn || removeBtn
       ? `<div class="admin-media-list__menu">
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>`
       : "";
     const viewerAttributes =
@@ -2045,9 +2059,42 @@ let mediaFormSnapshot = null;
     return false;
   }
 
+  function mediaFileValidationSummary(type, count) {
+    const fileLabel = count === 1 ? "file was" : "files were";
+    const typeLabel =
+      type === "photo" ? "image" : type === "video" ? "video" : "audio";
+    return `${count} unsupported ${fileLabel} skipped. Choose supported ${typeLabel} files only.`;
+  }
+
   function getSelectedMediaFiles() {
     const fileInput = $("#media-file");
     return fileInput?.files ? [...fileInput.files] : [];
+  }
+
+  function getMediaFilePreviewUrl(file) {
+    let url = mediaFilePreviewUrls.get(file);
+    if (!url) {
+      url = URL.createObjectURL(file);
+      mediaFilePreviewUrls.set(file, url);
+    }
+    return url;
+  }
+
+  function syncMediaFilePreviewUrls(files) {
+    const activeFiles = new Set(files);
+    for (const [file, url] of mediaFilePreviewUrls) {
+      if (!activeFiles.has(file)) {
+        URL.revokeObjectURL(url);
+        mediaFilePreviewUrls.delete(file);
+      }
+    }
+  }
+
+  function revokeMediaFilePreviewUrls() {
+    for (const url of mediaFilePreviewUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    mediaFilePreviewUrls.clear();
   }
 
   function updateMediaFormUi() {
@@ -2108,6 +2155,12 @@ let mediaFormSnapshot = null;
     const typeField = $("#media-type-field");
     const typeHint = $("#media-type-hint");
     const photoSourceModeField = $("#media-photo-source-mode-field");
+    const photoUploadSection = $("#media-photo-upload-section");
+    const photoUploadHeading = $("#media-photo-upload-heading-text");
+    const mediaUploadRequiredMark = $("#media-upload-required");
+    const photoUploadHint = $("#media-photo-upload-hint");
+    const photoInfoHint = $("#media-photo-information-hint");
+    const photoLayout = $(".admin-media-photo-layout");
     const photoSourceModeHint = $("#media-photo-source-mode-hint");
     const fileInput = $("#media-file");
     const fileLabel = $("#media-file-label");
@@ -2146,6 +2199,7 @@ let mediaFormSnapshot = null;
       ["photo", "video", "audio"].includes(activeType)
         ? getSelectedMediaFiles()
         : [];
+    syncMediaFilePreviewUrls(selectedFiles);
     const videoSingleFile =
       activeType === "video" && selectedFiles.length <= 1;
     const supportsBatchUpload =
@@ -2158,12 +2212,14 @@ let mediaFormSnapshot = null;
     const mediaUploadFormat = $("#media-upload-format");
     const selectedFilesContainer = $("#media-selected-files-container");
     const selectedFilesCount = $("#media-selected-files-count");
+    const selectedFilesHeading = $("#media-selected-files-heading");
     const selectedFilesList = $("#media-selected-files-list");
+    const mediaUploadFeedback = $("#media-upload-feedback");
     const mediaUploadConfig = {
       photo: {
         noun: "photographs",
         accept: "image/*",
-        format: "Image files",
+        format: "JPG, PNG, GIF, WebP, BMP, AVIF, or TIFF",
       },
       video: {
         noun: "videos",
@@ -2182,9 +2238,69 @@ let mediaFormSnapshot = null;
         "admin-modal--model-upload",
         activeType === "model3d",
       );
+      mediaModal.classList.toggle(
+        "admin-modal--photo-upload",
+        activeType === "photo" ||
+          (!isEdit && ["video", "audio"].includes(activeType)),
+      );
     }
     if (mediaUploadDropArea) {
       mediaUploadDropArea.hidden = !supportsBatchUpload;
+    }
+    if (photoUploadSection) photoUploadSection.hidden = photoLinkActive;
+    photoLayout?.classList.toggle("is-photo-link-mode", photoLinkActive);
+    if (photoUploadHeading) {
+      photoUploadHeading.textContent =
+        activeType === "photo" && isEdit
+          ? "Replace Photograph"
+          : activeType === "video"
+            ? "Upload Videos"
+            : activeType === "audio"
+              ? "Upload Audio Recordings"
+              : "Upload Photographs";
+    }
+    if (mediaUploadRequiredMark) {
+      mediaUploadRequiredMark.hidden =
+        !supportsBatchUpload || isEdit || photoLinkActive;
+    }
+    if (photoUploadHint) {
+      photoUploadHint.textContent =
+        activeType === "video"
+          ? "Choose video files or drag them into the upload area."
+          : activeType === "audio"
+            ? "Choose audio files or drag them into the upload area."
+            : "Browse for image files or drag them into the upload area.";
+    }
+    if (photoInfoHint) {
+      photoInfoHint.textContent =
+        activeType === "video"
+          ? isEdit
+            ? "Update the details for this video."
+            : "These details apply to every selected video. Multiple videos use their filenames as titles."
+          : activeType === "audio"
+            ? isEdit
+              ? "Update the details for this audio recording."
+              : "These details apply to every selected audio recording. Filenames are used as titles."
+            : isEdit
+              ? "Update the details for this photograph. File size is generated automatically."
+              : photoLinkActive
+                ? "Add the title and optional details for this photograph."
+                : "These details apply to every selected photograph. Individual titles on the thumbnails override the default.";
+    }
+    const photoInfoHeading = $("#media-photo-information-heading");
+    if (photoInfoHeading) {
+      photoInfoHeading.textContent =
+        activeType === "video"
+          ? isEdit
+            ? "Video Details"
+            : "Shared Video Details"
+          : activeType === "audio"
+            ? isEdit
+              ? "Audio Recording Details"
+              : "Shared Audio Details"
+            : isEdit || photoLinkActive
+              ? "Photograph Details"
+              : "Shared Photograph Details";
     }
     if (mediaUploadInstruction && mediaUploadConfig) {
       mediaUploadInstruction.textContent = photoEditUpload
@@ -2203,32 +2319,92 @@ let mediaFormSnapshot = null;
       selectedFilesContainer.hidden = selectedFiles.length === 0;
     }
     if (selectedFilesCount) {
-      selectedFilesCount.textContent = selectedFiles.length;
+      const countNouns = {
+        photo: ["photograph", "photographs"],
+        video: ["video", "videos"],
+        audio: ["audio recording", "audio recordings"],
+      };
+      const [singular, plural] = countNouns[activeType] || ["file", "files"];
+      const countText = selectedFiles.length
+        ? `${selectedFiles.length} ${selectedFiles.length === 1 ? singular : plural} selected`
+        : activeType === "photo" && isEdit
+          ? "No replacement photograph selected"
+          : `No ${plural} selected`;
+      if (selectedFilesCount.textContent !== countText) {
+        selectedFilesCount.textContent = countText;
+      }
+    }
+    if (selectedFilesHeading && mediaUploadConfig) {
+      selectedFilesHeading.textContent = `Selected ${mediaUploadConfig.noun}`;
+    }
+    if (selectedFilesList && mediaUploadConfig) {
+      selectedFilesList.setAttribute(
+        "aria-label",
+        `Selected ${mediaUploadConfig.noun}`,
+      );
+    }
+    if (mediaUploadFeedback) {
+      const showFeedback =
+        supportsBatchUpload && Boolean(mediaFileValidationMessage);
+      const feedbackText = showFeedback ? mediaFileValidationMessage : "";
+      if (mediaUploadFeedback.textContent !== feedbackText) {
+        mediaUploadFeedback.textContent = feedbackText;
+      }
+      mediaUploadFeedback.hidden = !showFeedback;
     }
     if (selectedFilesList) {
       selectedFilesList.innerHTML = selectedFiles
         .map((file, index) => {
+          const fileKey = `${file.name}|${file.size}|${file.lastModified}`;
+          const fileName = escapeHtml(file.name);
+          const fileNameAttr = escapeAttr(file.name);
+          if (activeType === "photo") {
+            const previewUrl = getMediaFilePreviewUrl(file);
+            const fileTitleInput =
+              !isEdit
+                ? `<input type="text" class="admin-media-upload__file-title" data-file-title="${index}" data-file-key="${escapeAttr(fileKey)}" value="${escapeAttr(mediaFileTitleOverrides.get(fileKey) || "")}" placeholder="Individual title (optional)" aria-label="Optional individual title for photograph ${index + 1}, ${fileNameAttr}" />`
+                : "";
+            return `
+              <article
+                class="admin-media-upload__file-card"
+                data-file-index="${index}"
+                role="listitem"
+                aria-label="Photograph ${index + 1} selected: ${fileNameAttr}"
+              >
+                <button type="button" class="admin-media-upload__file-preview" data-preview-file="${index}" aria-label="Preview ${fileNameAttr}">
+                  <img src="${escapeAttr(previewUrl)}" alt="" loading="lazy" decoding="async" />
+                  <span class="admin-media-upload__file-selected" aria-hidden="true">&#10003;</span>
+                </button>
+                <div class="admin-media-upload__file-card-info">
+                  <div class="admin-media-upload__file-card-heading">
+                    <p class="admin-media-upload__file-card-name" title="${fileNameAttr}">${fileName}</p>
+                    <button type="button" class="admin-media-upload__file-remove" data-remove-file="${index}" aria-label="Remove ${fileNameAttr}">&times;</button>
+                  </div>
+                  <p class="admin-media-upload__file-card-size">File size · ${formatBytes(file.size)}</p>
+                  ${fileTitleInput}
+                </div>
+              </article>
+            `;
+          }
+
           const icon =
             activeType === "video"
               ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>'
-              : activeType === "audio"
-                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
-                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
-          const showFileTitle =
-            activeType === "photo" &&
-            !isEdit &&
-            selectedFiles.length > 1;
-          const fileKey = `${file.name}|${file.size}|${file.lastModified}`;
-          const fileTitleInput = showFileTitle
-            ? `<input type="text" class="admin-media-upload__file-title" data-file-title="${index}" data-file-key="${escapeAttr(fileKey)}" value="${escapeAttr(mediaFileTitleOverrides.get(fileKey) || "")}" placeholder="Photograph title" aria-label="Title for ${escapeAttr(file.name)}" />`
-            : "";
+              : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="16" height="16"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
           return `
-            <div class="admin-media-upload__file-row" data-file-index="${index}">
+            <article
+              class="admin-media-upload__file-row"
+              data-file-index="${index}"
+              role="listitem"
+              aria-label="${activeType === "video" ? "Video" : "Audio recording"} selected: ${fileNameAttr}"
+            >
               <span class="admin-media-upload__file-icon">${icon}</span>
-              <button type="button" class="admin-media-upload__file-name" data-preview-file="${index}" title="Click to preview ${file.name}">${file.name}</button>
-              ${fileTitleInput}
-              <button type="button" class="admin-media-upload__file-remove" data-remove-file="${index}" aria-label="Remove ${file.name}">&times;</button>
-            </div>
+              <span class="admin-media-upload__file-row-details">
+                <button type="button" class="admin-media-upload__file-name" data-preview-file="${index}" title="Preview ${fileNameAttr}" aria-label="Preview ${fileNameAttr}">${fileName}</button>
+                <span class="admin-media-upload__file-row-size">File size · ${formatBytes(file.size)}</span>
+              </span>
+              <button type="button" class="admin-media-upload__file-remove" data-remove-file="${index}" aria-label="Remove ${fileNameAttr}">&times;</button>
+            </article>
           `;
         })
         .join("");
@@ -2266,8 +2442,10 @@ let mediaFormSnapshot = null;
           const file = selectedFiles[index];
           if (!file) return;
 
-          const url = URL.createObjectURL(file);
           const type = file.type || "";
+          const url = type.startsWith("image/")
+            ? getMediaFilePreviewUrl(file)
+            : URL.createObjectURL(file);
           const name = file.name || "file";
 
           if (type.startsWith("image/")) {
@@ -2404,12 +2582,12 @@ let mediaFormSnapshot = null;
       if (photoLinkActive) {
         photoSourceModeHint.textContent =
           "Paste the direct image URL in Source website / URL below. No file will be uploaded.";
-      } else if (activeType === "photo" && selectedFiles.length > 1) {
+      } else if (activeType === "photo" && selectedFiles.length) {
         photoSourceModeHint.textContent =
-          "Each file becomes a separate photo record. Add titles beside each file; the caption, source, photographer/publisher, and date apply to all selected photos.";
+          "Each image is saved separately. Shared details apply to every image; individual titles below override the default.";
       } else {
         photoSourceModeHint.textContent =
-          "Upload image file(s) from your device. For one photo, enter its title below; for multiple photos, set titles beside each file. The source website is optional, and other details apply to all selected photos.";
+          "Upload one or more image files. Add shared details in Photograph Information; individual titles can be set for each selected image.";
       }
       photoSourceModeHint.hidden = activeType !== "photo" || isEdit;
     }
@@ -2421,7 +2599,7 @@ let mediaFormSnapshot = null;
       const mediaModalTitle = $("#media-modal-title");
       if (mediaModalTitle) {
         const titles = {
-          photo: "Add photographs",
+          photo: "Add Photographs",
           map: "Add site map",
           model3d: "Add 3D model",
           video: "Add video",
@@ -2454,15 +2632,16 @@ let mediaFormSnapshot = null;
         activeType === "map" ||
         activeType === "model3d" ||
         (supportsBatchUpload &&
-          !(
-            activeType === "photo" &&
-            (isEdit || selectedFiles.length <= 1)
-          ) &&
+          activeType !== "photo" &&
           !videoSingleFile);
     }
     if (titleInput) {
-      titleInput.required = false;
-      titleInput.removeAttribute("placeholder");
+      titleInput.required = activeType === "photo";
+      if (activeType === "photo") {
+        titleInput.placeholder = "Enter photograph title";
+      } else {
+        titleInput.removeAttribute("placeholder");
+      }
     }
 
     if (fileInput) {
@@ -2540,19 +2719,23 @@ let mediaFormSnapshot = null;
     if (photoMeta) photoMeta.hidden = !showMediaMeta;
     const linkSourceMode = activeType === "link";
     const sourceField = $("#media-source-field");
-    const sourceLabel = $("#media-source-label");
+    const sourceLabelText = $("#media-source-label-text");
+    const sourceRequiredMark = $("#media-source-required");
     const sourceInput = $("#media-source");
     const sizeField = $("#media-file-size-field");
     if (sourceField) {
       sourceField.hidden = !showMediaMeta || linkSourceMode;
     }
-    if (sourceLabel) {
-      sourceLabel.textContent =
+    if (sourceLabelText) {
+      sourceLabelText.textContent =
         photoLinkActive
-          ? "Source website / URL"
-          : activeType === "photo"
-            ? "Source website / URL (optional)"
+          ? "Source Website / URL"
+          : ["photo", "video", "audio"].includes(activeType)
+            ? "Source Website / URL (optional)"
             : "Source (Website / URL)";
+    }
+    if (sourceRequiredMark) {
+      sourceRequiredMark.hidden = !photoLinkActive;
     }
     if (sourceInput) {
       sourceInput.required = photoLinkActive;
@@ -2560,7 +2743,13 @@ let mediaFormSnapshot = null;
         ? "https://example.com/photograph.jpg"
         : "https://…";
     }
-    if (sizeField) sizeField.hidden = linkSourceMode || photoLinkActive;
+    if (sizeField) {
+      sizeField.hidden =
+        linkSourceMode ||
+        photoLinkActive ||
+        (["photo", "video", "audio"].includes(activeType) &&
+          (!isEdit || selectedFiles.length > 0));
+    }
     if (isEdit && showMediaMeta) {
       const metaItemId = $("#media-id")?.value?.trim() || "";
       // Populate meta fields once per edited item — updateMediaFormUi runs on
@@ -2600,47 +2789,74 @@ let mediaFormSnapshot = null;
       const sizeInput = $("#media-file-size");
       if (sizeInput) sizeInput.value = "—";
     }
-    const titleLabel = $("#media-title-label");
+    const titleLabelText = $("#media-title-label-text");
+    const titleRequiredMark = $("#media-title-required");
     const captionLabel = $("#media-caption-label");
-    if (titleLabel) {
-      titleLabel.textContent =
+    if (titleLabelText) {
+      titleLabelText.textContent =
         activeType === "photo"
           ? "Photograph Title"
           : activeType === "video" || activeType === "link"
             ? "Video Title"
             : "Title";
     }
+    if (titleRequiredMark) {
+      titleRequiredMark.hidden = activeType !== "photo";
+    }
     if (captionLabel) {
       captionLabel.textContent =
         activeType === "photo"
-          ? "Photograph Caption"
+          ? "Photograph caption (optional)"
           : activeType === "video" || activeType === "link"
             ? "Video Caption (optional)"
             : "Caption (optional)";
     }
-    const dateLabel = $("#media-date-label");
-    if (dateLabel) {
-      dateLabel.textContent =
+    const dateLabelText = $("#media-date-label-text");
+    const dateRequiredMark = $("#media-date-required");
+    if (dateLabelText) {
+      dateLabelText.textContent =
         activeType === "photo"
           ? "Date Taken"
           : activeType === "video" || activeType === "link"
             ? "Date Recorded / Published"
             : "Date Taken / Published";
     }
-    const authorLabel = $("#media-author-label");
-    if (authorLabel) {
-      authorLabel.textContent =
+    if (dateRequiredMark) {
+      dateRequiredMark.hidden = activeType !== "photo";
+    }
+    const authorLabelText = $("#media-author-label-text");
+    const authorRequiredMark = $("#media-author-required");
+    if (authorLabelText) {
+      authorLabelText.textContent =
         activeType === "audio"
           ? "Composer / Creator"
           : activeType === "video" || activeType === "link"
             ? "Creator / Publisher"
             : activeType === "photo"
-              ? "Photographer/Publisher"
+              ? "Photographer / Publisher"
+              : "Author";
+    }
+    if (authorRequiredMark) {
+      authorRequiredMark.hidden = activeType !== "photo";
+    }
+    const authorInput = $("#media-author");
+    if (authorInput) {
+      authorInput.required = activeType === "photo";
+      authorInput.placeholder =
+        activeType === "photo"
+          ? "Photographer or publisher"
+          : activeType === "video" || activeType === "link"
+            ? "Creator or publisher"
+            : activeType === "audio"
+              ? "Composer or creator"
               : "Author";
     }
     const isPhotoForm = activeType === "photo";
     const photoHints = {
-      "#media-title-hint": "Name or title of the photograph.",
+      "#media-title-hint":
+        !isEdit && !photoLinkActive
+          ? "Required shared title. Individual titles below can override it for each photograph."
+          : "Required. Enter the photograph's title.",
     };
     for (const [selector, text] of Object.entries(photoHints)) {
       const hint = $(selector);
@@ -2651,6 +2867,7 @@ let mediaFormSnapshot = null;
     }
     const dateFieldInput = $("#media-date");
     if (dateFieldInput) {
+      dateFieldInput.required = activeType === "photo";
       const rawDate = dateFieldInput.value.trim();
       dateFieldInput.classList.toggle(
         "admin-input--invalid",
@@ -2660,6 +2877,13 @@ let mediaFormSnapshot = null;
     const lyricsField = $("#media-lyrics-field");
     if (lyricsField) lyricsField.hidden = activeType !== "audio";
     if (saveBtn) {
+      const uploadNeedsFiles =
+        ["photo", "video", "audio"].includes(activeType) &&
+        !isEdit &&
+        !photoLinkActive;
+      const hasValidSelectedFiles =
+        selectedFiles.length > 0 &&
+        selectedFiles.every((file) => mediaFileMatchesType(activeType, file));
       const modelUrlValue =
         activeType === "model3d"
           ? $("#media-model-url")?.value.trim() || ""
@@ -2667,6 +2891,7 @@ let mediaFormSnapshot = null;
       const hasModelLink = /^https?:\/\//i.test(modelUrlValue);
       saveBtn.disabled =
         mediaSaveInProgress ||
+        (uploadNeedsFiles && !hasValidSelectedFiles) ||
         (activeType === "model3d" &&
           ((!selectedModelFile && !hasModelLink) ||
             modelFileValidationInProgress ||
@@ -2676,7 +2901,15 @@ let mediaFormSnapshot = null;
       if (mediaSaveInProgress) {
         saveBtn.textContent = "Saving…";
       } else if (activeType !== "model3d") {
-        saveBtn.textContent = isEdit ? "Update" : "Save";
+        saveBtn.textContent = isEdit
+          ? "Update"
+          : activeType === "photo"
+            ? "Save Photographs"
+            : activeType === "video"
+              ? "Save Videos"
+              : activeType === "audio"
+                ? "Save Audio Recordings"
+                : "Save";
       } else if (modelUploadInProgress) {
         saveBtn.textContent = "Replacing…";
       } else if (modelReplaceConfirmationInProgress) {
@@ -2971,6 +3204,9 @@ let mediaFormSnapshot = null;
 
     const fileInput = $("#media-file");
     if (fileInput) fileInput.value = "";
+    revokeMediaFilePreviewUrls();
+    mediaFileTitleOverrides.clear();
+    mediaFileValidationMessage = "";
     const modelUrlInput = $("#media-model-url");
     if (modelUrlInput) modelUrlInput.value = "";
     const previewImg = $("#media-file-preview");
@@ -3824,24 +4060,8 @@ let mediaFormSnapshot = null;
     return "Update";
   }
 
-  function siteFormModalTitle(siteId) {
-    const category = siteId
-      ? MatiAdminStore.getSiteById(siteId)?.category
-      : currentCategory;
-    const categoryLabel =
-      category === "built"
-        ? "built heritage"
-        : category === "natural"
-          ? "natural heritage"
-          : category === "intangible"
-            ? "intangible heritage"
-            : "heritage";
-    return `${siteId ? "Manage" : "Add"} ${categoryLabel} site`;
-  }
-
   function syncSiteFormSubmitLabel(siteId) {
     const resolvedId = siteId ?? $("#site-id")?.value?.trim() ?? "";
-    const titleEl = $("#site-modal-title");
     const submitBtn = $("#btn-save-site");
     const site = resolvedId ? MatiAdminStore.getSiteById(resolvedId) : null;
     const deleteZone = $("#site-delete-zone");
@@ -3850,11 +4070,6 @@ let mediaFormSnapshot = null;
         !site || MatiAdminStore.isDraftSiteId(resolvedId);
     }
 
-    if (titleEl) {
-      titleEl.textContent = site
-        ? `Edit ${site.name}`
-        : `Add ${MatiAdminStore.categoryLabel($("#site-category")?.value || currentCategory)} heritage`;
-    }
     if (submitBtn) {
       const labelEl = submitBtn.querySelector("#btn-save-site-label");
       const saveIcon = submitBtn.querySelector('[data-btn-icon="save"]');
@@ -3876,9 +4091,10 @@ let mediaFormSnapshot = null;
     const category = site?.category || $("#site-category")?.value || currentCategory;
     if (categoryEl) {
       categoryEl.textContent = MatiAdminStore.categoryLabel(category);
+      categoryEl.dataset.category = category;
     }
     if (crumbEl) {
-      crumbEl.textContent = site ? "Edit Heritage" : "Add Heritage";
+      crumbEl.textContent = site ? site.name : "Add Heritage";
     }
     const backBtn = $("#site-editor-back");
     if (backBtn) backBtn.remove();
@@ -4547,11 +4763,12 @@ let mediaFormSnapshot = null;
   let mediaBrowserSuggestIndex = -1;
   let mediaBrowserVisible = MEDIA_BROWSER_PAGE;
 
-  function mediaItemYear(item) {
-    const raw = String(item.year || item.date || "").trim();
-    const match = raw.match(/(\d{4})/);
-    return match ? match[1] : "";
-  }
+  const {
+    UNKNOWN_YEAR,
+    compareYearLabels,
+    matchesYear: matchesMediaYear,
+    yearOf: mediaItemYear,
+  } = window.MatiMediaChronology;
 
   function syncHeaderSaveButton() {
     const btn = $("#btn-save-site");
@@ -4648,6 +4865,13 @@ let mediaFormSnapshot = null;
       : `<span class="admin-video-list__thumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`;
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
+    const removeBtn = `
+      <button
+        type="button"
+        class="admin-btn admin-btn--danger admin-btn--sm"
+        data-delete-media="${escapeAttr(m.id)}"
+        aria-label="Remove video ${escapeAttr(title)}"
+      >Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -4670,7 +4894,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>
       </li>`;
   }
@@ -4714,6 +4938,13 @@ let mediaFormSnapshot = null;
     const src = m.src ? adminMediaUrl(m.src) : "";
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
+    const removeBtn = `
+      <button
+        type="button"
+        class="admin-btn admin-btn--danger admin-btn--sm"
+        data-delete-media="${escapeAttr(m.id)}"
+        aria-label="Remove audio recording ${escapeAttr(title)}"
+      >Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -4748,7 +4979,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>
       </li>`;
   }
@@ -4757,14 +4988,14 @@ let mediaFormSnapshot = null;
     const type = activeMediaBrowser;
     const all = mediaBrowserItems(siteId, type);
     const years = [
-      ...new Set(all.map((item) => mediaItemYear(item)).filter(Boolean)),
-    ].sort((a, b) => Number(b) - Number(a));
+      ...new Set(all.map((item) => mediaItemYear(item) || UNKNOWN_YEAR)),
+    ].sort(compareYearLabels);
     if (mediaBrowserYear && !years.includes(mediaBrowserYear)) {
       mediaBrowserYear = "";
     }
     const query = mediaBrowserSearch.trim().toLowerCase();
     const filtered = all.filter((item) => {
-      if (mediaBrowserYear && mediaItemYear(item) !== mediaBrowserYear)
+      if (mediaBrowserYear && !matchesMediaYear(item, mediaBrowserYear))
         return false;
       if (
         query &&
@@ -4803,10 +5034,10 @@ let mediaFormSnapshot = null;
       })
       .join("");
     const yearOptions = years
-      .map(
-        (year) =>
-          `<option value="${escapeAttr(year)}"${year === mediaBrowserYear ? " selected" : ""}>${escapeHtml(year)}</option>`,
-      )
+      .map((year) => {
+        const label = year === UNKNOWN_YEAR ? "Year Unknown" : year;
+        return `<option value="${escapeAttr(year)}"${year === mediaBrowserYear ? " selected" : ""}>${escapeHtml(label)}</option>`;
+      })
       .join("");
     const listClass = isListMedia
       ? `admin-video-list${isAudio ? " admin-video-list--audio" : ""}`
@@ -5145,6 +5376,8 @@ let mediaFormSnapshot = null;
     const item = siteMediaViewerItems[siteMediaViewerIndex];
     if (!viewer || !stage || !item) return;
 
+    viewer.classList.toggle("is-photo", item.type === "photo");
+    viewer.classList.toggle("is-video", item.type === "video" || item.type === "link");
     const src = adminMediaUrl(item.src);
     if (item.type === "photo") {
       stage.innerHTML = instagramEmbedOnly(src)
@@ -5994,8 +6227,20 @@ let mediaFormSnapshot = null;
     if (/^\d{4}$/.test(raw)) return true;
     if (/^\d{4}s$/i.test(raw)) return true;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
-    const parsed = new Date(`${raw}T00:00:00`);
-    return !Number.isNaN(parsed.getTime());
+    const parsed = new Date(`${raw}T00:00:00.000Z`);
+    return (
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.toISOString().slice(0, 10) === raw
+    );
+  }
+
+  function normalizeMediaDateInput(value) {
+    const digits = String(value || "").replace(/\D/g, "").slice(0, 8);
+    if (digits.length <= 4) return digits;
+    if (digits.length <= 6) {
+      return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+    }
+    return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
   }
 
   function audioLyricsToText(lyrics) {
@@ -6112,9 +6357,23 @@ let mediaFormSnapshot = null;
       !isValidMediaDate(mediaDateValue)
     ) {
       showToast(
-        "Date Taken / Published must be a year (2022) or full date (2022-12-07).",
+        `${type === "photo" ? "Date Taken" : "Date Taken / Published"} must be a year (2022) or full date (2022-12-07).`,
       );
       return;
+    }
+    if (type === "photo") {
+      if (!$("#media-title")?.value.trim()) {
+        showToast("Photograph title is required.");
+        return;
+      }
+      if (!$("#media-author")?.value.trim()) {
+        showToast("Photographer / Publisher is required.");
+        return;
+      }
+      if (!mediaDateValue) {
+        showToast("Date Taken is required.");
+        return;
+      }
     }
 
     const fileInput = $("#media-file");
@@ -6508,15 +6767,16 @@ let mediaFormSnapshot = null;
                         ) || ""
                       ).trim()
                     : "";
+                const sharedTitle = $("#media-title")?.value.trim() || "";
                 const saved = await MatiAdminStore.saveMedia({
                   siteId,
                   type,
                   title:
-                    ["photo", "video"].includes(type) &&
-                    mediaFiles.length === 1
-                      ? $("#media-title")?.value.trim() ||
-                        mediaTitleFromFile(file)
-                      : perFileTitle || mediaTitleFromFile(file),
+                    type === "photo"
+                      ? perFileTitle || sharedTitle || mediaTitleFromFile(file)
+                      : type === "video" && mediaFiles.length === 1
+                        ? sharedTitle || mediaTitleFromFile(file)
+                        : perFileTitle || mediaTitleFromFile(file),
                   src,
                   caption: $("#media-caption")?.value || "",
                   author: $("#media-author")?.value || "",
@@ -7399,6 +7659,7 @@ let mediaFormSnapshot = null;
   ];
 
   let generatedReport = null;
+  let reportExportReady = false;
   let silentNextReportGeneration = false;
   let reportGenerationRunning = false;
   let reportHeritageChart = null;
@@ -7902,7 +8163,7 @@ let reportLeaderboardChart = null;
   }
 
   async function exportCurrentReport() {
-    if (!generatedReport) {
+    if (!generatedReport || !reportExportReady) {
       setReportStatus("Generate a report before exporting it.", "error");
       return;
     }
@@ -8014,12 +8275,22 @@ let reportLeaderboardChart = null;
       e.preventDefault();
 
       let files = [];
+      let rejectedPhotoCount = 0;
       const droppedFiles = [...(e.dataTransfer?.files || [])];
-      if (
-        mediaType === "photo" ||
-        mediaType === "video" ||
-        mediaType === "audio"
-      ) {
+      if (mediaType === "photo") {
+        files = droppedFiles.filter((file) =>
+          mediaFileMatchesType(mediaType, file),
+        );
+        rejectedPhotoCount = droppedFiles.length - files.length;
+        if (!files.length && rejectedPhotoCount) {
+          mediaFileValidationMessage = mediaFileValidationSummary(
+            mediaType,
+            rejectedPhotoCount,
+          );
+          updateMediaFormUi();
+          return;
+        }
+      } else if (mediaType === "video" || mediaType === "audio") {
         files = droppedFiles.filter((file) =>
           mediaFileMatchesType(mediaType, file),
         );
@@ -8069,6 +8340,12 @@ let reportLeaderboardChart = null;
       filesToAdd.forEach((file) => transfer.items.add(file));
       input.files = transfer.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));
+      if (mediaType === "photo" && rejectedPhotoCount) {
+        mediaFileValidationMessage = mediaFileValidationSummary(
+          mediaType,
+          rejectedPhotoCount,
+        );
+      }
       updateMediaFormUi();
     });
   }
@@ -8146,6 +8423,19 @@ let reportLeaderboardChart = null;
 
 
     document.addEventListener("click", async (event) => {
+      const categoryCrumb = event.target.closest("#site-editor-category");
+      if (categoryCrumb) {
+        const siteModal = $("#site-modal");
+        if (siteModal && !siteModal.hidden) {
+          await requestCloseSiteModal();
+          if (!siteModal.hidden) return;
+        }
+        setView("heritage", {
+          category: categoryCrumb.dataset.category || currentCategory,
+        });
+        return;
+      }
+
       const retryButton = event.target.closest("[data-retry-admin-catalog]");
       if (retryButton) {
         retryButton.disabled = true;
@@ -8250,6 +8540,7 @@ let reportLeaderboardChart = null;
     $("#media-type")?.addEventListener("change", () => {
       const input = $("#media-file");
       if (input) input.value = "";
+      mediaFileValidationMessage = "";
       modelFileValidationId += 1;
       modelFileIsValid = false;
       modelFileValidationInProgress = false;
@@ -8259,6 +8550,7 @@ let reportLeaderboardChart = null;
     $("#media-photo-source-mode")?.addEventListener("change", () => {
       const input = $("#media-file");
       if (input) input.value = "";
+      mediaFileValidationMessage = "";
       updateMediaFormUi();
     });
 
@@ -8268,6 +8560,28 @@ let reportLeaderboardChart = null;
 
     const mediaDateInput = $("#media-date");
     mediaDateInput?.addEventListener("input", () => {
+      const previousValue = mediaDateInput.value;
+      const selectionStart =
+        mediaDateInput.selectionStart == null
+          ? previousValue.length
+          : mediaDateInput.selectionStart;
+      const digitsBeforeCaret = previousValue
+        .slice(0, selectionStart)
+        .replace(/\D/g, "").length;
+      const normalizedValue = normalizeMediaDateInput(previousValue);
+      if (normalizedValue !== previousValue) {
+        mediaDateInput.value = normalizedValue;
+        const caretPosition =
+          digitsBeforeCaret <= 4
+            ? digitsBeforeCaret
+            : digitsBeforeCaret <= 6
+              ? digitsBeforeCaret + 1
+              : digitsBeforeCaret + 2;
+        mediaDateInput.setSelectionRange(
+          Math.min(caretPosition, normalizedValue.length),
+          Math.min(caretPosition, normalizedValue.length),
+        );
+      }
       const raw = mediaDateInput.value.trim();
       mediaDateInput.classList.toggle(
         "admin-input--invalid",
@@ -8275,9 +8589,8 @@ let reportLeaderboardChart = null;
       );
     });
     mediaDateInput?.addEventListener("blur", () => {
-      const digits = mediaDateInput.value.replace(/\D/g, "");
-      if (/^\d{8}$/.test(digits)) {
-        mediaDateInput.value = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+      if (/^\d{8}$/.test(mediaDateInput.value)) {
+        mediaDateInput.value = normalizeMediaDateInput(mediaDateInput.value);
       }
       const raw = mediaDateInput.value.trim();
       mediaDateInput.classList.toggle(
@@ -8392,6 +8705,24 @@ let reportLeaderboardChart = null;
       }
       if (["photo", "video", "audio"].includes(type)) {
         const selected = [...(input.files || [])];
+        if (type === "photo") {
+          const validFiles = selected.filter((item) =>
+            mediaFileMatchesType(type, item),
+          );
+          const rejectedFiles = selected.filter(
+            (item) => !mediaFileMatchesType(type, item),
+          );
+          mediaFileValidationMessage = rejectedFiles.length
+            ? mediaFileValidationSummary(type, rejectedFiles.length)
+            : "";
+          if (rejectedFiles.length) {
+            const transfer = new DataTransfer();
+            validFiles.forEach((item) => transfer.items.add(item));
+            input.files = transfer.files;
+          }
+          updateMediaFormUi();
+          return;
+        }
         if (selected.some((file) => !mediaFileMatchesType(type, file))) {
           input.value = "";
           showToast(
@@ -8759,9 +9090,13 @@ let reportLeaderboardChart = null;
           showToast("Could not find that media item.");
           return;
         }
+        const mediaTypeLabel =
+          media.type === "photo"
+            ? "photograph"
+            : TYPE_LABELS[media.type] || "media item";
         const confirmed = await confirmAction({
-          title: "Remove media?",
-          message: `Remove “${media.title || TYPE_LABELS[media.type] || "this file"}” from this heritage site?`,
+          title: `Remove ${mediaTypeLabel}?`,
+          message: `Remove “${media.title || mediaTypeLabel}” from this heritage site?`,
           confirmLabel: "Remove",
         });
         if (!confirmed) return;
@@ -8771,7 +9106,11 @@ let reportLeaderboardChart = null;
           return;
         }
         refreshSiteViews(media.siteId);
-        showToast("Media item removed.");
+        showToast(
+          media.type === "photo"
+            ? "Photograph removed."
+            : "Media item removed.",
+        );
         return;
       }
       if (e.target.closest("[data-close-modal]")) {
@@ -8858,13 +9197,30 @@ let reportLeaderboardChart = null;
     $("#media-form")?.addEventListener("submit", saveMediaForm);
 
     $("#media-form")?.addEventListener("keydown", (e) => {
+      const target = e.target;
+      const nonTextInputTypes = [
+        "button",
+        "checkbox",
+        "file",
+        "hidden",
+        "radio",
+        "reset",
+        "submit",
+      ];
       if (
-        e.key === "Enter" &&
-        e.target.tagName !== "TEXTAREA" &&
-        e.target.type !== "submit"
+        e.key !== "Enter" ||
+        target.tagName !== "INPUT" ||
+        nonTextInputTypes.includes(target.type)
       ) {
-        e.preventDefault();
+        return;
       }
+
+      e.preventDefault();
+      const form = e.currentTarget;
+      const saveButton = form.querySelector('button[type="submit"]');
+      if (saveButton?.disabled) return;
+      if (saveButton) form.requestSubmit(saveButton);
+      else form.requestSubmit();
     });
     $("#admin-confirm-cancel")?.addEventListener("click", () => {
       closeConfirmModal(false);
@@ -8961,7 +9317,6 @@ let reportLeaderboardChart = null;
       reportGenerationRunning = true;
       const generateButton = $("#btn-generate-report");
       const exportButton = $("#btn-export-csv");
-      const printButton = $("#btn-print-report");
       const loadingIndicator = $("#report-loading-indicator");
       const modal = $("#report-generate-modal");
       const modalDialog = modal?.querySelector(".admin-report-modal__dialog");
@@ -8984,16 +9339,19 @@ let reportLeaderboardChart = null;
       };
 
       try {
-        if (useModal && generateButton) {
+        if (generateButton) {
           generateButton.disabled = true;
           generateButton.setAttribute("aria-busy", "true");
-          generateButton.classList.add("is-generating");
-          if (loadingIndicator) loadingIndicator.hidden = false;
+          if (useModal) {
+            generateButton.classList.add("is-generating");
+            if (loadingIndicator) loadingIndicator.hidden = false;
+          }
         }
         generatedReport = null;
+        reportExportReady = false;
         exportButton.disabled = true;
-        printButton.disabled = true;
         $("#report-results").hidden = true;
+        $("#report-not-generated").hidden = true;
         $("#report-skeleton").hidden = false;
         $("#report-initial-empty").hidden = true;
         $("#report-generated-at").hidden = true;
@@ -9026,8 +9384,8 @@ let reportLeaderboardChart = null;
           report.heritageSites,
         );
         generatedReport = report;
-        exportButton.disabled = false;
-        printButton.disabled = false;
+        reportExportReady = useModal;
+        exportButton.disabled = !reportExportReady;
         $("#report-skeleton").hidden = true;
         $("#report-results").hidden = false;
         if (useModal) {
@@ -9045,8 +9403,6 @@ let reportLeaderboardChart = null;
         $("#report-results").hidden = true;
         $("#report-skeleton").hidden = true;
         $("#report-initial-empty").hidden = false;
-        const printButton = $("#btn-print-report");
-        if (printButton) printButton.disabled = true;
         const message =
           error?.message || "Could not generate the report. Please try again.";
         if (useModal) {
@@ -9070,8 +9426,6 @@ let reportLeaderboardChart = null;
         if (loadingIndicator) loadingIndicator.hidden = true;
         const skeleton = $("#report-skeleton");
         if (skeleton) skeleton.hidden = true;
-        const printButton = $("#btn-print-report");
-        if (printButton && !generatedReport) printButton.disabled = true;
       }
     }
 
@@ -9090,6 +9444,15 @@ let reportLeaderboardChart = null;
     });
 
     $("#btn-print-report")?.addEventListener("click", () => {
+      if (!generatedReport) {
+        setReportStatus(
+          reportGenerationRunning
+            ? "Report data is still loading. Please try printing again shortly."
+            : "Report data is unavailable. Reopen Reports and try again.",
+          reportGenerationRunning ? "loading" : "error",
+        );
+        return;
+      }
       window.dispatchEvent(new Event("resize"));
       window.print();
     });

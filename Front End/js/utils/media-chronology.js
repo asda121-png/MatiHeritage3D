@@ -1,7 +1,6 @@
-/* Shared chronological ordering for heritage media.
- * Sorts photographs newest -> oldest using the Date Taken / Published
- * metadata (item.year || item.date). Undated items always sort last and
- * are never assigned estimated or upload dates.
+/* Shared year extraction and chronological ordering for heritage media.
+ * Year filters share metadata, title, and filename fallbacks. Photographs
+ * sort newest -> oldest by Date Taken / Published; undated items stay last.
  */
 (function () {
   const MONTH_NAMES = {
@@ -18,6 +17,30 @@
     november: 11,
     december: 12,
   };
+  const UNKNOWN_YEAR = "__year_unknown__";
+
+  function yearOf(item) {
+    const meta = item?.year || item?.date || "";
+    const fromText = (text) => {
+      const match = String(text || "").match(/\b(19|20)\d{2}s?\b/);
+      return match ? match[0] : "";
+    };
+    if (meta) return fromText(meta);
+    const srcName = String(item?.src || "").split("/").pop();
+    return fromText(item?.title) || fromText(srcName);
+  }
+
+  function matchesYear(item, yearFilter) {
+    if (!yearFilter) return true;
+    const year = yearOf(item);
+    return yearFilter === UNKNOWN_YEAR ? !year : year === yearFilter;
+  }
+
+  function compareYearLabels(a, b) {
+    if (a === UNKNOWN_YEAR) return 1;
+    if (b === UNKNOWN_YEAR) return -1;
+    return parseInt(b, 10) - parseInt(a, 10);
+  }
 
   function dateSortKey(item) {
     const raw = String(item?.year || item?.date || "").trim();
@@ -82,5 +105,13 @@
     return [...(items || [])].sort(compare);
   }
 
-  window.MatiMediaChronology = { dateSortKey, compare, sort };
+  window.MatiMediaChronology = {
+    UNKNOWN_YEAR,
+    compare,
+    compareYearLabels,
+    dateSortKey,
+    matchesYear,
+    sort,
+    yearOf,
+  };
 })();

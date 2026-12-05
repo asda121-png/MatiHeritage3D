@@ -10,11 +10,11 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/admin.css?v=4" />
     <link rel="stylesheet" href="css/gallery-page.css" />
     <link rel="stylesheet" href="css/heritage-map-markers.css" />
     <link rel="stylesheet" href="css/heritage-palette.css" />
-    <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/admin.css?v=4" />
     <link rel="icon" type="image/png" href="assets/logos/logo.png?v=2" />
     <link rel="stylesheet" href="css/model-viewer-loading.css" />
     <link
@@ -982,7 +982,6 @@
                     type="button"
                     id="btn-print-report"
                     class="admin-btn admin-btn--ghost"
-                    disabled
                     aria-describedby="report-status"
                   >
                     <svg
@@ -1317,6 +1316,28 @@
                   </div>
                 </section>
               </div>
+              </div>
+
+              <div id="report-not-generated" class="admin-reports__empty">
+                <span class="admin-reports__empty-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 3v18h18M7 14l4-4 4 4 6-7"
+                    />
+                  </svg>
+                </span>
+                <h3>No report generated yet</h3>
+                <p>
+                  Click Generate to prepare the latest statistics. Export and
+                  Print will be available after a successful generation.
+                </p>
               </div>
 
               <div id="report-initial-empty" class="admin-reports__empty" hidden>
@@ -1768,17 +1789,22 @@
       hidden
       role="dialog"
       aria-modal="true"
-      aria-labelledby="site-modal-title"
+      aria-labelledby="site-editor-category site-editor-crumb-page"
     >
       <div class="admin-modal__dialog admin-modal__dialog--wide">
         <div class="admin-modal__head admin-editor__head">
           <div class="admin-editor__heading">
             <nav class="admin-editor__crumb" aria-label="Breadcrumb">
-              <span id="site-editor-category">Heritage</span>
+              <button
+                type="button"
+                id="site-editor-category"
+                class="admin-editor__crumb-link"
+              >
+                Heritage
+              </button>
               <span class="admin-editor__crumb-sep" aria-hidden="true">/</span>
-              <span id="site-editor-crumb-page">Edit Heritage</span>
+              <span id="site-editor-crumb-page" aria-current="page">Edit Heritage</span>
             </nav>
-            <h2 id="site-modal-title">Manage Site</h2>
             <p class="admin-modal__description" id="site-modal-description">
               Update heritage information, location, and associated media.
             </p>
@@ -2210,7 +2236,7 @@
         data-admin-media-viewer-nav="prev"
         aria-label="Previous media"
       >
-        <span aria-hidden="true">&lsaquo;</span>
+        <span class="gal-lightbox-nav__icon" aria-hidden="true">&#10094;</span>
         <span class="gal-lightbox-nav__label">Previous</span>
       </button>
       <div class="admin-media-viewer__content">
@@ -2227,7 +2253,7 @@
         aria-label="Next media"
       >
         <span class="gal-lightbox-nav__label">Next</span>
-        <span aria-hidden="true">&rsaquo;</span>
+        <span class="gal-lightbox-nav__icon" aria-hidden="true">&#10095;</span>
       </button>
     </div>
 
@@ -2243,7 +2269,7 @@
       <div class="admin-modal__dialog">
         <div class="admin-modal__head">
           <div>
-            <h2 id="media-modal-title">Add multimedia files</h2>
+            <h2 id="media-modal-title">Add Photographs</h2>
             <p id="media-modal-description" hidden>
               Update the 3D model for this heritage landmark.
             </p>
@@ -2258,311 +2284,420 @@
           </button>
         </div>
         <form id="media-form">
-          <input type="hidden" id="media-id" />
-          <input type="hidden" id="media-site-id" />
-          <div class="admin-field" id="media-type-field">
-            <label class="admin-label" for="media-type">What are you adding?</label>
-            <select id="media-type" class="admin-select">
-              <option value="photo" id="media-type-photo">Photograph</option>
-              <option value="map" id="media-type-map">Site map</option>
-              <option value="model3d" id="media-type-model3d">
-                3D model (.glb)
-              </option>
-              <option value="video" id="media-type-video">
-                Video file (upload)
-              </option>
-              <option value="audio" id="media-type-audio">
-                Audio recording
-              </option>
-              <option value="link" id="media-type-link">
-                External video link (URL only)
-              </option>
-            </select>
-            <p id="media-type-hint" class="admin-hint" hidden></p>
-          </div>
-          <div
-            class="admin-field"
-            id="media-photo-source-mode-field"
-            hidden
-          >
-            <label class="admin-label" for="media-photo-source-mode"
-              >How are you adding the photograph?</label
-            >
-            <select id="media-photo-source-mode" class="admin-select">
-              <option value="upload">Upload photograph file(s)</option>
-              <option value="link">Use an external image URL (no upload)</option>
-            </select>
-            <p id="media-photo-source-mode-hint" class="admin-hint" hidden></p>
-          </div>
-          <div class="admin-field" id="media-file-field">
-            <label class="admin-label" for="media-file" id="media-file-label"
-              >Upload file</label
-            >
-            <div id="media-model-manager" class="admin-model-manager" hidden>
-              <section
-                id="media-current-model-section"
-                class="admin-model-section"
-                aria-labelledby="media-current-model-label"
+          <div class="admin-media-photo-body">
+            <input type="hidden" id="media-id" />
+            <input type="hidden" id="media-site-id" />
+            <div class="admin-media-photo-options">
+              <div class="admin-field" id="media-type-field">
+                <label class="admin-label" for="media-type">What are you adding?</label>
+                <select id="media-type" class="admin-select">
+                  <option value="photo" id="media-type-photo">Photograph</option>
+                  <option value="map" id="media-type-map">Site map</option>
+                  <option value="model3d" id="media-type-model3d">
+                    3D model (.glb)
+                  </option>
+                  <option value="video" id="media-type-video">
+                    Video file (upload)
+                  </option>
+                  <option value="audio" id="media-type-audio">
+                    Audio recording
+                  </option>
+                  <option value="link" id="media-type-link">
+                    External video link (URL only)
+                  </option>
+                </select>
+                <p id="media-type-hint" class="admin-hint" hidden></p>
+              </div>
+              <div
+                class="admin-field"
+                id="media-photo-source-mode-field"
                 hidden
               >
-                <h3
-                  id="media-current-model-label"
-                  class="admin-model-section__label"
+                <label class="admin-label" for="media-photo-source-mode"
+                  >How are you adding the photograph?</label
                 >
-                  Current model
-                </h3>
-                <div id="media-current-model" class="admin-model-current">
-                  <span class="admin-model-current__icon" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
+                <select id="media-photo-source-mode" class="admin-select">
+                  <option value="upload">Upload photograph file(s)</option>
+                  <option value="link">Use an external image URL (no upload)</option>
+                </select>
+                <p id="media-photo-source-mode-hint" class="admin-hint" hidden></p>
+              </div>
+            </div>
+            <div class="admin-media-photo-layout">
+              <section
+                id="media-photo-upload-section"
+                class="admin-media-photo-section admin-media-photo-section--upload"
+                aria-labelledby="media-photo-upload-heading"
+              >
+                <div class="admin-media-photo-section__heading">
+                  <h3 id="media-photo-upload-heading">
+                    <span id="media-photo-upload-heading-text"
+                      >Upload Photographs</span
+                    ><span
+                      id="media-upload-required"
+                      class="admin-required-indicator"
+                      aria-hidden="true"
+                      hidden
+                    >*</span>
+                  </h3>
+                  <p id="media-photo-upload-hint">
+                    Browse for image files or drag them into the upload area.
+                  </p>
+                </div>
+                <div class="admin-field" id="media-file-field">
+                  <label class="admin-label" for="media-file" id="media-file-label"
+                    >Upload file</label
+                  >
+                  <div id="media-model-manager" class="admin-model-manager" hidden>
+                    <section
+                      id="media-current-model-section"
+                      class="admin-model-section"
+                      aria-labelledby="media-current-model-label"
+                      hidden
                     >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5-8-4.5m8 4.5V21"
-                      />
-                    </svg>
-                  </span>
-                  <span class="admin-model-current__details">
-                    <span
-                      id="media-current-model-name"
-                      class="admin-model-current__name"
-                    ></span>
-                    <span class="admin-model-current__type">GLB 3D model</span>
-                  </span>
-                  <span class="admin-model-current__status">Current</span>
+                      <h3
+                        id="media-current-model-label"
+                        class="admin-model-section__label"
+                      >
+                        Current model
+                      </h3>
+                      <div id="media-current-model" class="admin-model-current">
+                        <span class="admin-model-current__icon" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5-8-4.5m8 4.5V21"
+                            />
+                          </svg>
+                        </span>
+                        <span class="admin-model-current__details">
+                          <span
+                            id="media-current-model-name"
+                            class="admin-model-current__name"
+                          ></span>
+                          <span class="admin-model-current__type">GLB 3D model</span>
+                        </span>
+                        <span class="admin-model-current__status">Current</span>
+                      </div>
+                    </section>
+
+                    <section
+                      class="admin-model-section"
+                      aria-labelledby="media-replace-model-label"
+                    >
+                      <h3
+                        id="media-replace-model-label"
+                        class="admin-model-section__label"
+                      >
+                        Replace model
+                      </h3>
+                      <div class="admin-model-upload-area">
+                        <span
+                          class="admin-model-upload-area__icon"
+                          aria-hidden="true"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5-8-4.5m8 4.5V21"
+                            />
+                          </svg>
+                        </span>
+                        <p class="admin-model-upload-area__title">
+                          Drag and drop your GLB file here
+                        </p>
+                        <button
+                          type="button"
+                          id="btn-choose-model-file"
+                          class="admin-btn admin-btn--ghost admin-btn--sm"
+                        >
+                          Choose GLB file
+                        </button>
+                        <p class="admin-model-upload-area__format">
+                          Supported format: .glb
+                        </p>
+                        <p class="admin-model-upload-area__format">
+                          Alternative: use a link from Sketchfab
+                        </p>
+                        <div
+                          id="media-selected-model"
+                          class="admin-model-selected"
+                          hidden
+                          aria-live="polite"
+                        >
+                          <span class="admin-model-selected__details">
+                            <span
+                              id="media-selected-model-name"
+                              class="admin-model-selected__name"
+                            ></span>
+                            <span
+                              id="media-selected-model-size"
+                              class="admin-model-selected__size"
+                            ></span>
+                          </span>
+                          <button
+                            type="button"
+                            id="btn-clear-model-file"
+                            class="admin-model-selected__remove"
+                          >
+                            Remove selection
+                          </button>
+                        </div>
+                        <p
+                          id="media-model-replace-note"
+                          class="admin-model-upload-area__note"
+                          hidden
+                        >
+                          The new model will replace the current model after
+                          confirmation.
+                        </p>
+                        <div class="admin-field admin-model-url-field">
+                          <label class="admin-label" for="media-model-url"
+                            >Or paste a 3D model link</label
+                          >
+                          <input
+                            id="media-model-url"
+                            class="admin-input"
+                            type="url"
+                            placeholder="https://…/model.glb"
+                            autocomplete="off"
+                            spellcheck="false"
+                          />
+                          <p class="admin-hint">
+                            Use a direct .glb link or the full Sketchfab model URL
+                            from its address bar (sketchfab.com/3d-models/…).
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                  <div id="media-upload-drop-area" class="admin-media-upload" hidden>
+                    <div class="admin-media-upload__drop-zone">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" />
+                      </svg>
+                      <p id="media-upload-instruction" class="admin-media-upload__title">
+                        Drag & drop files here or
+                      </p>
+                      <button
+                        type="button"
+                        id="btn-choose-media-files"
+                        class="admin-btn admin-btn--ghost admin-btn--sm"
+                      >
+                        Browse Files
+                      </button>
+                      <p id="media-upload-format" class="admin-media-upload__format">
+                        Image files
+                      </p>
+                      <p
+                        id="media-selected-files-count"
+                        class="admin-media-upload__selection-count"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        No photographs selected
+                      </p>
+                      <p
+                        id="media-upload-feedback"
+                        class="admin-media-upload__feedback"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                      ></p>
+                    </div>
+                    <div id="media-selected-files-container" class="admin-media-upload__files" hidden>
+                      <div class="admin-media-upload__files-header">
+                        <span id="media-selected-files-heading">Selected photographs</span>
+                      </div>
+                      <div
+                        id="media-selected-files-list"
+                        class="admin-media-upload__files-list"
+                        role="list"
+                        aria-label="Selected media files"
+                      ></div>
+                    </div>
+                  </div>
+                  <input
+                    type="file"
+                    id="media-file"
+                    class="admin-file"
+                    accept=".glb,model/gltf-binary"
+                    aria-describedby="media-file-hint"
+                    hidden
+                    multiple
+                  />
+                  <p id="media-file-hint" class="admin-hint"></p>
+                  <div
+                    id="media-file-preview-wrap"
+                    class="admin-upload-preview"
+                    hidden
+                  >
+                    <img
+                      id="media-file-preview"
+                      class="admin-upload-preview__img"
+                      alt="Preview"
+                    />
+                  </div>
+                </div>
+                <div class="admin-field" id="media-url-field" hidden>
+                  <label class="admin-label" for="media-src" id="media-src-label"
+                    >File path or URL</label
+                  >
+                  <input
+                    id="media-src"
+                    class="admin-input"
+                    placeholder="assets/data/… or https://…"
+                  />
+                  <p id="media-src-hint" class="admin-hint" hidden></p>
                 </div>
               </section>
-
               <section
-                class="admin-model-section"
-                aria-labelledby="media-replace-model-label"
+                class="admin-media-photo-section admin-media-photo-section--information"
+                aria-labelledby="media-photo-information-heading"
               >
-                <h3
-                  id="media-replace-model-label"
-                  class="admin-model-section__label"
-                >
-                  Replace model
-                </h3>
-                <div class="admin-model-upload-area">
-                  <span
-                    class="admin-model-upload-area__icon"
-                    aria-hidden="true"
+                <div class="admin-media-photo-section__heading">
+                  <h3 id="media-photo-information-heading">Shared Photograph Details</h3>
+                  <p id="media-photo-information-hint">These details apply to every selected photograph. Individual titles can be set on each thumbnail.</p>
+                </div>
+                <div class="admin-field" id="media-title-field">
+                  <label class="admin-label" for="media-title" id="media-title-label">
+                    <span id="media-title-label-text">Title</span>
+                    <span
+                      id="media-title-required"
+                      class="admin-required-indicator"
+                      aria-hidden="true"
+                      hidden
+                    >*</span>
+                  </label>
+                  <input
+                    id="media-title"
+                    class="admin-input"
+                    placeholder="Enter photograph title"
+                    aria-describedby="media-title-hint"
+                  />
+                  <p class="admin-hint" id="media-title-hint" hidden></p>
+                </div>
+                <div class="admin-field" id="media-source-field" hidden>
+                  <label
+                    class="admin-label"
+                    for="media-source"
+                    id="media-source-label"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.6"
+                    <span id="media-source-label-text"
+                      >Source website / URL (optional)</span
                     >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5-8 4.5-8-4.5m8 4.5V21"
-                      />
-                    </svg>
-                  </span>
-                  <p class="admin-model-upload-area__title">
-                    Drag and drop your GLB file here
-                  </p>
-                  <button
-                    type="button"
-                    id="btn-choose-model-file"
-                    class="admin-btn admin-btn--ghost admin-btn--sm"
+                    <span
+                      id="media-source-required"
+                      class="admin-required-indicator"
+                      aria-hidden="true"
+                      hidden
+                    >*</span>
+                  </label>
+                  <input
+                    id="media-source"
+                    class="admin-input"
+                    type="url"
+                    placeholder="https://example.com/photograph"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div class="admin-field" id="media-caption-field">
+                  <label
+                    class="admin-label"
+                    for="media-caption"
+                    id="media-caption-label"
                   >
-                    Choose GLB file
-                  </button>
-                  <p class="admin-model-upload-area__format">
-                    Supported format: .glb
-                  </p>
-                  <p class="admin-model-upload-area__format">
-                    Alternative: use a link from Sketchfab
-                  </p>
-                  <div
-                    id="media-selected-model"
-                    class="admin-model-selected"
-                    hidden
-                    aria-live="polite"
-                  >
-                    <span class="admin-model-selected__details">
+                    Caption (optional)
+                  </label>
+                  <textarea
+                    id="media-caption"
+                    class="admin-textarea admin-textarea--grow"
+                    rows="2"
+                    placeholder="Describe the photograph (optional)"
+                  ></textarea>
+                </div>
+                <div id="media-photo-meta" hidden>
+                  <div class="admin-field">
+                    <label
+                      class="admin-label"
+                      for="media-author"
+                      id="media-author-label"
+                    >
+                      <span id="media-author-label-text">Author</span>
                       <span
-                        id="media-selected-model-name"
-                        class="admin-model-selected__name"
-                      ></span>
-                      <span
-                        id="media-selected-model-size"
-                        class="admin-model-selected__size"
-                      ></span>
-                    </span>
-                    <button
-                      type="button"
-                      id="btn-clear-model-file"
-                      class="admin-model-selected__remove"
-                    >
-                      Remove selection
-                    </button>
-                  </div>
-                  <p
-                    id="media-model-replace-note"
-                    class="admin-model-upload-area__note"
-                    hidden
-                  >
-                    The new model will replace the current model after
-                    confirmation.
-                  </p>
-                  <div class="admin-field admin-model-url-field">
-                    <label class="admin-label" for="media-model-url"
-                      >Or paste a 3D model link</label
-                    >
+                        id="media-author-required"
+                        class="admin-required-indicator"
+                        aria-hidden="true"
+                        hidden
+                      >*</span>
+                    </label>
                     <input
-                      id="media-model-url"
+                      id="media-author"
                       class="admin-input"
-                      type="url"
-                      placeholder="https://…/model.glb"
+                      placeholder="Photographer or publisher"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="admin-field">
+                    <label
+                      class="admin-label"
+                      for="media-date"
+                      id="media-date-label"
+                    >
+                      <span id="media-date-label-text">Date Taken / Published</span>
+                      <span
+                        id="media-date-required"
+                        class="admin-required-indicator"
+                        aria-hidden="true"
+                        hidden
+                      >*</span>
+                    </label>
+                    <input
+                      id="media-date"
+                      class="admin-input"
+                      placeholder="YYYY or YYYY-MM-DD"
+                      maxlength="10"
                       autocomplete="off"
                       spellcheck="false"
+                      inputmode="numeric"
+                      aria-describedby="media-date-hint"
                     />
-                    <p class="admin-hint">
-                      Use a direct .glb link or the full Sketchfab model URL
-                      from its address bar (sketchfab.com/3d-models/…).
+                    <p class="admin-hint" id="media-date-hint">
+                      Enter a 4-digit year or 8 digits for a full date; hyphens are added automatically.
                     </p>
                   </div>
+                  <div class="admin-field" id="media-file-size-field">
+                    <label class="admin-label" for="media-file-size">File Size</label>
+                    <input id="media-file-size" class="admin-input" readonly />
+                    <p class="admin-hint">Automatically generated by the system.</p>
+                  </div>
+                  <div class="admin-field" id="media-lyrics-field" hidden>
+                    <label class="admin-label" for="media-lyrics"
+                      >Lyrics (optional)</label
+                    >
+                    <textarea
+                      id="media-lyrics"
+                      class="admin-textarea"
+                      rows="6"
+                      placeholder="Verse:&#10;Line one&#10;Line two&#10;&#10;Chorus:&#10;Line one"
+                      spellcheck="false"
+                    ></textarea>
+                  </div>
                 </div>
-            </div>
-            <div id="media-upload-drop-area" class="admin-media-upload" hidden>
-              <div class="admin-media-upload__drop-zone">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" />
-                </svg>
-                <p id="media-upload-instruction" class="admin-media-upload__title">
-                  Drag & drop files here or
-                </p>
-                <button
-                  type="button"
-                  id="btn-choose-media-files"
-                  class="admin-btn admin-btn--ghost admin-btn--sm"
-                >
-                  Browse Files
-                </button>
-                <p id="media-upload-format" class="admin-media-upload__format">
-                  Image files
-                </p>
-              </div>
-              <div id="media-selected-files-container" class="admin-media-upload__files" hidden>
-                <div class="admin-media-upload__files-header">
-                  <span>Selected files</span>
-                  <span id="media-selected-files-count">0</span>
-                </div>
-                <div id="media-selected-files-list" class="admin-media-upload__files-list"></div>
-              </div>
-            </div>
-            <input
-              type="file"
-              id="media-file"
-              class="admin-file"
-              accept=".glb,model/gltf-binary"
-              aria-describedby="media-file-hint"
-              hidden
-              multiple
-            />
-            <p id="media-file-hint" class="admin-hint"></p>
-            <div
-              id="media-file-preview-wrap"
-              class="admin-upload-preview"
-              hidden
-            >
-              <img
-                id="media-file-preview"
-                class="admin-upload-preview__img"
-                alt="Preview"
-              />
-            </div>
-          </div>
-          <div class="admin-field" id="media-url-field" hidden>
-            <label class="admin-label" for="media-src" id="media-src-label"
-              >File path or URL</label
-            >
-            <input
-              id="media-src"
-              class="admin-input"
-              placeholder="assets/data/… or https://…"
-            />
-            <p id="media-src-hint" class="admin-hint" hidden></p>
-          </div>
-          <div class="admin-field" id="media-title-field">
-            <label class="admin-label" for="media-title" id="media-title-label">Title</label>
-            <input id="media-title" class="admin-input" />
-            <p class="admin-hint" id="media-title-hint" hidden></p>
-          </div>
-          <div class="admin-field" id="media-source-field" hidden>
-            <label class="admin-label" for="media-source" id="media-source-label"
-              >Source (Website / URL)</label
-            >
-            <input
-              id="media-source"
-              class="admin-input"
-              type="url"
-              placeholder="https://…"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
-          <div class="admin-field" id="media-caption-field">
-
-            <label class="admin-label" for="media-caption" id="media-caption-label"
-
-              >Caption (optional)</label
-
-            >
-
-            <textarea
-              id="media-caption"
-              class="admin-textarea admin-textarea--grow"
-              rows="2"
-              placeholder="Add a caption…"
-            ></textarea>
-
-          </div>
-
-          <div id="media-photo-meta" hidden>
-            <div class="admin-field">
-              <label class="admin-label" for="media-author" id="media-author-label"
-                >Author</label
-              >
-              <input id="media-author" class="admin-input" autocomplete="off" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="media-date" id="media-date-label"
-                >Date Taken / Published</label
-              >
-              <input
-                id="media-date"
-                class="admin-input"
-                placeholder="2022 or 2022-12-07"
-                autocomplete="off"
-                spellcheck="false"
-                inputmode="numeric"
-              />
-            </div>
-            <div class="admin-field" id="media-file-size-field">
-              <label class="admin-label" for="media-file-size">File Size</label>
-              <input id="media-file-size" class="admin-input" readonly />
-              <p class="admin-hint">Automatically generated by the system.</p>
-            </div>
-            <div class="admin-field" id="media-lyrics-field" hidden>
-              <label class="admin-label" for="media-lyrics"
-                >Lyrics (optional)</label
-              >
-              <textarea
-                id="media-lyrics"
-                class="admin-textarea"
-                rows="6"
-                placeholder="Verse:&#10;Line one&#10;Line two&#10;&#10;Chorus:&#10;Line one"
-                spellcheck="false"
-              ></textarea>
+              </section>
             </div>
           </div>
           <div class="admin-modal__actions">
@@ -2578,7 +2713,7 @@
               id="btn-save-media"
               class="admin-btn admin-btn--primary"
             >
-              Save
+              Save Photographs
             </button>
           </div>
         </form>

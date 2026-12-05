@@ -233,6 +233,7 @@ const GALLERY_FESTIVALS = {
       'Named after the Pujada Peninsula that shields the bay from the Davao Gulf. Mati derives from Mandaya "Maa-ti" — a creek that dries quickly.',
     description:
       "A thanksgiving celebration anchored in the ecological mandate of Pujada Bay — protected seascape, water sports, and biodiversity education on the Highlands-to-Ocean corridor.",
+    showReferences: false,
     highlights: [
       {
         title: "Ecological Significance",
@@ -256,133 +257,164 @@ const GALLERY_FESTIVALS = {
       },
       {
         title: "BAY DEEP Festival",
-        text: "Philippines' first freediving festival launched in 2022 as part of Pujada Bay celebrations.",
+        text: "The first government-led freediving festival launched in 2022, with plans to join the annual Pujada Bay celebrations.",
       },
     ],
     references: [
       {
-        label: "Pujada Bay Festival 2026",
-        url: "https://phshirt.com/places-regions/asia/philippines/davao-oriental/mati-city/pujada-bay-festival-2026-kicks-off-today-in-mati-city/",
+        label: "Act No. 21 (1903)",
+        url: "https://en.wikisource.org/wiki/Act_No._21_(Moro_Province)",
       },
       {
-        label: "Wikipedia — Pujada Bay",
-        url: "https://en.wikipedia.org/wiki/Pujada_Bay",
+        label: "Proclamation No. 431 (1994)",
+        url: "https://lawphil.net/executive/proc/proc1994/proc_431_1994.html",
       },
       {
-        label: "Grokipedia — Pujada Bay",
-        url: "https://grokipedia.com/page/pujada_bay",
+        label: "Republic Act No. 9408 (Mati City Charter)",
+        url: "https://lawphil.net/statutes/repacts/ra2007/ra_9408_2007.html",
+      },
+      {
+        label: "Supreme Court cityhood ruling (2011)",
+        url: "https://www.gmanetwork.com/news/topstories/nation/217551/it-s-final-16-towns-can-be-declared-cities-sc/story/",
+      },
+      {
+        label: "Republic Act No. 11038 (E-NIPAS)",
+        url: "https://lawphil.net/statutes/repacts/ra2018/ra_11038_2018.html",
+      },
+      {
+        label: "Most Beautiful Bays recognition (2019)",
+        url: "https://manilastandard.net/?p=308050",
+      },
+      {
+        label: "2021 virtual Pujada Bay Festival",
+        url: "https://mindanao.politiko.com.ph/mati-city-to-mark-cityhood-day-pajuda-bay-fest-via-fb-pages-mayor-rabat/",
+      },
+      {
+        label: "BAY DEEP Mati Freediving Festival (2022)",
+        url: "https://www.sunstar.com.ph/davao/lifestyle/1st-freediving-fest-highlights-pujadas-underwater-gems",
+      },
+      {
+        label: "UNESCO Tentative List submission (2024)",
+        url: "https://whc.unesco.org/en/tentativelists/6722/",
+      },
+      {
+        label: "Pujada Bay Festival history and 2026 edition",
+        url: "https://www.koobo.ph/blogs/mati-pujada-bay-festival",
       },
     ],
     externalVideos: [],
     externalAudio: [],
     timeline: [
       {
-        period: "1903",
+        period: "Oct 29, 1903",
         title: "Founding of Mati",
         text: "The official establishment of the municipality laid the groundwork for the future administrative and cultural identity of the city.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
-        imageAlt: "Pujada Bay and Mati coastline",
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1795447567168-6.jpg",
+        imageAlt: "Pujada Bay Festival photo preserved in a 2012 Mati City feature",
         imageCaption:
-          "Figure: The founding of Mati laid the groundwork for the city's cultural identity.",
+          "Figure: Festival photo preserved in a 2012 Mati City feature; no festival photograph from 1903 was available.",
       },
       {
         period: "1994 (Jul 31)",
         title: "Proclamation No. 431",
         text: "President Fidel Ramos declared Pujada Bay a Protected Landscape and Seascape, creating the ecological mandate for the festival.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island.jpg",
-        imageAlt: "Pujada Bay protected seascape",
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1795448042017-8.jpg",
+        imageAlt: "Undated Pujada Bay Festival archive photo of people in the bay",
         imageCaption:
-          "Figure: Proclamation No. 431 established Pujada Bay as a protected landscape and seascape.",
+          "Figure: Undated Pujada Bay Festival archive photo; no 1994 festival photo is possible because the festival launched in 2004.",
       },
       {
         period: "2004",
         title: "Pujada Bay Festival Launch",
         text: "Inaugurated to raise global and local awareness regarding the ecological importance of the bay's 21,200-hectare protected area.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island-3.jpg",
-        imageAlt: "Pujada Bay aerial view",
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1796131981247-fvidgo.com_01e4714cc7ec.jpg",
+        imageAlt: "Undated Pujada Bay Festival archive photo of performers on stage",
         imageCaption:
-          "Figure: The festival raises awareness of the bay's 21,200-hectare protected area.",
+          "Figure: Undated Pujada Bay Festival archive photo; its capture year is unverified.",
       },
       {
         period: "2007 (Jun 19)",
         title: "Cityhood Achieved",
-        text: "Mati's conversion into a component city solidified the local government's ability to fund and scale the festival into a national tourist draw.",
-        image: "assets/data/Natural Heritage/Pujada Island/Photographs/pujada1.jpg",
-        imageAlt: "Mati City baywalk and celebrations",
+        text: "Republic Act No. 9408 converted Mati from a municipality into a component city, ratified by plebiscite on June 19, 2007.",
+        image:
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1796131985121-fvidgo.com_2f5c71121bbc.jpg",
+        imageAlt: "Undated Pujada Bay Festival archive photo of festival attendees",
         imageCaption:
-          "Figure: Cityhood enabled the festival to scale into a national tourist draw.",
+          "Figure: Undated Pujada Bay Festival archive photo; it is not presented as a 2007 cityhood event photo.",
       },
       {
         period: "2011",
         title: "Supreme Court Ruling",
-        text: "The final validation of Mati's cityhood status secured long-term administrative stability and tourism investment.",
+        text: "The Supreme Court's final ruling on the cityhood laws confirmed Mati's status as a component city.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/PUJADA ISLAND.1.JPG",
-        imageAlt: "Pujada Island and bay waters",
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1795447094961-4.jpg",
+        imageAlt: "FantaSea participants at the 2011 Pujada Bay Festival",
         imageCaption:
-          "Figure: Stable cityhood secured long-term tourism investment for the bay.",
+          "Figure: FantaSea participants at the 2011 Pujada Bay Festival, the year the Supreme Court ruling confirmed Mati's cityhood.",
       },
       {
         period: "2018",
         title: "E-NIPAS Act",
         text: "The passage of RA 11038 strengthened the bay's status under the National Integrated Protected Areas System, elevating its ecological profile.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
-        imageAlt: "Pujada Bay marine environment",
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1795448051436-10.png",
+        imageAlt: "Pujada Bay Festival archive photo preserved in a 2012 Mati City feature",
         imageCaption:
-          "Figure: RA 11038 strengthened the bay under the National Integrated Protected Areas System.",
+          "Figure: Pujada Bay Festival archive photo from a 2012 Mati City feature; its capture year is unconfirmed, so it is contextual rather than a 2018 event photo.",
       },
       {
-        period: "2019",
+        period: "2019/2020",
         title: "Global Recognition",
-        text: "Admission into the Most Beautiful Bays in the World (MBBW) association officially positioned Pujada Bay as an international eco-tourism destination.",
-        image: "assets/data/GALLERY/pujada island 1.jpg",
-        imageAlt: "Pujada Bay — Most Beautiful Bay in the World",
+        text: "Contemporary reporting announced Pujada Bay's inclusion at the 2019 World Bays Congress; UNESCO's later Tentative List entry dates the declaration to 2020.",
+        image:
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1796132045215-726262085_1013162507794743_7935532400664717091_n.jpg",
+        imageAlt: "Undated Pujada Bay Festival archive photo of a stage performance",
         imageCaption:
-          "Figure: Pujada Bay joined the Most Beautiful Bays in the World association.",
-      },
-      {
-        period: "2020",
-        title: "UNESCO Tentative Status",
-        text: "Efforts intensified to link the bay with the Mt. Hamiguitan Range as a continuous Highlands-to-Ocean biodiversity corridor.",
-        image: "assets/data/GALLERY/PUJADA ISLAND.1.JPG",
-        imageAlt:
-          "Highlands-to-Ocean corridor from Mt. Hamiguitan to Pujada Bay",
-        imageCaption:
-          "Figure: Linking Mt. Hamiguitan with Pujada Bay as a biodiversity corridor.",
+          "Figure: Undated Pujada Bay Festival archive photo; its capture year is unverified.",
       },
       {
         period: "2021",
-        title: "Abunda Integration",
-        text: "Agriculture-based celebrations were further aligned with the broader tourism calendar to support local food security and livelihoods.",
+        title: "Virtual Festival During COVID-19",
+        text: "Mati celebrated the 18th Pujada Bay Festival and 14th Cityhood Day virtually from June 17 to 19 because of the COVID-19 pandemic.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
-        imageAlt: "Agri-cultural celebrations at the bay",
+          "https://mindanao.politiko.com.ph/wp-content/uploads/2021/06/citihood.jpg",
+        imageAlt: "Official artwork for Mati's 14th Cityhood Day and 18th Pujada Bay Festival in 2021",
         imageCaption:
-          "Figure: Abunda celebrations aligned with the tourism calendar for local livelihoods.",
+          "Figure: Official 2021 Cityhood Day and 18th Pujada Bay Festival artwork, via POLITIKO Mindanao.",
       },
       {
-        period: "2022",
-        title: "BAY DEEP Festival",
-        text: "The launch of the Philippines' first freediving festival introduced high-level marine sports to the Pujada Bay celebrations.",
+        period: "2022 (Sep)",
+        title: "BAY DEEP Mati Freediving Festival",
+        text: "The first government-led BAY DEEP Mati Freediving Festival was held in Pujada Bay from September 23 to 26, introducing freediving as a new marine event.",
         image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island.jpg",
-        imageAlt: "Marine sports at Pujada Bay",
+          "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgEP1cIuY3YoPmoDQbh9DH1KisFSif6lIfSACXtpNT2Jx9CVkfDoO7Iw-fGWM403rmYA-wpbPQF2MTMfvAtt3V1zwwpSvtfVAjMNPMqejwIuyu51HDIQbg5k6cZhP7uSwIU8Ryfn8tC8nu1QMbpae3HqcoVCtv6-YTVPIutQhO7MMRi-bB0Gg_4_AsZ/s1600/mati%20graduates.jpg",
+        imageAlt: "Newly certified freedivers at the 2022 BAY DEEP Mati event",
         imageCaption:
-          "Figure: BAY DEEP — the Philippines' first freediving festival at Pujada Bay.",
+          "Figure: Newly certified freedivers at BAY DEEP Mati, 2022. Photo from Motourismo's event coverage.",
+      },
+      {
+        period: "Feb 7, 2024",
+        title: "UNESCO Tentative List Submission",
+        text: "The Philippines submitted Pujada Bay as an extension of the Mount Hamiguitan Range Wildlife Sanctuary, advancing the Highlands-to-Ocean conservation proposal.",
+        image:
+          "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/422a716a10624fce77f6-11.avif",
+        imageAlt: "Pujada Bay Festival activities in June 2023",
+        imageCaption:
+          "Figure: Pujada Bay Festival activities in June 2023, the closest dated archive photo to the 2024 UNESCO submission.",
       },
       {
         period: "2026",
-        title: "22nd Anniversary",
-        text: "The festival expanded its reach with the Rajah Sports Fest and reinforced its position as a global leader in marine biodiversity education.",
-        image:
-          "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island-3.jpg",
-        imageAlt: "Pujada Bay Festival celebrations",
+        title: "23rd Festival Edition",
+        text: "Mati celebrated the 23rd Pujada Bay Festival alongside its 19th Cityhood anniversary on June 19, 2026, with live performances.",
+        image: "../726321992_1451749720303153_5007818859268840206_n.jpg",
+        imageFit: "contain",
+        imageAlt:
+          "Event poster for the 19th Cityhood of Mati and 23rd Pujada Bay Festival on June 19, 2026",
         imageCaption:
-          "Figure: The 22nd anniversary reinforced Mati's role in marine biodiversity education.",
+          "Figure: Event poster for the 23rd Pujada Bay Festival and Mati's 19th Cityhood anniversary, June 19, 2026.",
       },
     ],
   },
@@ -408,7 +440,7 @@ const GALLERY_SITES = [
     categoryLabel: "Intangible Cultural Heritage",
     heritageCategory: "Festive Events/Festival",
     cover:
-      "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+      "../726321992_1451749720303153_5007818859268840206_n.jpg",
     description:
       "The Pujada Festival, celebrated annually every June 19th in the City of Mati, Davao Oriental, serves as a vibrant thanksgiving celebration and a vital call for environmental conservation. Formally established to honor the declaration of Pujada Bay as a protected area, the festival highlights the bay's status as an \"ecological jewel\" and one of the most biodiverse marine environments in the Philippines. The festivities coincide with the city's founding anniversary and feature a diverse array of events, including agri-cultural trade fairs, water sports, and the Bangka Race, primarily centered at the Francisco G. Rabat Mati Park and Baywalk. Beyond its aesthetic and socioeconomic contributions, the festival acknowledges the bay as a historical sanctuary and a primary source of livelihood for the community, reinforcing the collective commitment of the government and the people of Mati to preserve its natural majesty for future generations.",
     location: "All Barangays, City of Mati",
@@ -505,7 +537,7 @@ const GALLERY_SITES = [
     categoryLabel: "Natural Heritage",
     heritageCategory: "Bodies of Water",
     cover:
-      "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+      "assets/data/Natural Heritage/Pujada Island/Photographs/1781922940923-pujada_island.jpg",
     description:
       "Pujada Island is a stunning 157-hectare natural sanctuary and the largest islet in the Pujada Bay. Known for its lush forests, hidden white-sand coves, and vibrant coral reefs, it is a centerpiece of the City of Mati's environmental heritage. As a protected landscape, it offers visitors a raw encounter with nature, providing a serene escape where the deep blue of the Pacific meets the rich biodiversity of Davao Oriental.",
     location: "Pujada Bay, Lawigan, Mati City",
@@ -519,7 +551,8 @@ const GALLERY_SITES = [
     category: "natural",
     categoryLabel: "Natural Heritage",
     heritageCategory: "Bodies of Water",
-    cover: "assets/data/GALLERY/DJI_0812.jpg",
+    cover:
+      "assets/data/Natural Heritage/Pujada Bay/Photographs/pujada bay.jpg",
     description:
       "Pujada Bay is a majestic cove characterized by its turquoise waters, powdery white-sand beaches, and a dramatic backdrop of mountain ranges. It is located downstream of the Mount Hamiguitan Range Wildlife Sanctuary, a UNESCO World Heritage site, and serves as a vital ecological link between the highlands and the ocean (H2O). The bay features a complex network of fertile coral reefs (1,175.75 ha), expansive seagrass beds (610.44 ha), and lush mangrove forests (262.71 ha). The bay's geography is punctuated by alluring islands and islets, most notably Sleeping Dinosaur, Pujada, Waniban, Oak, and Ivy. It encompasses ten coastal communities—Macambol, Mamali, Dawan, Badas, Central, Matiao, Dahican, Bobon, Tamisan, and Lawigan—where residents interact with nature for both recreation and sustainable livelihoods.",
     location: "Pujada Bay, Mati City",
@@ -802,7 +835,7 @@ const SAMBUOKAN_PHOTOS = [
 ];
 
 const PUJADA_PHOTOS = [
-  "pujada island 1.jpg",
+  "1781922940923-pujada_island.jpg",
   "pujada island.jpg",
   "pujada island-3.jpg",
   "pujada1.jpg",
@@ -1070,15 +1103,6 @@ const GALLERY_MEDIA = [
       },
     ),
   ),
-  ...PUJADA_PHOTOS.map((file) =>
-    galleryPhoto(
-      "pujada-festival",
-      "Pujada Bay Festival",
-      "intangible",
-      `assets/data/Natural Heritage/Pujada Island/Photographs/${file}`,
-      `Pujada Bay Festival — ${file.replace(/\.[^.]+$/, "")}`,
-    ),
-  ),
   ...GALLERY_FESTIVALS.pujada.externalVideos.map((v) =>
     galleryLink(
       "pujada-festival",
@@ -1278,7 +1302,7 @@ const GALLERY_MEDIA = [
     "pujada-bay",
     "Pujada Bay",
     "natural",
-    "assets/data/GALLERY/DJI_0812.jpg",
+    "assets/data/Natural Heritage/Pujada Bay/Photographs/pujada bay.jpg",
     "Pujada Bay aerial view",
   ),
   galleryPhoto(
@@ -1338,7 +1362,8 @@ const GALLERY_SITE_PHOTOS = {
     "assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2760.jpg",
   ],
   "pujada-festival": [
-    "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+    "../726321992_1451749720303153_5007818859268840206_n.jpg",
+    "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1796132137466-726517083_1634638270977883_6046651465590496538_n.jpg",
   ],
   "dioscoro": [
     "assets/data/Intangible Cultural Heritage/Works of Dioscoro Vicentino/Photographs/1.png",
@@ -1365,12 +1390,14 @@ const GALLERY_SITE_PHOTOS = {
     "assets/data/Natural Heritage/Oak Island/Photographs/Oak & Pujada island.JPG",
   ],
   "pujada-island": [
-    "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+    "assets/data/Natural Heritage/Pujada Island/Photographs/1781922940923-pujada_island.jpg",
     "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island.jpg",
     "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island-3.jpg",
     "assets/data/Natural Heritage/Pujada Island/Photographs/pujada1.jpg",
   ],
-  "pujada-bay": ["assets/data/GALLERY/DJI_0812.jpg"],
+  "pujada-bay": [
+    "assets/data/Natural Heritage/Pujada Bay/Photographs/pujada bay.jpg",
+  ],
   waniban: ["assets/data/GALLERY/Waniban-island.jpg"],
 };
 

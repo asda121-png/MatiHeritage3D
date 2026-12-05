@@ -1588,31 +1588,20 @@
         <p class="gal-site-desc">${escapeHtml(site.description)}</p>
       </div>`;
   }
-  const UNKNOWN_YEAR = "__year_unknown__";
-  function mediaYearOf(item) {
-    const meta = item.year || item.date || "";
-    const fromText = (text) => {
-      const match = String(text || "").match(/\b(19|20)\d{2}s?\b/);
-      return match ? match[0] : "";
-    };
-    if (meta) return fromText(meta);
-    const srcName = String(item.src || "").split("/").pop();
-    return fromText(item.title) || fromText(srcName);
-  }
-  function matchesMediaYear(item, yearFilter) {
-    if (!yearFilter) return true;
-    const year = mediaYearOf(item);
-    return yearFilter === UNKNOWN_YEAR ? !year : year === yearFilter;
-  }
-  function compareYearLabels(a, b) {
-    if (a === UNKNOWN_YEAR) return 1;
-    if (b === UNKNOWN_YEAR) return -1;
-    return parseInt(b, 10) - parseInt(a, 10);
-  }
-  function renderFlatPhotosSection(photos) {
+  const {
+    UNKNOWN_YEAR,
+    compareYearLabels,
+    matchesYear: matchesMediaYear,
+    yearOf: mediaYearOf,
+  } = window.MatiMediaChronology;
+  function renderFlatPhotosSection(photos, yearBar = "") {
     const yearFilter = state.siteYearFilter;
     const matches = (item) => matchesMediaYear(item, yearFilter);
     const visiblePhotos = photos.filter(matches);
+    const photoCountLabel =
+      visiblePhotos.length === photos.length
+        ? `${photos.length} total`
+        : `${visiblePhotos.length} of ${photos.length} total`;
     const cardHtml = (item, index) => {
       const year = mediaYearOf(item);
       return `
@@ -1630,6 +1619,7 @@
       if (!groups.has(year)) groups.set(year, []);
       groups.get(year).push({ item, index });
     });
+    const filterActive = Boolean(state.siteYearFilter);
     const sortedYears = [...groups.keys()].sort(compareYearLabels);
     const yearGroups = sortedYears
       .map((year) => {
@@ -1638,15 +1628,18 @@
           year === UNKNOWN_YEAR ? "Year Unknown" : escapeHtml(year);
         return `
         <div class="gal-flat-year-group">
-          <h4 class="gal-flat-year-group__title">${label} <span class="gal-flat-section__count">${entries.length}</span></h4>
+          <h4 class="gal-flat-year-group__title">${label}</h4>
           <div class="gal-flat-photos">${entries.map((entry) => cardHtml(entry.item, entry.index)).join("")}</div>
         </div>`;
       })
       .join("");
-    const filterActive = Boolean(state.siteYearFilter);
     return `
       <section class="gal-flat-section gal-flat-section--photos">
-        <h3 class="gal-flat-section__title">Photographs <span class="gal-flat-section__count">${visiblePhotos.length}</span></h3>
+        <div class="gal-flat-section__head">
+          <h3 class="gal-flat-section__title">Photographs</h3>
+          <span class="gal-flat-total-count">${photoCountLabel}</span>
+          ${yearBar}
+        </div>
         ${yearGroups}
         <p class="gal-flat-photos__empty" data-photo-year-empty ${filterActive && !visiblePhotos.length ? "" : "hidden"}>No photographs for this year.</p>
       </section>`;
@@ -1760,7 +1753,7 @@
     return `
       <div class="gap-player" data-gap-player>
         <audio preload="metadata" src="${escapeHtml(mediaUrl(item.src))}"></audio>
-        <button type="button" class="gap-player__play" aria-label="Play">
+        <button type="button" class="gap-player__play" aria-label="Play" aria-pressed="false">
           <svg class="gap-player__icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <svg class="gap-player__icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
         </button>
@@ -1841,7 +1834,7 @@
       </div>`
       : "";
 
-    if (photos.length) sections.push(renderFlatPhotosSection(photos));
+    if (photos.length) sections.push(renderFlatPhotosSection(photos, yearBar));
     if (videos.length) sections.push(renderVideoSlideshow(videos));
     if (audio.length) sections.push(renderFlatAudioSection(site, audio));
     if (festival) {
@@ -1866,7 +1859,7 @@
           </div>
           ${renderAtAGlance(site)}
         </div>
-        ${yearBar}
+        ${photos.length ? "" : yearBar}
         ${sections.join("")}
       </div>`;
   }
@@ -2145,13 +2138,17 @@
             ? " gal-timeline-chapter-year--long"
             : "";
 
+        const imageFitClass =
+          entry.imageFit === "contain"
+            ? " gal-timeline-image--contain"
+            : "";
         const visual = entry.image
           ? `
           <figure class="gal-timeline-chapter-figure">
             <div class="gal-timeline-chapter-frame">
               <div class="gal-timeline-lifted-photo">
                 <div class="gal-timeline-lifted-photo__mat">
-                  <img src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.imageAlt || entry.title)}" loading="lazy" decoding="async" />
+                  <img class="gal-timeline-image${imageFitClass}" src="${escapeHtml(entry.image)}" alt="${escapeHtml(entry.imageAlt || entry.title)}" loading="lazy" decoding="async" />
                 </div>
               </div>
             </div>
@@ -2188,7 +2185,7 @@
       )
       .join("");
 
-    const refs = festival.references
+    const refs = festival.showReferences === false ? "" : festival.references
       .map(
         (ref) =>
           `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)}</a>`,
@@ -2635,14 +2632,19 @@
 
     const syncPlayState = () => {
       const playing = !audio.paused && !audio.ended;
-      playIcon.hidden = playing;
-      pauseIcon.hidden = !playing;
+      playIcon.toggleAttribute("hidden", playing);
+      pauseIcon.toggleAttribute("hidden", !playing);
       playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      playBtn.setAttribute("aria-pressed", String(playing));
     };
 
     playBtn?.addEventListener("click", () => {
-      if (audio.paused) void audio.play();
-      else audio.pause();
+      if (audio.paused) {
+        void audio.play().catch((error) => {
+          console.error("Audio playback failed:", error);
+          syncPlayState();
+        });
+      } else audio.pause();
     });
 
     audio.addEventListener("play", () => {
@@ -2651,8 +2653,10 @@
         if (other !== audio) other.pause();
       });
     });
+    audio.addEventListener("playing", syncPlayState);
     audio.addEventListener("pause", syncPlayState);
     audio.addEventListener("ended", syncPlayState);
+    syncPlayState();
 
     audio.addEventListener("loadedmetadata", () => {
       durationEl.textContent = formatAudioTime(audio.duration);
@@ -2698,8 +2702,8 @@
     });
     audio.addEventListener("volumechange", () => {
       const muted = audio.muted || audio.volume === 0;
-      volIcon.hidden = muted;
-      muteIcon.hidden = !muted;
+      volIcon.toggleAttribute("hidden", muted);
+      muteIcon.toggleAttribute("hidden", !muted);
       muteBtn.setAttribute("aria-label", muted ? "Unmute" : "Mute");
     });
   }
@@ -3326,10 +3330,26 @@
     });
     document.addEventListener("keydown", (e) => {
       if (!$("galLightbox")?.classList.contains("active")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") navigateLightbox(-1);
-      if (e.key === "ArrowRight") navigateLightbox(1);
-    });
+      if (e.key === "Escape") {
+        closeLightbox();
+        return;
+      }
+      if (
+        e.key === "ArrowLeft" ||
+        e.key === "<" ||
+        (e.code === "Comma" && e.shiftKey)
+      ) {
+        e.preventDefault();
+        navigateLightbox(-1);
+      } else if (
+        e.key === "ArrowRight" ||
+        e.key === ">" ||
+        (e.code === "Period" && e.shiftKey)
+      ) {
+        e.preventDefault();
+        navigateLightbox(1);
+      }
+    }, true);
   }
 
   async function loadHeaderAndFooter() {
