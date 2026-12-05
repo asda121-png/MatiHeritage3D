@@ -2588,7 +2588,7 @@
 
       .game-header__stats {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
         padding: 1rem 0;
         border-bottom: 1px solid #e4e0d7;
@@ -3445,15 +3445,6 @@
                   0:00
                 </div>
               </div>
-              <div class="hud-ribbon">
-                <div class="hud-ribbon__label">Best</div>
-                <div
-                  id="best-display"
-                  class="hud-ribbon__value text-[var(--gold)]"
-                >
-                  –
-                </div>
-              </div>
             </div>
           </div>
 
@@ -3509,9 +3500,8 @@
             </li>
           </ol>
           <p>
-            Each move means flipping over two cards. A perfect round finds one
-            pair with every move. Your best score for each difficulty is saved
-            on this device.
+            Each move means flipping over two cards. Try to find every pair
+            before time runs out while using as few moves as possible.
           </p>
 
           <h2>Difficulty levels</h2>
@@ -4503,15 +4493,6 @@
         timerEl.textContent = `${minutes}:${seconds}`;
       }
 
-      function updateBestDisplay() {
-        const bestEl = document.getElementById("best-display");
-        if (!bestEl) return;
-        const best = Number(
-          localStorage.getItem(`memoryPairsBestMoves:${difficulty}`),
-        );
-        bestEl.textContent = best > 0 ? String(best) : "–";
-      }
-
       function resetElapsedTimer() {
         elapsedSeconds = 0;
         remainingSeconds = CONFIG[difficulty].time;
@@ -4635,13 +4616,6 @@
           resultDetailEl.classList.add("hidden");
         }
 
-        const bestKey = `memoryPairsBestMoves:${difficulty}`;
-        const savedBest = Number(localStorage.getItem(bestKey));
-        if (completed && (!savedBest || moves < savedBest)) {
-          localStorage.setItem(bestKey, String(moves));
-        }
-        updateBestDisplay();
-
         if (sessionOver && !endedEarly) {
           if (typeof MatiHeritagePoints !== "undefined") {
             void MatiHeritagePoints.add(totalEarned);
@@ -4727,7 +4701,6 @@
         createBoard();
         updatePairProgress();
         updateStreakUI();
-        updateBestDisplay();
 
         if (overlay) overlay.classList.remove("is-visible");
         syncBoardLayout();

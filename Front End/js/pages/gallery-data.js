@@ -1362,7 +1362,7 @@ const GALLERY_SITE_PHOTOS = {
     "assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2760.jpg",
   ],
   "pujada-festival": [
-    "../726321992_1451749720303153_5007818859268840206_n.jpg",
+    "assets/data/Intangible Cultural Heritage/Pujada Festival/Photographs/726321992_1451749720303153_5007818859268840206_n.jpg",
     "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-photos/pujada-festival/photos/1796132137466-726517083_1634638270977883_6046651465590496538_n.jpg",
   ],
   "dioscoro": [

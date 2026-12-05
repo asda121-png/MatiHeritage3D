@@ -1929,6 +1929,7 @@
         const totalWordsEl = document.getElementById("total-words");
         const diffBtns = document.querySelectorAll(".diff-btn");
         const bgMusic = document.getElementById("bg-music");
+        let backgroundMusicPlayPending = false;
         let lastValidAnswer = "";
 
         // Audio context for timer tick sound
@@ -1991,11 +1992,21 @@
             ? Math.min(Math.max(storedVolume, 0), 1)
             : 0.2;
           bgMusic.volume = musicVol;
-          if (bgMusic.volume <= 0) return;
-          bgMusic.play().catch((error) => {
-            console.warn("Background music could not be played.", error);
-          });
+          if (bgMusic.volume <= 0 || !bgMusic.paused || backgroundMusicPlayPending)
+            return;
+
+          backgroundMusicPlayPending = true;
+          bgMusic
+            .play()
+            .catch((error) => {
+              console.warn("Background music could not be played.", error);
+            })
+            .finally(() => {
+              backgroundMusicPlayPending = false;
+            });
         }
+
+        document.addEventListener("click", playBackgroundMusic, { once: true });
 
         // Shuffle array
         function shuffleArray(array) {
