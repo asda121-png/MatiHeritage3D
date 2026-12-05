@@ -250,7 +250,9 @@ const MatiSupabaseApi = (() => {
       username,
       displayName: row.display_name || row.displayName || username,
       points: Number(row.heritage_points ?? row.points) || 0,
-      avatarUrl: row.avatar_url || row.avatarUrl || null,
+      avatarUrl: MatiSupabase.getCustomAvatarUrl(
+        row.avatar_url || row.avatarUrl,
+      ),
       updatedAt: row.updated_at || row.updatedAt || null,
     };
   }
@@ -305,7 +307,9 @@ const MatiSupabaseApi = (() => {
               entry.display_name ||
               profile.username ||
               entry.username,
-            avatarUrl: profile.avatar_url || entry.avatar_url || null,
+            avatarUrl:
+              MatiSupabase.getCustomAvatarUrl(profile.avatar_url) ||
+              MatiSupabase.getCustomAvatarUrl(entry.avatar_url),
           },
         ];
       });

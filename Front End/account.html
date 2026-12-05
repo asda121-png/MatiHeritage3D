@@ -45,6 +45,30 @@
         justify-content: center;
       }
 
+      body.account-password-setup-required::before {
+        position: fixed;
+        inset: 0;
+        z-index: 49;
+        background: rgba(15, 23, 42, 0.36);
+        content: "";
+      }
+
+      body.account-password-setup-required #header-placeholder,
+      body.account-password-setup-required #footer-placeholder {
+        pointer-events: none;
+        opacity: 0.5;
+      }
+
+      body.account-password-setup-required .account-page {
+        position: relative;
+        z-index: 50;
+      }
+
+      body.account-password-setup-required .account-sidebar {
+        pointer-events: none;
+        user-select: none;
+      }
+
       .account-shell {
         width: 100%;
         max-width: 1000px;
@@ -255,6 +279,11 @@
         color: #475569;
       }
 
+      .account-required-asterisk {
+        color: #dc2626;
+        font-weight: 700;
+      }
+
       .account-field input {
         width: 100%;
         padding: 0.625rem 0.75rem;
@@ -421,6 +450,41 @@
 
       .account-alert.hidden {
         display: none;
+      }
+
+      .account-password-setup-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: rgba(15, 23, 42, 0.6);
+      }
+
+      .account-password-setup-modal[hidden] {
+        display: none;
+      }
+
+      .account-password-setup-modal__panel {
+        width: min(100%, 28rem);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        background: #ffffff;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+      }
+
+      .account-password-setup-modal__title {
+        margin: 0 0 0.5rem;
+        color: #00296b;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .account-password-setup-modal__message {
+        margin: 0 0 1.25rem;
+        color: #475569;
+        line-height: 1.5;
       }
 
       .account-edit__actions {
@@ -926,27 +990,74 @@
     </main>
 
     <div id="footer-placeholder"></div>
+    <div
+      id="account-password-setup-modal"
+      class="account-password-setup-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="account-password-setup-modal-title"
+      aria-describedby="account-password-setup-modal-message"
+      hidden
+    >
+      <div class="account-password-setup-modal__panel">
+        <h2
+          id="account-password-setup-modal-title"
+          class="account-password-setup-modal__title"
+        >
+          Complete password setup
+        </h2>
+        <p id="account-password-setup-modal-message" class="account-password-setup-modal__message">
+          Please fill in both required password fields before continuing. This
+          password will also let you sign in with your email.
+        </p>
+        <button
+          id="account-password-setup-modal-continue"
+          type="button"
+          class="account-btn account-btn--save"
+        >
+          Continue setup
+        </button>
+      </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="_backend/supabase-config.js"></script>
-    <script src="_backend/supabase-client.js"></script>
-    <script src="_backend/supabase-api.js"></script>
-    <script src="_backend/supabase-auth.js"></script>
+    <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
+    <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
+    <script src="_backend/supabase-auth.js?v=20261205-avatar-default"></script>
     <script src="js/utils/auth-ui.js"></script>
     <script src="js/utils/auth.js"></script>
     <script src="js/utils/heritage/heritage-points.js"></script>
-    <script src="js/utils/visitor-auth.js"></script>
+    <script src="js/utils/visitor-auth.js?v=20261205-avatar-default"></script>
     <script src="js/games/game-auth-gate.js"></script>
     <script src="js/utils/auth-logout.js"></script>
     <script src="js/visitor-shell.js"></script>
     <script>
       (async function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const setupPassword = urlParams.get("setup") === "password";
+        const redirectTarget = urlParams.get("redirect") || "game.html";
+
+        function setPasswordSetupLock(locked) {
+          document.body.classList.toggle(
+            "account-password-setup-required",
+            locked,
+          );
+          ["header-placeholder", "footer-placeholder"].forEach((id) => {
+            const element = document.getElementById(id);
+            if (element) element.inert = locked;
+          });
+        }
+
+        if (setupPassword) setPasswordSetupLock(true);
         await loadVisitorHeaderAndFooter("games");
+        if (setupPassword) setPasswordSetupLock(true);
 
         const guest = document.getElementById("account-guest");
         const content = document.getElementById("account-content");
         const session = await MatiVisitorAuth.restoreSession();
         if (!session) {
+          if (setupPassword) setPasswordSetupLock(false);
           guest.hidden = false;
           content.hidden = true;
           return;
@@ -998,35 +1109,50 @@
         const avatar = document.getElementById("account-avatar");
         const avatarUpload = document.getElementById("account-avatar-upload");
 
-        // Check for password setup parameter
-        const urlParams = new URLSearchParams(window.location.search);
-        const setupPassword = urlParams.get("setup") === "password";
-        const redirectTarget = urlParams.get("redirect") || "game.html";
-        
         // If setup=password, show password setup section
         if (setupPassword) {
           // Hide current password field (not needed for Google users)
           const currentPasswordField = document.querySelector("label[for='account-edit-current-password']")?.closest(".account-field");
           if (currentPasswordField) currentPasswordField.style.display = "none";
-          
+
+          document.querySelector(".account-sidebar")?.setAttribute("inert", "");
+          if (usernameInput) {
+            usernameInput.readOnly = true;
+            usernameInput.tabIndex = -1;
+          }
+          if (avatarUpload) avatarUpload.disabled = true;
+
           // Update labels for first-time password setup
           const newPasswordLabel = document.querySelector("label[for='account-edit-new-password']");
           const confirmPasswordLabel = document.querySelector("label[for='account-edit-confirm-password']");
-          if (newPasswordLabel) newPasswordLabel.textContent = "Create Password";
-          if (confirmPasswordLabel) confirmPasswordLabel.textContent = "Confirm Password";
-          
+          const markRequiredLabel = (label, text) => {
+            if (!label) return;
+            label.textContent = text;
+            const marker = document.createElement("span");
+            marker.className = "account-required-asterisk";
+            marker.setAttribute("aria-hidden", "true");
+            marker.textContent = " *";
+            label.append(marker);
+          };
+          markRequiredLabel(newPasswordLabel, "Create Password");
+          markRequiredLabel(confirmPasswordLabel, "Confirm Password");
+
           // Update placeholders
-          const newPasswordInput = document.getElementById("account-edit-new-password");
-          const confirmPasswordInput = document.getElementById("account-edit-confirm-password");
-          if (newPasswordInput) newPasswordInput.placeholder = "At least 12 characters";
-          if (confirmPasswordInput) confirmPasswordInput.placeholder = "Re-enter password";
-          
+          if (newPasswordInput) {
+            newPasswordInput.placeholder = "At least 12 characters";
+            newPasswordInput.required = true;
+          }
+          if (confirmPasswordInput) {
+            confirmPasswordInput.placeholder = "Re-enter password";
+            confirmPasswordInput.required = true;
+          }
+
           // Make both password fields full-width for consistency
           const newPasswordField = newPasswordInput?.closest(".account-field");
           const confirmPasswordField = confirmPasswordInput?.closest(".account-field");
           if (newPasswordField) newPasswordField.classList.add("full-width");
           if (confirmPasswordField) confirmPasswordField.classList.add("full-width");
-          
+
           // Show setup message
           showProfileAlert("Welcome! Please create a password for your account to also use email sign-in.", "welcome");
         }
@@ -1221,6 +1347,81 @@
           );
         }
 
+        const passwordSetupModal = document.getElementById(
+          "account-password-setup-modal",
+        );
+        const passwordSetupModalContinue = document.getElementById(
+          "account-password-setup-modal-continue",
+        );
+        const passwordSetupModalMessage = document.getElementById(
+          "account-password-setup-modal-message",
+        );
+
+        function showPasswordSetupModal() {
+          if (!passwordSetupModal) return;
+          const newPassword = newPasswordInput?.value || "";
+          const confirmPassword = confirmPasswordInput?.value || "";
+          let message;
+          if (!newPassword.trim() || !confirmPassword.trim()) {
+            message =
+              "Please fill in both required password fields before continuing. This password will also let you sign in with your email.";
+          } else if (newPassword !== confirmPassword) {
+            message =
+              "Your passwords do not match. Correct them and save before leaving this page.";
+          } else {
+            message = "Save your password setup before leaving this page.";
+          }
+          if (passwordSetupModalMessage) {
+            passwordSetupModalMessage.textContent = message;
+          }
+          passwordSetupModal.hidden = false;
+          content.inert = true;
+          passwordSetupModalContinue?.focus();
+        }
+
+        function closePasswordSetupModal() {
+          if (!passwordSetupModal) return;
+          passwordSetupModal.hidden = true;
+          content.inert = false;
+          const firstMissingInput = newPasswordInput?.value?.trim()
+            ? confirmPasswordInput
+            : newPasswordInput;
+          firstMissingInput?.focus();
+        }
+
+        passwordSetupModal?.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+          } else if (event.key === "Tab") {
+            event.preventDefault();
+            passwordSetupModalContinue?.focus();
+          }
+        });
+
+        passwordSetupModalContinue?.addEventListener(
+          "click",
+          closePasswordSetupModal,
+        );
+
+        if (setupPassword) {
+          document.addEventListener(
+            "click",
+            (event) => {
+              if (
+                profileForm?.contains(event.target) ||
+                passwordSetupModal?.contains(event.target)
+              ) {
+                return;
+              }
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              showPasswordSetupModal();
+            },
+            true,
+          );
+          newPasswordInput?.focus();
+        }
+
         function setUsernameHint(message, type = "") {
           if (!usernameHint) return;
           usernameHint.textContent = message || "";
@@ -1262,6 +1463,14 @@
           const confirmPassword = confirmPasswordInput?.value || "";
 
           const isChangingPassword = newPassword || currentPassword;
+          if (
+            setupPassword &&
+            (!newPassword.trim() || !confirmPassword.trim())
+          ) {
+            showPasswordSetupModal();
+            return;
+          }
+
           if (!username) {
             showProfileAlert("Username is required.");
             return;

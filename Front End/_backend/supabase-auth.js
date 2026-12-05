@@ -318,7 +318,7 @@ const MatiSupabaseAuth = (() => {
 
     const { data: profile } = await sb
       .from("profiles")
-      .select("username, email, avatar_url, role")
+      .select("username, email, display_name, avatar_url, role")
       .eq("id", session.user.id)
       .maybeSingle();
 
@@ -327,9 +327,10 @@ const MatiSupabaseAuth = (() => {
       username:
         profile?.username || meta.username || session.user.email?.split("@")[0],
       email: profile?.email || session.user.email,
-      avatarUrl: profile?.avatar_url || meta.avatar_url || meta.picture || null,
+      avatarUrl: MatiSupabase.getCustomAvatarUrl(profile?.avatar_url),
       role: profile?.role || null,
-      displayName: meta.name || meta.full_name || profile?.display_name || null,
+      displayName:
+        profile?.display_name || meta.name || meta.full_name || null,
       createdAt: session.user.created_at || null,
       loggedInAt: session.user.last_sign_in_at || new Date().toISOString(),
     };
@@ -626,13 +627,12 @@ const MatiSupabaseAuth = (() => {
     const meta = user.user_metadata || {};
     const email = user.email;
     const username = meta.username || email?.split("@")[0] || "user";
-    const avatarUrl = meta.avatar_url || meta.picture || null;
     const displayName = meta.name || meta.full_name || username;
 
     // Check if profile exists
     const { data: existingProfile } = await sb
       .from("profiles")
-      .select("id, username, avatar_url, display_name")
+      .select("id, username, display_name")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -642,7 +642,6 @@ const MatiSupabaseAuth = (() => {
         id: user.id,
         username: username,
         email: email,
-        avatar_url: avatarUrl,
         display_name: displayName,
         heritage_points: 0,
         created_at: new Date().toISOString(),
@@ -652,11 +651,8 @@ const MatiSupabaseAuth = (() => {
         console.warn("Failed to create profile for Google user:", profileError);
       }
     } else {
-      // Update existing profile with Google data if missing
+      // Fill in a missing display name without replacing an existing profile.
       const updates = {};
-      if (!existingProfile.avatar_url && avatarUrl) {
-        updates.avatar_url = avatarUrl;
-      }
       if (!existingProfile.display_name && displayName) {
         updates.display_name = displayName;
       }
@@ -907,7 +903,7 @@ const MatiSupabaseAuth = (() => {
       email: profile.email || "",
       createdAt: profile.created_at || null,
       points: profile.heritage_points || 0,
-      avatarUrl: profile.avatar_url || null,
+      avatarUrl: MatiSupabase.getCustomAvatarUrl(profile.avatar_url),
       role: profile.role || null,
     }));
   }

@@ -27,7 +27,9 @@ const MatiAuthOAuth = (() => {
     
     // If user doesn't have email/password credential, redirect to account.html to set password
     if (!hasEmailPassword) {
-      const accountUrl = `account.html?setup=password&redirect=${encodeURIComponent(redirectTarget)}`;
+      const accountUrl = `account.html?setup=password&redirect=${encodeURIComponent(
+        redirectTarget,
+      )}&setupVersion=20261205`;
       window.location.href = accountUrl;
       return user;
     }

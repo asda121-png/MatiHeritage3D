@@ -7,6 +7,15 @@ const MatiSupabase = (() => {
     return window.MATI_SUPABASE_CONFIG || null;
   }
 
+  function getCustomAvatarUrl(value) {
+    const avatarUrl = String(value || "").trim();
+    const projectUrl = String(config()?.url || "").replace(/\/+$/, "");
+    if (!avatarUrl || !projectUrl) return null;
+
+    const avatarBucketPrefix = `${projectUrl}/storage/v1/object/public/avatars/`;
+    return avatarUrl.startsWith(avatarBucketPrefix) ? avatarUrl : null;
+  }
+
   function isConfigured() {
     const cfg = config();
     return Boolean(
@@ -85,6 +94,7 @@ const MatiSupabase = (() => {
   return {
     isConfigured,
     getClient,
+    getCustomAvatarUrl,
     testConnection,
     getLastError,
   };

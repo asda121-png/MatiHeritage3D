@@ -350,7 +350,7 @@ const MatiVisitorAuth = (() => {
           user.email ||
           "User",
         email: user.email || null,
-        avatarUrl: user.user_metadata?.avatar_url || null,
+        avatarUrl: null,
         createdAt: user.created_at || null,
         loggedInAt: user.last_sign_in_at || new Date().toISOString(),
       };
