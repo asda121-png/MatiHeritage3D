@@ -4085,9 +4085,11 @@
 #media-modal.admin-modal--photo-upload .admin-media-upload__files-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  grid-auto-rows: minmax(10rem, max-content);
   gap: 0.5rem;
   flex: 1 1 auto;
   align-content: start;
+  align-items: start;
   min-height: 0;
   max-height: none;
   overflow-x: hidden;
@@ -4107,6 +4109,10 @@
 }
 
 #media-modal.admin-modal--photo-upload .admin-media-upload__file-card {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  min-height: 10rem;
   min-width: 0;
   overflow: hidden;
   border: 1px solid #e2e8f0;
@@ -4115,6 +4121,7 @@
 }
 
 #media-modal.admin-modal--photo-upload .admin-media-upload__file-row {
+  align-self: start;
   grid-column: 1 / -1;
   min-width: 0;
   gap: 0.65rem;
@@ -4166,6 +4173,7 @@
 #media-modal.admin-modal--photo-upload .admin-media-upload__file-preview {
   position: relative;
   display: block;
+  flex: 0 0 5.25rem;
   width: 100%;
   height: 5.25rem;
   padding: 0;

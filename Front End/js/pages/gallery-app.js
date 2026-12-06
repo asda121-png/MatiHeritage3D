@@ -1660,15 +1660,22 @@
     return `<video class="gal-slideshow__video" controls playsinline preload="metadata" src="${escapeHtml(mediaUrl(item.src))}"></video>`;
   }
 
-  function renderVideoSlideshow(videos) {
+  function renderVideoSlideshow(videos, allVideos) {
     const total = videos.length;
+    const countLabel =
+      total === allVideos.length
+        ? `${total} total`
+        : `${total} of ${allVideos.length} total`;
     const index = Math.min(Math.max(state.siteVideoIndex || 0, 0), total - 1);
     const current = videos[index];
     const slide = videoSlideHtml(current);
     if (!slide) return "";
     return `
       <section class="gal-flat-section gal-flat-section--videos">
-        <h3 class="gal-flat-section__title">Videos <span class="gal-flat-section__count">${total}</span></h3>
+        <div class="gal-flat-section__head">
+          <h3 class="gal-flat-section__title">Videos</h3>
+          <span class="gal-flat-total-count">${countLabel}</span>
+        </div>
         <div class="gal-slideshow" data-video-total="${total}">
           <div class="gal-slideshow__stage"><div class="gal-slideshow__skeleton" aria-hidden="true"></div>${slideshowLoadingHtml()}${slide}</div>
           ${renderMediaMetaBlock(current)}
@@ -1770,7 +1777,11 @@
       </div>`;
   }
 
-  function renderFlatAudioSection(site, audio) {
+  function renderFlatAudioSection(site, audio, allAudio) {
+    const countLabel =
+      audio.length === allAudio.length
+        ? `${audio.length} total`
+        : `${audio.length} of ${allAudio.length} total`;
     const tracks = audio
       .map((item) => {
         const lyrics = renderTrackLyrics(item);
@@ -1793,7 +1804,10 @@
       .join("");
     return `
       <section class="gal-flat-section gal-flat-section--audio">
-        <h3 class="gal-flat-section__title">Audio Recordings <span class="gal-flat-section__count">${audio.length}</span></h3>
+        <div class="gal-flat-section__head">
+          <h3 class="gal-flat-section__title">Audio Recordings</h3>
+          <span class="gal-flat-total-count">${countLabel}</span>
+        </div>
         <div class="gap-tracks">${tracks}</div>
       </section>`;
   }
@@ -1835,8 +1849,8 @@
       : "";
 
     if (photos.length) sections.push(renderFlatPhotosSection(photos, yearBar));
-    if (videos.length) sections.push(renderVideoSlideshow(videos));
-    if (audio.length) sections.push(renderFlatAudioSection(site, audio));
+    if (videos.length) sections.push(renderVideoSlideshow(videos, allVideos));
+    if (audio.length) sections.push(renderFlatAudioSection(site, audio, allAudio));
     if (festival) {
       const timelineHtml = renderTimelineView(site);
       if (timelineHtml) {
