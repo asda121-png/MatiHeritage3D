@@ -3064,11 +3064,10 @@ let mediaFormSnapshot = null;
 
   function syncAdminProfile(session = {}) {
     const name = session.username || session.email || "matiadmin";
-    const nameEl = $("[data-admin-profile-name]");
-    const signedInEl = $("[data-admin-profile-signed-in]");
     const emailEl = $("[data-admin-profile-email]");
-    if (nameEl) nameEl.textContent = name;
-    if (signedInEl) signedInEl.textContent = name;
+    $$("[data-admin-profile-name]").forEach((nameEl) => {
+      nameEl.textContent = name;
+    });
     if (emailEl) {
       emailEl.textContent =
         session.email || "matiheritage.admin@cityofmati.gov.ph";
@@ -3252,7 +3251,7 @@ let mediaFormSnapshot = null;
 
     const label = trigger?.querySelector("[data-logout-label]");
     const originalText = label?.textContent || trigger?.textContent?.trim() || "Logout";
-    if (label) label.textContent = "Logging out...";
+    if (label) label.textContent = "Signing out...";
     if (trigger) {
       trigger.disabled = true;
       trigger.style.pointerEvents = "none";
@@ -8351,40 +8350,6 @@ let reportLeaderboardChart = null;
   }
 
   function bindEvents() {
-    const profile = $("[data-admin-profile]");
-    const profileTrigger = $("[data-admin-profile-trigger]");
-    const profileMenu = $("#admin-profile-menu");
-    const closeProfileMenu = () => {
-      if (!profileMenu || profileMenu.hidden) return;
-      profileMenu.hidden = true;
-      profileTrigger?.setAttribute("aria-expanded", "false");
-    };
-
-    profileTrigger?.addEventListener("click", () => {
-      if (!profileMenu) return;
-      profileMenu.hidden = !profileMenu.hidden;
-      profileTrigger.setAttribute(
-        "aria-expanded",
-        String(!profileMenu.hidden),
-      );
-    });
-    profileMenu?.addEventListener("click", async (event) => {
-      const viewButton = event.target.closest("[data-view]");
-      if (!viewButton) return;
-      closeProfileMenu();
-      const siteModal = $("#site-modal");
-      if (siteModal && !siteModal.hidden) {
-        await requestCloseSiteModal();
-        if (!siteModal.hidden) return;
-      }
-      setView(viewButton.dataset.view);
-    });
-    document.addEventListener("click", (event) => {
-      if (profile && !profile.contains(event.target)) closeProfileMenu();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeProfileMenu();
-    });
     syncAdminProfile(
       typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() || {} : {},
     );
@@ -8393,7 +8358,6 @@ let reportLeaderboardChart = null;
       $(selector)?.addEventListener("click", (event) => {
         event.preventDefault();
         const trigger = event.currentTarget;
-        closeProfileMenu();
         startLogout(trigger);
       });
     });

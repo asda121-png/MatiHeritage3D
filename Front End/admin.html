@@ -217,52 +217,75 @@
 
 
         </nav>
-
-
+        <section
+          class="admin-sidebar__account"
+          aria-label="Administrator account"
+        >
+          <div class="admin-sidebar__account-user">
+            <span
+              class="admin-profile__avatar admin-sidebar__account-avatar"
+              aria-hidden="true"
+            >
+              <img data-admin-profile-image alt="" hidden />
+              <span data-admin-profile-avatar-fallback>M</span>
+            </span>
+            <span class="admin-sidebar__account-identity">
+              <small>Signed in as</small>
+              <strong data-admin-profile-name>matiadmin</strong>
+              <small data-admin-profile-email
+                >matiheritage.admin@cityofmati.gov.ph</small
+              >
+            </span>
+          </div>
+          <div class="admin-sidebar__account-actions">
+            <button
+              type="button"
+              class="admin-nav__btn admin-sidebar__account-action"
+              data-view="settings"
+            >
+              <svg
+                class="admin-sidebar__account-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64"
+                />
+              </svg>
+              Settings
+            </button>
+            <button
+              type="button"
+              id="admin-logout"
+              class="admin-nav__btn admin-sidebar__account-action admin-sidebar__account-action--danger"
+            >
+              <svg
+                class="admin-sidebar__account-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 17l5-5-5-5" />
+                <path d="M15 12H3" />
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+              </svg>
+              <span data-logout-label>Sign out</span>
+            </button>
+          </div>
+        </section>
       </aside>
 
       <div class="admin-content">
-        <header class="admin-topbar">
-          <div class="admin-profile" data-admin-profile>
-            <button
-              type="button"
-              class="admin-profile__trigger"
-              data-admin-profile-trigger
-              aria-label="Open account menu"
-              aria-expanded="false"
-              aria-controls="admin-profile-menu"
-            >
-              <span class="admin-profile__avatar" aria-hidden="true">
-                <img data-admin-profile-image alt="" hidden />
-                <span data-admin-profile-avatar-fallback>M</span>
-              </span>
-
-            </button>
-            <div id="admin-profile-menu" class="admin-profile__menu" hidden>
-              <div class="admin-profile__signed-in">
-                <span>Signed in as</span>
-                <strong data-admin-profile-signed-in>matiadmin</strong>
-                <small data-admin-profile-email
-                  >matiheritage.admin@cityofmati.gov.ph</small
-                >
-              </div>
-              <button
-                type="button"
-                class="admin-profile__menu-item"
-                data-view="settings"
-              >
-                Settings
-              </button>
-              <button
-                type="button"
-                id="admin-logout"
-                class="admin-profile__menu-item admin-profile__menu-item--danger"
-              >
-                <span data-logout-label>Sign out</span>
-              </button>
-            </div>
-          </div>
-        </header>
         <main class="admin-main">
           <!-- Dashboard -->
           <section id="view-dashboard" class="admin-view">

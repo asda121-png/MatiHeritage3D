@@ -9010,6 +9010,92 @@ html:has(#view-gallery:not([hidden])) .admin-body {
   color: #7890a3;
   font-size: 0.75rem;
 }
+
+.admin-sidebar__account {
+  flex-shrink: 0;
+  padding: 1rem 0.35rem 0.25rem;
+  border-top: 1px solid #eef2f7;
+}
+
+.admin-sidebar__account-user {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0 0.25rem 0.75rem;
+}
+
+.admin-sidebar__account-avatar {
+  flex: 0 0 2.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+
+.admin-sidebar__account-identity {
+  display: grid;
+  min-width: 0;
+  gap: 0.08rem;
+}
+
+.admin-sidebar__account-identity strong,
+.admin-sidebar__account-identity small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-sidebar__account-identity strong {
+  color: #334155;
+  font-size: 0.82rem;
+}
+
+.admin-sidebar__account-identity small {
+  color: #7890a3;
+  font-size: 0.68rem;
+}
+
+.admin-sidebar__account-actions {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.admin-sidebar__account-action {
+  min-height: 2.4rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.admin-sidebar__account-icon {
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+.admin-sidebar__account-action--danger {
+  border: 1px solid #fecaca;
+  border-radius: 0.55rem;
+  background: #fff1f0;
+  color: #b42318;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.admin-sidebar__account-action--danger:hover {
+  border-color: #b42318;
+  background: #b42318;
+  color: #ffffff;
+}
+
+.admin-sidebar__account-action--danger:focus-visible {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
+}
+
 /* Sidebar redesign */
 .admin-sidebar {
   background: #ffffff;
