@@ -1589,15 +1589,15 @@
         });
       }
 
-      function showLeaderboard() {
+      async function showLeaderboard() {
         overlay.hidden = false;
         overlay.classList.add("is-open");
         setTimeout(() => (overlay.style.opacity = "1"), 10);
         ensureVisitorLeaderboardLive();
-        void loadLeaderboard();
         if (typeof MatiHeritagePoints !== "undefined") {
-          void MatiHeritagePoints.syncToCloud();
+          await MatiHeritagePoints.hydrateFromCloud();
         }
+        await loadLeaderboard();
       }
 
       const hideLeaderboard = () => {

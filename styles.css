@@ -1,7 +1,3 @@
-/* Tailwind CSS input file */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Import existing custom CSS files for hybrid approach */
-@import url("./Front End/css/heritage-palette.css");
+@import "tailwindcss";
+@import "./Front End/css/heritage-palette.css";
+@config "./tailwind.config.js";

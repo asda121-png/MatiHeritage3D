@@ -13,5 +13,5 @@ window.MATI_SUPABASE_CONFIG = {
   pylonModelUrl:
     "https://cicrbvjykbsyptivlvzi.supabase.co/storage/v1/object/public/heritage-models/pylon/Pylon.glb",
   /** Public login destination after email confirmation. */
-  emailConfirmationRedirect: "https://matiheritage3d.netlify.app/login",
+  emailConfirmationRedirect: "https://matiheritage3d.vercel.app/login",
 };

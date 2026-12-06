@@ -1,11 +1,12 @@
 {
   "version": 2,
   "name": "mati-heritage-3d",
-  "buildCommand": null,
-  "outputDirectory": ".",
+  "buildCommand": "npm run build:css",
+  "outputDirectory": "Front End",
+  "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/Front%20End/index.html", "permanent": false },
-    { "source": "/admin", "destination": "/Front%20End/admin.html", "permanent": false },
-    { "source": "/login", "destination": "/Front%20End/login.html", "permanent": false }
+    { "source": "/register", "destination": "/userregistration", "permanent": true },
+    { "source": "/Front%20End/index.html", "destination": "/", "permanent": true },
+    { "source": "/Front%20End/:path*", "destination": "/:path*", "permanent": true }
   ]
 }

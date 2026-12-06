@@ -1,4 +1,4 @@
-/** Netlify build: compile Tailwind CSS for the frontend. */
+/** Build frontend Tailwind CSS and, unless requested otherwise, Netlify routes. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,26 +43,23 @@ const redirects = [
   "/ /index.html 200",
 ];
 
-fs.writeFileSync(
-  path.join(publishDir, "_redirects"),
-  `${redirects.join("\n")}\n`,
-);
-console.log(`Generated ${redirects.length} Netlify clean URL rules`);
-
-// Build Tailwind CSS
-try {
-  console.log("Building Tailwind CSS...");
-  const inputPath = path.join(root, "styles.css");
-  const outputPath = path.join(publishDir, "css", "tailwind.css");
-
-  const css = fs.readFileSync(inputPath, "utf8");
-  const result = await postcss([tailwindcss]).process(css, {
-    from: inputPath,
-    to: outputPath,
-  });
-
-  fs.writeFileSync(outputPath, result.css);
-  console.log("Tailwind CSS compiled successfully");
-} catch (error) {
-  console.error("Error building Tailwind CSS:", error.message);
+if (!process.argv.includes("--css-only")) {
+  fs.writeFileSync(
+    path.join(publishDir, "_redirects"),
+    `${redirects.join("\n")}\n`,
+  );
+  console.log(`Generated ${redirects.length} Netlify clean URL rules`);
 }
+
+console.log("Building Tailwind CSS...");
+const inputPath = path.join(root, "styles.css");
+const outputPath = path.join(publishDir, "css", "tailwind.css");
+
+const css = fs.readFileSync(inputPath, "utf8");
+const result = await postcss([tailwindcss]).process(css, {
+  from: inputPath,
+  to: outputPath,
+});
+
+fs.writeFileSync(outputPath, result.css);
+console.log("Tailwind CSS compiled successfully");

@@ -1122,7 +1122,9 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
-        margin: 0;
+        width: 100%;
+        max-width: 36rem;
+        margin: 0 auto;
         padding: 1rem 0;
         border-bottom: 1px solid #e4e0d7;
       }
@@ -2712,9 +2714,10 @@
         }
 
         // End game
-        function endGame(endedEarly = false) {
+        async function endGame(endedEarly = false) {
           if (!gameState.gameActive) return;
           gameState.gameActive = false;
+          backBtn.disabled = !endedEarly;
           window.MatiGameSessionLock.release();
           clearInterval(gameState.timerInterval);
           if (gameState.timerVisibilityHandler) {
@@ -2755,13 +2758,6 @@
             resultMsg.textContent = `You solved ${gameState.wordsSolved} of ${gameState.words.length} words. Your earned score has been saved.`;
           }
 
-          // Add heritage points
-          if (!endedEarly) {
-            if (typeof MatiHeritagePoints !== "undefined") {
-              void MatiHeritagePoints.add(totalEarned);
-            }
-          }
-
           // Switch to results screen
           // Hide only the game content, keep HUD stats visible
           document.getElementById("scrambled-word").closest(".text-center").classList.add("hidden");
@@ -2774,6 +2770,14 @@
           diffBtns.forEach((button) => {
             button.disabled = false;
           });
+          if (!endedEarly && typeof MatiHeritagePoints !== "undefined") {
+            const savedTotal = await MatiHeritagePoints.add(totalEarned);
+            if (savedTotal === null) {
+              resultMsg.textContent +=
+                " Your score could not be saved to your account. Check your connection and try again.";
+            }
+          }
+          backBtn.disabled = false;
         }
 
         updatePreview();

@@ -25,6 +25,12 @@ This creates:
 | `heritage_media` | Photos, videos, 3D models, etc. |
 | Storage buckets | `heritage-photos`, `heritage-maps`, `heritage-models`, … |
 
+### Apply later migrations
+
+The initial schema does not install the game score sync function. Apply the
+remaining SQL files in `Back End/supabase/migrations/` in filename order. If the
+Supabase project is linked, run `npm run supabase:push` from the repository root.
+
 ## 3. Add your API keys
 
 ### Browser (admin & future pages)
@@ -305,25 +311,31 @@ await MatiSupabase.testConnection()
 
 Expected: `{ ok: true, message: "Connected to Supabase." }`
 
-## 10. Deploy for free (Netlify / Vercel / GitHub Pages)
+## 10. Deploy for free (Vercel / Netlify / GitHub Pages)
 
-The site is **static HTML + JS**. Supabase is already hosted in the cloud (free tier). You only need a free static host for the files.
+The site is **static HTML + JS**. Supabase is already hosted in the cloud (free tier). Vercel builds from the repository but serves only `Front End/`, including its browser-side Supabase modules in `Front End/_backend/`.
 
 ### Folder layout on the host
 
-Pages load config from `../Back End/`, so deploy the **whole repo** (not only `Front End/`):
+The Vercel deployment output is limited to the frontend:
 
 ```
 MatiHeritage3D/
-  Front End/     ← visitor portal, games, admin UI
-  Back End/      ← supabase-config.js, supabase-client.js, …
+  Front End/     ← deployed visitor portal, games, admin UI, and browser config
+  Back End/      ← build-time/admin tools; not included in the static output
 ```
 
-The repo includes `netlify.toml` and `vercel.json` so `/` opens the visitor home page.
+The repository includes `vercel.json` and `netlify.toml`. The Vercel config builds Tailwind CSS, serves clean URLs (including `/`, `/admin`, and `/login`), and redirects `/register` to the registration page.
 
 ---
 
-### Option A — Netlify (easiest, recommended)
+### Option A — Vercel (current deployment target)
+
+1. Use the existing Vercel project **matiheritage3d** connected to this repository's `main` branch; do not create another project.
+2. Vercel reads `vercel.json`, runs `npm run build:css`, and serves the `Front End/` output directory.
+3. After the deployment is approved, deploy the existing project. Its URL is `https://matiheritage3d.vercel.app`.
+
+### Option B — Netlify
 
 1. Push the project to **GitHub** (do not commit `Back End/.env` or secrets).
 2. Go to [https://app.netlify.com](https://app.netlify.com) → **Add new site** → **Import from Git**.
@@ -335,15 +347,6 @@ The repo includes `netlify.toml` and `vercel.json` so `/` opens the visitor home
 
 **Visitor portal:** `https://YOUR-SITE.netlify.app/Front%20End/index.html`  
 (or just `https://YOUR-SITE.netlify.app/` — redirects to home)
-
----
-
-### Option B — Vercel (free)
-
-1. Push to GitHub.
-2. [https://vercel.com](https://vercel.com) → **Add New Project** → import repo.
-3. Vercel uses `vercel.json` — no build step needed.
-4. Deploy. URL like `https://mati-heritage-3d.vercel.app`.
 
 ---
 
@@ -363,8 +366,10 @@ In **Supabase Dashboard → Authentication → URL Configuration**:
 
 | Setting | Example |
 |---------|---------|
-| **Site URL** | `https://YOUR-SITE.netlify.app/Front%20End/` |
-| **Redirect URLs** | `https://YOUR-SITE.netlify.app/Front%20End/reset-password.html` |
+| **Site URL** | `https://matiheritage3d.vercel.app` |
+| **Redirect URLs** | `https://matiheritage3d.vercel.app/reset-password.html` |
+| | `https://matiheritage3d.vercel.app/login` |
+| | `https://matiheritage3d.vercel.app/login.html` |
 | | `http://127.0.0.1:5504/Front%20End/reset-password.html` (keep for local testing) |
 
 Under **Authentication → Providers → Email**, keep email auth enabled.
@@ -373,7 +378,7 @@ Add these **Redirect URLs** for Google Sign-In (same screen):
 
 | Redirect URL |
 |--------------|
-| `https://YOUR-SITE.netlify.app/Front%20End/login.html` |
+| `https://matiheritage3d.vercel.app/login.html` |
 | `http://127.0.0.1:5504/Front%20End/login.html` |
 
 ---
@@ -402,11 +407,11 @@ Supabase Auth still verifies sign-in securely on the server.
 ### Google Sign-In (optional)
 
 1. [Google Cloud Console](https://console.cloud.google.com/) → create OAuth client (Web).
-2. **Authorized JavaScript origins:** your site URL (local + Netlify).
+2. **Authorized JavaScript origins:** `https://matiheritage3d.vercel.app` and your local development origin.
 3. **Authorized redirect URI:**  
    `https://cicrbvjykbsyptivlvzi.supabase.co/auth/v1/callback`
 4. Supabase → **Authentication → Providers → Google** → paste Client ID + Secret → Enable.
-5. Set `googleSignInEnabled: true` in `Back End/supabase-config.js` (already set when configured).
+5. Set `googleSignInEnabled: true` in `Front End/_backend/supabase-config.js` (already set when configured).
 
 The **Continue with Google** button appears on login and registration pages.
 
@@ -419,7 +424,7 @@ Players can customize **username** and **display name** on `account.html` (profi
 ### Pre-deploy checklist
 
 1. Run all SQL migrations in Supabase (see sections 2, 5c, 5e, and Phase 3 list in section 8).
-2. `useSupabaseAuth: true` in `Back End/supabase-config.js` (already set).
+2. `useSupabaseAuth: true` in `Front End/_backend/supabase-config.js` (already set).
 3. Gmail SMTP for password reset (section 6b), if you use forgot-password.
 4. Admin account: `cd "Back End"` → `npm run supabase:create-admin` (needs service role in `.env`).
 5. Seed heritage data (sections 5 / 5d).

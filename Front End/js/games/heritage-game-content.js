@@ -299,6 +299,21 @@ const MatiHeritageGameContent = (() => {
     return rng.pick(selection, count).map((site) => shortenName(site.name));
   }
 
+  function otherBarangayChoices(sites, correctBarangay) {
+    const correct = String(correctBarangay || "").trim().toLowerCase();
+    const seen = new Set();
+    return sites.reduce((choices, site) => {
+      const barangay = String(site.barangay || "").trim();
+      const normalized = barangay.toLowerCase();
+      if (!barangay || normalized === correct || seen.has(normalized)) {
+        return choices;
+      }
+      seen.add(normalized);
+      choices.push(barangay);
+      return choices;
+    }, []);
+  }
+
   function buildTriviaQuestions(pool, rng, { count = 8, difficulty = "medium" } = {}) {
     const sites = pool.filter((site) => site.name && (site.description || site.location));
     if (sites.length < 4) return [];
@@ -312,7 +327,7 @@ const MatiHeritageGameContent = (() => {
       }),
       (site) => {
         if (!site.barangay) return null;
-        const otherBarangays = [...new Set(sites.filter((s) => s.id !== site.id && s.barangay).map((s) => s.barangay))];
+        const otherBarangays = otherBarangayChoices(sites, site.barangay);
         if (otherBarangays.length < 2) return null;
         const phrasings = [
           `Where is ${shortenName(site.name)} located?`,
@@ -363,7 +378,7 @@ const MatiHeritageGameContent = (() => {
       }),
       (site) => {
         if (!site.barangay) return null;
-        const otherBarangays = [...new Set(sites.filter((s) => s.id !== site.id && s.barangay).map((s) => s.barangay))];
+        const otherBarangays = otherBarangayChoices(sites, site.barangay);
         if (otherBarangays.length < 3) return null;
         const phrasings = [
           `${shortenName(site.name)} can be found in which barangay?`,
@@ -432,7 +447,7 @@ const MatiHeritageGameContent = (() => {
           : null,
       (site) => {
         if (!site.barangay) return null;
-        const otherBarangays = [...new Set(sites.filter((s) => s.id !== site.id && s.barangay).map((s) => s.barangay))];
+        const otherBarangays = otherBarangayChoices(sites, site.barangay);
         if (otherBarangays.length < 3) return null;
         const phrasings = [
           `Identify the barangay where ${shortenName(site.name)} is located`,

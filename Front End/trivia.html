@@ -2057,7 +2057,9 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
-        margin: 0;
+        width: 100%;
+        max-width: 36rem;
+        margin: 0 auto;
         padding: 1rem 0;
         border-bottom: 1px solid #e4e0d7;
       }
@@ -2597,7 +2599,12 @@
           >
             Play again
           </button>
-          <a href="game.html" class="results-card__link">Back to Games</a>
+          <a
+            id="results-back-link"
+            href="game.html"
+            class="results-card__link"
+            >Back to Games</a
+          >
         </div>
       </section>
 
@@ -3235,7 +3242,7 @@
         }, 1800);
       }
 
-      function showResults(endedEarly = false) {
+      async function showResults(endedEarly = false) {
         gameActive = false;
         canAnswer = false;
         clearInterval(timerInterval);
@@ -3252,17 +3259,13 @@
         document.getElementById("question-panel").classList.add("game-hidden");
         document.getElementById("options-grid").classList.add("game-hidden");
         document.getElementById("results-screen").classList.remove("game-hidden");
+        const backLink = document.getElementById("results-back-link");
+        if (backLink) backLink.hidden = !endedEarly;
         document.getElementById("results-title").textContent = endedEarly
           ? "Trivia ended"
           : "Trivia complete";
 
         document.getElementById("final-score").textContent = score;
-
-        if (!endedEarly) {
-          if (typeof MatiHeritagePoints !== "undefined") {
-            void MatiHeritagePoints.add(score);
-          }
-        }
 
         const maxScore = quizData.length * diffSettings[difficulty].points;
         let msg = "";
@@ -3278,6 +3281,14 @@
           : msg;
 
         if (!endedEarly && score === maxScore) spawnConfetti();
+        if (!endedEarly && typeof MatiHeritagePoints !== "undefined") {
+          const savedTotal = await MatiHeritagePoints.add(score);
+          if (savedTotal === null) {
+            document.getElementById("result-message").textContent +=
+              " Your score could not be saved to your account. Check your connection and try again.";
+          }
+        }
+        if (backLink) backLink.hidden = false;
       }
 
       async function prepareTriviaDeck() {

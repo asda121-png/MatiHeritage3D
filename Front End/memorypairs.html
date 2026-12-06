@@ -2590,6 +2590,9 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
+        width: 100%;
+        max-width: 36rem;
+        margin-inline: auto;
         padding: 1rem 0;
         border-bottom: 1px solid #e4e0d7;
       }
@@ -3530,7 +3533,7 @@
                 </tr>
                 <tr>
                   <th scope="row">Medium</th>
-                  <td>2</td>
+                  <td>1</td>
                   <td>8</td>
                   <td>16</td>
                   <td>1:00</td>
@@ -3539,7 +3542,7 @@
                 </tr>
                 <tr>
                   <th scope="row">Hard</th>
-                  <td>3</td>
+                  <td>1</td>
                   <td>12</td>
                   <td>24</td>
                   <td>1:30</td>
@@ -3826,16 +3829,16 @@
           pairs: 8,
           cardScale: Math.SQRT1_2,
           time: 60,
-          maxScore: 75,
-          rounds: 2,
+          maxScore: 150,
+          rounds: 1,
         },
         hard: {
           cols: 6,
           pairs: 12,
           cardScale: Math.SQRT1_2,
           time: 90,
-          maxScore: 67,
-          rounds: 3,
+          maxScore: 200,
+          rounds: 1,
         },
       };
 
@@ -4541,7 +4544,7 @@
         document.addEventListener("visibilitychange", timerVisibilityHandler);
       }
 
-      function endGame(completed = true, endedEarly = false) {
+      async function endGame(completed = true, endedEarly = false) {
         if (!gameActive) return;
         gameActive = false;
         window.MatiGameSessionLock.release();
@@ -4574,7 +4577,10 @@
             : `Next Round (${currentRound + 1}/${settings.rounds})`;
         }
         const backLink = document.getElementById("results-back-link");
-        if (backLink) backLink.hidden = !sessionDone;
+        if (backLink) {
+          backLink.hidden =
+            !sessionDone || (sessionOver && !endedEarly);
+        }
 
         // Hide only the card grid so header and controls remain visible
         document.getElementById("card-grid").classList.add("hidden");
@@ -4618,8 +4624,13 @@
 
         if (sessionOver && !endedEarly) {
           if (typeof MatiHeritagePoints !== "undefined") {
-            void MatiHeritagePoints.add(totalEarned);
+            const savedTotal = await MatiHeritagePoints.add(totalEarned);
+            if (savedTotal === null) {
+              document.getElementById("result-msg").textContent +=
+                " Your score could not be saved to your account. Check your connection and try again.";
+            }
           }
+          if (backLink) backLink.hidden = false;
         } else if (!endedEarly && completed) {
           clearTimeout(nextRoundTimer);
           nextRoundTimer = setTimeout(() => {

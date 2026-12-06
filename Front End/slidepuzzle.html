@@ -635,6 +635,14 @@
         margin-top: 0.25rem;
       }
 
+      .heritage-reveal__save-status {
+        min-height: 1.25rem;
+        margin: 0;
+        color: var(--nat-leaf-pale);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
       /* ── Site panel ── */
       .site-panel {
         padding: 1.25rem;
@@ -1053,7 +1061,9 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
-        margin: 0;
+        width: 100%;
+        max-width: 36rem;
+        margin: 0 auto;
         padding: 1rem 0;
         border-bottom: 1px solid #e4e0d7;
       }
@@ -1663,6 +1673,7 @@
               <div class="heritage-reveal__stat"><span class="heritage-reveal__stat-label">Moves</span><span id="reveal-stat-moves" class="heritage-reveal__stat-value">&mdash;</span></div>
               <div class="heritage-reveal__stat"><span class="heritage-reveal__stat-label">Score</span><span id="reveal-stat-score" class="heritage-reveal__stat-value">&mdash;</span></div>
             </div>
+            <p id="reveal-score-save-status" class="heritage-reveal__save-status" role="status" aria-live="polite"></p>
             <button type="button" id="reveal-continue-btn" class="puzzle-new heritage-reveal__continue">View Results</button>
           </div>
         </div>
@@ -1738,7 +1749,9 @@
           >
             Play again
           </button>
-          <a href="game.html" class="btn-ghost">Back to Games</a>
+          <a id="results-back-link" href="game.html" class="btn-ghost"
+            >Back to Games</a
+          >
         </div>
       </section>
     </main>
@@ -1955,6 +1968,8 @@
       let curatorAudioCtx = null;
       let musicMode = "intro";
       let pendingWinScore = 0;
+      let winScoreSavePromise = null;
+      let winScoreSaveFailed = false;
 
       function getCuratorAudioCtx() {
         if (
@@ -2584,6 +2599,30 @@
         document.getElementById("heritage-reveal").classList.remove("hidden");
 
         playCuratorSound("victory");
+
+        const saveStatusEl = document.getElementById("reveal-score-save-status");
+        const continueBtn = document.getElementById("reveal-continue-btn");
+        winScoreSaveFailed = false;
+        continueBtn.disabled = true;
+        saveStatusEl.textContent = "Adding score...";
+        winScoreSavePromise = (async () => {
+          try {
+            if (typeof MatiHeritagePoints === "undefined") {
+              winScoreSaveFailed = true;
+            } else {
+              const savedTotal = await MatiHeritagePoints.add(pendingWinScore);
+              winScoreSaveFailed = savedTotal === null;
+            }
+          } catch (error) {
+            winScoreSaveFailed = true;
+            console.error("Slide Puzzle score could not be saved:", error);
+          } finally {
+            saveStatusEl.textContent = winScoreSaveFailed
+              ? "Score could not be saved to your account."
+              : "Score added to your account.";
+            continueBtn.disabled = false;
+          }
+        })();
       }
 
       function checkWin() {
@@ -2627,7 +2666,7 @@
         timerEl.classList.toggle("timer-critical", critical);
       }
 
-      function endGame(win, endedEarly = false) {
+      async function endGame(win, endedEarly = false) {
         gameActive = false;
         window.MatiGameSessionLock.release();
         clearInterval(timerInterval);
@@ -2647,6 +2686,8 @@
         const resultsEl = document.getElementById("results-screen");
         resultsEl.classList.remove("hidden");
         resultsEl.classList.toggle("is-win", win);
+        const backLink = document.getElementById("results-back-link");
+        if (backLink) backLink.hidden = win;
 
         const eyebrowEl = document.getElementById("results-eyebrow");
         if (eyebrowEl) eyebrowEl.textContent = win ? "Round Complete" : "Round Over";
@@ -2664,11 +2705,16 @@
           document.getElementById("result-msg").textContent =
             `You restored ${siteName} in ${formatTime(elapsedSeconds)} with ${moves} moves.`;
 
-          if (typeof MatiHeritagePoints !== "undefined") {
-            void MatiHeritagePoints.add(totalEarned);
+          if (winScoreSavePromise) {
+            await winScoreSavePromise;
+          }
+          if (winScoreSaveFailed) {
+            document.getElementById("result-msg").textContent +=
+              " Your score could not be saved to your account. Check your connection and try again.";
           }
 
           pendingWinScore = 0;
+          if (backLink) backLink.hidden = false;
         } else {
           document.getElementById("victory-title").textContent = endedEarly
             ? "Puzzle ended"
@@ -2689,6 +2735,9 @@
         clearInterval(timerInterval);
         window.MatiGameSessionLock.release();
         gameActive = false;
+        if (winScoreSavePromise) await winScoreSavePromise;
+        winScoreSavePromise = null;
+        winScoreSaveFailed = false;
         document.getElementById("end-game-btn").hidden = true;
         const startOverlay = document.getElementById("puzzle-start-overlay");
         const startButton = document.getElementById("start-puzzle-btn");
