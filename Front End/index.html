@@ -1874,16 +1874,7 @@
 
       @media (min-width: 1024px) {
         .heritage-grid {
-          grid-template-rows: 440px 440px;
-        }
-
-        .heritage-card:nth-child(2) {
-          grid-row: span 2;
-          min-height: 100%;
-        }
-
-        .heritage-card:nth-child(2) h3 {
-          font-size: 1.75rem;
+          grid-auto-rows: 440px;
         }
       }
 
@@ -5280,10 +5271,10 @@
                     />
                     <div class="before-after-overlay">
                       <div class="before-after-label before-label">
-                        Historical
+                        Present Day
                       </div>
                       <div class="before-after-label after-label">
-                        Present Day
+                        Historical
                       </div>
                     </div>
                     <div class="before-after-handle" id="pylon-slider-handle">
@@ -5430,10 +5421,11 @@
                 <div class="photo-stack-gallery" id="taytay-daga-gallery">
                   <div class="photo-stack-container">
                     <img
-                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/Sleeping.jpg"
+                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/Sleeping-hero.webp"
                       alt="Sleeping Dinosaur 1"
                       class="photo-stack-photo"
-                      loading="lazy"
+                      loading="eager"
+                      fetchpriority="high"
                       decoding="async"
                     />
                     <img

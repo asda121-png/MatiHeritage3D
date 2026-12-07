@@ -2623,7 +2623,7 @@
         </ol>
         <p>
           Each difficulty has a different number of questions, time limit, and
-          point value. Your total score is added to your Mati Heritage score
+          maximum score. Your total score is added to your Mati Heritage score
           when the round ends.
         </p>
         <h2>Difficulty levels</h2>
@@ -2634,7 +2634,7 @@
                 <th scope="col">Difficulty</th>
                 <th scope="col">Questions</th>
                 <th scope="col">Time per question</th>
-                <th scope="col">Score per correct answer</th>
+                <th scope="col">Max score</th>
                 <th scope="col">Good for</th>
               </tr>
             </thead>
@@ -2643,21 +2643,21 @@
                 <th scope="row">Easy</th>
                 <td>5</td>
                 <td>20 seconds</td>
-                <td>20</td>
+                <td>100</td>
                 <td>A short, relaxed round</td>
               </tr>
               <tr>
                 <th scope="row">Medium</th>
                 <td>8</td>
                 <td>12 seconds</td>
-                <td>19</td>
+                <td>150</td>
                 <td>A balanced game</td>
               </tr>
               <tr>
                 <th scope="row">Hard</th>
                 <td>10</td>
                 <td>8 seconds</td>
-                <td>20</td>
+                <td>200</td>
                 <td>For a bigger challenge</td>
               </tr>
             </tbody>
@@ -2788,9 +2788,9 @@
       ];
 
       const diffSettings = {
-        easy: { time: 20, points: 20, label: "Easy", questions: 5 },
-        medium: { time: 12, points: 19, label: "Medium", questions: 8 },
-        hard: { time: 8, points: 20, label: "Hard", questions: 10 },
+        easy: { time: 20, maxScore: 100, label: "Easy", questions: 5 },
+        medium: { time: 12, maxScore: 150, label: "Medium", questions: 8 },
+        hard: { time: 8, maxScore: 200, label: "Hard", questions: 10 },
       };
 
       const TIMER_CIRC = 283;
@@ -3225,7 +3225,15 @@
         allBtns.forEach((b) => (b.disabled = true));
 
         if (index === correct) {
-          score += diffSettings[difficulty].points;
+          const questionCount = quizData.length;
+          const maxScore = diffSettings[difficulty].maxScore;
+          const scoreBeforeQuestion = Math.round(
+            (currentQuestion / questionCount) * maxScore,
+          );
+          const scoreAfterQuestion = Math.round(
+            ((currentQuestion + 1) / questionCount) * maxScore,
+          );
+          score += scoreAfterQuestion - scoreBeforeQuestion;
           if (btn) btn.classList.add("is-correct");
           updateScoreDisplay();
           playCorrect();
@@ -3267,7 +3275,7 @@
 
         document.getElementById("final-score").textContent = score;
 
-        const maxScore = quizData.length * diffSettings[difficulty].points;
+        const maxScore = diffSettings[difficulty].maxScore;
         let msg = "";
         if (score === maxScore)
           msg = "Incredible! You are a true Mati Heritage Expert!";

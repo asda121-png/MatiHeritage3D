@@ -7190,9 +7190,9 @@
       const hasSiteFromQuery = initFromQuery();
       const shouldShowHeritageStory =
         hasSiteFromQuery ||
-        HERITAGE_3D_SITES.some((site) => site.id === "city-hall");
+        HERITAGE_3D_SITES.some((site) => site.id === "centennial");
       if (!hasSiteFromQuery && shouldShowHeritageStory) {
-        activeSiteId = "city-hall";
+        activeSiteId = "centennial";
       }
 
       const sitePicker = document.getElementById("explore-site-select");
@@ -8375,19 +8375,9 @@
         const siteIndex = HERITAGE_3D_SITES.findIndex(
           (item) => item.id === site.id,
         );
-        const previousButton = document.getElementById(
-          "heritage-site-story-previous",
-        );
-        const nextButton = document.getElementById("heritage-site-story-next");
         const pagination = document.getElementById(
           "heritage-site-story-pagination",
         );
-        if (siteIndex >= 0) {
-          if (previousButton) previousButton.disabled = siteIndex === 0;
-          if (nextButton) {
-            nextButton.disabled = siteIndex === HERITAGE_3D_SITES.length - 1;
-          }
-        }
         if (pagination) {
           pagination.replaceChildren();
           HERITAGE_3D_SITES.forEach((pageSite, pageIndex) => {
@@ -8473,7 +8463,10 @@
         const siteIndex = HERITAGE_3D_SITES.findIndex(
           (site) => site.id === activeSiteId,
         );
-        navigateHeritageStoryTo(HERITAGE_3D_SITES[siteIndex + direction]);
+        const siteCount = HERITAGE_3D_SITES.length;
+        if (siteIndex < 0 || siteCount === 0) return;
+        const nextIndex = (siteIndex + direction + siteCount) % siteCount;
+        navigateHeritageStoryTo(HERITAGE_3D_SITES[nextIndex]);
       }
 
       function navigateHeritageStoryTo(site) {
@@ -8729,7 +8722,7 @@
       (async function bootExplore() {
         const fallbackSite =
           getActiveSite() ||
-          HERITAGE_3D_SITES.find((site) => site.id === "city-hall");
+          HERITAGE_3D_SITES.find((site) => site.id === "centennial");
         if (fallbackSite && shouldShowHeritageStory) {
           renderHeritageSiteStory(fallbackSite);
         }
