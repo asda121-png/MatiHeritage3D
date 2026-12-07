@@ -374,6 +374,19 @@ In **Supabase Dashboard → Authentication → URL Configuration**:
 
 Under **Authentication → Providers → Email**, keep email auth enabled.
 
+Under **Authentication → Email Templates → Confirm signup**, paste the contents
+of `Back End/supabase/templates/confirmation.html` into the message body and save.
+Supabase Dashboard templates are managed separately from the repository, so
+changing this local file does not update the email that Supabase sends. The
+template's logo URL,
+`https://matiheritage3d.vercel.app/assets/logos/logo.png`, is served by Vercel;
+keep it pointed at this URL rather than the retired Netlify domain.
+
+Under **Authentication → Email Templates → Reset Password**, paste the contents
+of `Back End/supabase/templates/recovery.html` into the message body and save.
+It uses the same Vercel logo and branded layout, with Supabase's
+`{{ .ConfirmationURL }}` placeholder for the password-reset link.
+
 Add these **Redirect URLs** for Google Sign-In (same screen):
 
 | Redirect URL |
