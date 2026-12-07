@@ -153,13 +153,13 @@
       }
 
       .auth-password-checklist__item.is-met {
-        color: #8a6500;
+        color: #00296b;
       }
 
       .auth-password-checklist__item.is-met::before {
-        border-color: var(--amber-dark);
-        background: var(--amber);
-        color: var(--forest-dark);
+        border-color: #fdc500;
+        background: #ffd500;
+        color: #00296b;
         content: "✓";
         font-size: 0.65rem;
         font-weight: 700;
@@ -763,9 +763,9 @@
               <div class="auth-alert auth-alert--success" style="margin-bottom:1rem;">
                 <strong>Check your email!</strong><br>
                 We've sent a verification link to <strong>${document.getElementById("register-email")?.value}</strong>.<br>
-                Please click the link in the email to verify your account, then you can login.<br>
+                Verify your email within 5 minutes to keep your registration. Unverified registrations are automatically removed, and you can register again.<br>
                 <small style="display:block;margin-top:0.5rem;color:#666;">
-                  Didn't receive it? Check your spam/junk folder.
+                  Didn't receive it? Check your spam/junk folder. The registration expires after 5 minutes.
                 </small>
               </div>
             `;

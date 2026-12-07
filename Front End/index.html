@@ -5799,6 +5799,27 @@
       })();
     </script>
     <script src="js/utils/auth.js"></script>
+    <script src="js/utils/admin-auth.js"></script>
+    <script>
+      (async function redirectAdminToConsole() {
+        try {
+          const session =
+            typeof MatiAuth !== "undefined" ? MatiAuth.getSession() : null;
+          if (String(session?.role || "").trim().toLowerCase() === "admin") {
+            window.location.replace("admin.html");
+            return;
+          }
+          if (
+            typeof MatiAdminAuth !== "undefined" &&
+            (await MatiAdminAuth.isAdmin())
+          ) {
+            window.location.replace("admin.html");
+          }
+        } catch (error) {
+          console.error("Could not check admin homepage access.", error);
+        }
+      })();
+    </script>
     <script src="js/utils/heritage/heritage-points.js"></script>
     <script src="js/utils/visitor-auth.js?v=20261205-avatar-default"></script>
     <script src="js/utils/auth-logout.js"></script>

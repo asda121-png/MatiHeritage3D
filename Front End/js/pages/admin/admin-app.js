@@ -8357,8 +8357,7 @@ let reportLeaderboardChart = null;
     ["#admin-logout", "#admin-logout-legacy"].forEach((selector) => {
       $(selector)?.addEventListener("click", (event) => {
         event.preventDefault();
-        const trigger = event.currentTarget;
-        startLogout(trigger);
+        startLogout(event.currentTarget);
       });
     });
 
