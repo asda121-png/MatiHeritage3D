@@ -83,9 +83,20 @@ const MatiGameAuthGate = (() => {
         transition: opacity 0.3s ease, transform 0.3s ease;
       }
 
+      .game-auth-gate .game-auth-gate__dialog.auth-portal-card {
+        display: block;
+        width: min(100%, 35rem);
+        max-width: 35rem;
+        animation: none;
+        transform: translateY(10px);
+      }
+
+      .game-auth-gate.is-open .game-auth-gate__dialog.auth-portal-card {
+        transform: translateY(0);
+      }
+
       .game-auth-gate.is-open .game-auth-gate__dialog {
         opacity: 1;
-        transform: translateY(0);
       }
 
       .game-auth-gate__dialog .auth-portal-form {
@@ -129,10 +140,11 @@ const MatiGameAuthGate = (() => {
       .game-auth-gate__dialog .auth-portal-header__welcome {
         margin: 0 0 0.75rem;
         font-family: "Cormorant Garamond", Georgia, serif;
-        font-size: clamp(2.5rem, 7vw, 3.25rem);
+        font-size: clamp(2rem, 5vw, 3rem);
         font-weight: 700;
         letter-spacing: -0.02em;
-        line-height: 1;
+        line-height: 1.05;
+        white-space: normal;
         color: var(--portal-navy);
       }
 
