@@ -28,18 +28,18 @@ const MatiGameAuthGate = (() => {
       document.head.appendChild(fonts);
     }
 
-    if (!document.getElementById(AUTH_CSS_ID)) {
+    if (!document.querySelector('link[href="css/heritage-palette.css"]')) {
       const palette = document.createElement("link");
       palette.rel = "stylesheet";
-      palette.href = "heritage-palette.css";
+      palette.href = "css/heritage-palette.css";
       document.head.appendChild(palette);
     }
 
-    if (!document.querySelector('link[href="auth.css"]')) {
+    if (!document.getElementById(AUTH_CSS_ID)) {
       const auth = document.createElement("link");
       auth.id = AUTH_CSS_ID;
       auth.rel = "stylesheet";
-      auth.href = "auth.css";
+      auth.href = "css/auth.css";
       document.head.appendChild(auth);
     }
   }
