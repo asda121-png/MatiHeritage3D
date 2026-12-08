@@ -55,6 +55,7 @@ const MatiAuth = (() => {
   function setSession(user, remember = true) {
     const session = {
       username: user.username,
+      displayName: user.displayName,
       email: user.email,
       avatarUrl: user.avatarUrl,
       role: user.role || null,
@@ -387,6 +388,97 @@ const MatiAuth = (() => {
     return updateProfileLocal(payload);
   }
 
+  async function updateDisplayName(displayName) {
+    const cleanDisplay = String(displayName || "").trim();
+    if (!cleanDisplay) {
+      return { ok: false, message: "Please enter a name." };
+    }
+    if (cleanDisplay.length > 48) {
+      return { ok: false, message: "Name must be 48 characters or fewer." };
+    }
+
+    if (usesSupabaseAuth()) {
+      const result = await MatiSupabaseAuth.updateDisplayName(cleanDisplay);
+      if (!result) {
+        return { ok: false, message: "Could not update your name." };
+      }
+      if (result.ok && result.user) {
+        updateSession({ displayName: result.user.displayName });
+      }
+      return result;
+    }
+
+    const session = getSession();
+    if (!session) {
+      return {
+        ok: false,
+        message: "You must be signed in to update your name.",
+      };
+    }
+
+    const users = readUsers();
+    const user = users.find((entry) => entry.username === session.username);
+    if (!user) {
+      return { ok: false, message: "Could not find your account profile." };
+    }
+
+    user.displayName = cleanDisplay;
+    writeUsers(users);
+    updateSession({ displayName: cleanDisplay });
+
+    return {
+      ok: true,
+      user: {
+        username: session.username,
+        displayName: cleanDisplay,
+        email: session.email,
+      },
+    };
+  }
+
+  async function updateAvatar(file) {
+    const session = getSession();
+    if (!session) {
+      return {
+        ok: false,
+        message: "You must be signed in to update your profile picture.",
+      };
+    }
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      return { ok: false, message: "Please select an image file." };
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      return { ok: false, message: "Image must be less than 2 MB." };
+    }
+
+    if (usesSupabaseAuth()) {
+      const result = await MatiSupabaseAuth.updateAvatar(file);
+      if (result?.ok && result.user?.avatarUrl) {
+        updateSession({ avatarUrl: result.user.avatarUrl });
+      }
+      return result || { ok: false, message: "Could not update your picture." };
+    }
+
+    const avatarUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read the image file."));
+      reader.readAsDataURL(file);
+    });
+
+    const users = readUsers();
+    const user = users.find((entry) => entry.username === session.username);
+    if (!user) {
+      return { ok: false, message: "Could not find your account profile." };
+    }
+
+    user.avatarUrl = avatarUrl;
+    writeUsers(users);
+    updateSession({ avatarUrl });
+
+    return { ok: true, user: { avatarUrl } };
+  }
+
   async function updateProfileLocal({ username, displayName }) {
     const session = getSession();
     if (!session) {
@@ -500,6 +592,8 @@ const MatiAuth = (() => {
     usesSupabaseAuth,
     checkRegistrationAvailability: checkRegistrationAvailabilityAsync,
     checkUsernameAvailability,
+    updateDisplayName,
+    updateAvatar,
     updateProfile,
     updatePasswordWithCurrent,
     updateSession,

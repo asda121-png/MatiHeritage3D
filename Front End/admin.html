@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/admin.css?v=5" />
+    <link rel="stylesheet" href="css/admin.css?v=6" />
     <link rel="stylesheet" href="css/gallery-page.css" />
     <link rel="stylesheet" href="css/heritage-map-markers.css" />
     <link rel="stylesheet" href="css/heritage-palette.css" />
@@ -1399,7 +1399,6 @@
             <div class="admin-settings-page">
               <div class="admin-settings__header">
                 <div>
-                  <p class="admin-settings__eyebrow">Workspace</p>
                   <h1 class="admin-settings__title">Settings</h1>
                   <p class="admin-settings__lead">
                     Review administrator access and system connection details.
@@ -1414,11 +1413,58 @@
                 >
                   <div class="admin-settings-card__heading">
                     <div class="admin-settings-card__icon" aria-hidden="true">
-                      ◉
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                      >
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path
+                          stroke-linecap="round"
+                          d="M5 20a7 7 0 0 1 14 0"
+                        />
+                      </svg>
                     </div>
                     <div>
                       <h2 id="admin-account-heading">Account</h2>
-                      <p>Your current administrator session.</p>
+                      <p>Manage your administrator profile.</p>
+                    </div>
+                  </div>
+                  <div class="admin-settings__picture">
+                    <button
+                      type="button"
+                      id="admin-profile-view-button"
+                      class="admin-settings__avatar-view"
+                      aria-label="View profile"
+                    >
+                      <span
+                        class="admin-profile__avatar admin-settings__avatar"
+                      >
+                        <img
+                          id="admin-settings-avatar"
+                          data-admin-profile-image
+                          alt=""
+                          hidden
+                        />
+                        <span data-admin-profile-avatar-fallback>M</span>
+                      </span>
+                    </button>
+                    <div class="admin-settings__picture-copy">
+                      <strong>Profile picture</strong>
+                      <p>Images up to 2 MB. Choose a photo to upload it.</p>
+                      <input
+                        id="admin-profile-avatar-upload"
+                        class="admin-settings__file-input"
+                        type="file"
+                        accept="image/*"
+                      />
+                      <label
+                        for="admin-profile-avatar-upload"
+                        class="admin-btn admin-btn--ghost"
+                      >
+                        Change photo
+                      </label>
                     </div>
                   </div>
                   <dl class="admin-settings__details">
@@ -1427,7 +1473,7 @@
                       <dd id="admin-settings-name">Administrator</dd>
                     </div>
                     <div>
-                      <dt>Email</dt>
+                      <dt>Email Address</dt>
                       <dd id="admin-settings-email">Not available</dd>
                     </div>
                     <div>
@@ -1435,6 +1481,67 @@
                       <dd id="admin-settings-role">Administrator</dd>
                     </div>
                   </dl>
+                  <form
+                    id="admin-profile-edit-form"
+                    class="admin-settings__edit-form"
+                    hidden
+                  >
+                    <div class="admin-field">
+                      <label class="admin-label" for="admin-profile-display-name">
+                        Name
+                      </label>
+                      <input
+                        id="admin-profile-display-name"
+                        class="admin-input"
+                        type="text"
+                        maxlength="48"
+                        autocomplete="name"
+                        placeholder="Enter your full name"
+                        required
+                      />
+                    </div>
+                    <div class="admin-settings__edit-actions">
+                      <button
+                        type="button"
+                        id="admin-profile-cancel"
+                        class="admin-btn admin-btn--ghost"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        id="admin-profile-save"
+                        class="admin-btn admin-btn--primary"
+                      >
+                        Update Profile
+                      </button>
+                    </div>
+                  </form>
+                  <div
+                    class="admin-settings__actions"
+                    id="admin-profile-edit-actions"
+                  >
+                    <button
+                      type="button"
+                      id="admin-profile-edit"
+                      class="admin-btn admin-btn--primary"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"
+                        />
+                      </svg>
+                      Edit Profile
+                    </button>
+                  </div>
                 </section>
               </div>
             </div>
@@ -1444,6 +1551,32 @@
     </div>
 
     <div id="admin-toast" class="admin-toast" hidden role="status"></div>
+    <dialog
+      id="admin-profile-view-dialog"
+      class="admin-profile-picture-dialog"
+      aria-labelledby="admin-profile-view-name"
+    >
+      <button
+        type="button"
+        id="admin-profile-view-close"
+        class="admin-profile-picture-dialog__close"
+        aria-label="Close profile view"
+      >
+        &times;
+      </button>
+      <img
+        id="admin-profile-view-avatar"
+        class="admin-profile-picture-dialog__image"
+        alt="Administrator profile picture"
+        hidden
+      />
+      <div
+        id="admin-profile-view-placeholder"
+        class="admin-profile-picture-dialog__placeholder"
+        hidden
+      ></div>
+      <h2 id="admin-profile-view-name"></h2>
+    </dialog>
 
     <div
       id="admin-confirm-modal"
@@ -1959,6 +2092,7 @@
                     class="admin-input"
                     list="site-classification-list"
                     placeholder="Enter site category"
+                    autocomplete="off"
                   />
                   <datalist id="site-classification-list"></datalist>
                 </div>
@@ -2057,16 +2191,6 @@
                     class="admin-coordinate-preview"
                     aria-live="polite"
                   ></p>
-                </div>
-                <div
-                  class="admin-field admin-field--span-2"
-                  id="site-coordinates-na"
-                  hidden
-                >
-                  <span class="admin-label">Coordinates</span>
-                  <p class="admin-readonly-value">
-                    Not applicable for intangible cultural heritage
-                  </p>
                 </div>
                 <div class="admin-field">
                   <label class="admin-label" for="site-province">Province</label>
@@ -2827,7 +2951,7 @@
     <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
     <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
     <script src="js/utils/media-chronology.js"></script>
-    <script src="_backend/supabase-auth.js?v=20261205-avatar-default"></script>
+    <script src="_backend/supabase-auth.js?v=20261208-profile-picture"></script>
     <script src="js/utils/heritage/heritage-realtime.js"></script>
     <script src="assets/data/mati-city-boundary.js"></script>
     <script src="assets/data/mati-barangays.js"></script>
@@ -2836,7 +2960,7 @@
     <!-- <script src="js/pages/admin/admin-built-media.js"></script> -->
     <script src="js/pages/admin/admin-heritage-scope.js"></script>
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
-    <script src="js/utils/auth.js"></script>
+    <script src="js/utils/auth.js?v=20261208-profile-picture"></script>
     <script src="js/utils/heritage/heritage-points.js"></script>
     <script src="js/utils/admin-auth.js"></script>
     <script src="js/pages/admin/admin-store.js"></script>
@@ -2846,6 +2970,6 @@
     <script src="js/pages/admin/admin-map.js"></script>
     <script src="js/pages/gallery-app.js"></script>
     <script src="js/pages/gallery-showcase.js"></script>
-    <script src="js/pages/admin/admin-app.js"></script>
+    <script src="js/pages/admin/admin-app.js?v=20261208-admin-profile-picture"></script>
   </body>
 </html>

@@ -477,6 +477,132 @@ const MatiSupabaseAuth = (() => {
     return data?.user?.id || null;
   }
 
+  async function updateDisplayName(displayName) {
+    if (!enabled()) {
+      return {
+        ok: false,
+        message: "Profile updates require Supabase Auth.",
+      };
+    }
+
+    const cleanDisplay = String(displayName || "").trim();
+    if (!cleanDisplay) {
+      return { ok: false, message: "Please enter a name." };
+    }
+    if (cleanDisplay.length > 48) {
+      return { ok: false, message: "Name must be 48 characters or fewer." };
+    }
+
+    const sb = client();
+    if (!sb) {
+      return { ok: false, message: "Could not connect to Supabase." };
+    }
+
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return { ok: false, message: "You must be signed in to update your name." };
+    }
+
+    const { data, error } = await sb
+      .from("profiles")
+      .update({ display_name: cleanDisplay })
+      .eq("id", userId)
+      .select("username, display_name, email")
+      .maybeSingle();
+
+    if (error) {
+      return {
+        ok: false,
+        message: String(error.message || "Could not update your name."),
+      };
+    }
+    if (!data) {
+      return { ok: false, message: "Could not update your name." };
+    }
+
+    return {
+      ok: true,
+      user: {
+        username: data.username,
+        displayName: data.display_name,
+        email: data.email,
+      },
+    };
+  }
+
+  async function updateAvatar(file) {
+    if (!enabled()) {
+      return {
+        ok: false,
+        message: "Profile picture uploads require Supabase Auth.",
+      };
+    }
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      return { ok: false, message: "Please select an image file." };
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      return { ok: false, message: "Image must be less than 2 MB." };
+    }
+
+    const sb = client();
+    if (!sb) {
+      return { ok: false, message: "Could not connect to storage." };
+    }
+
+    const userId = await getCurrentUserId();
+    if (!userId) {
+      return {
+        ok: false,
+        message: "You must be signed in to update your profile picture.",
+      };
+    }
+
+    const extension =
+      String(file.name || "")
+        .split(".")
+        .pop()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "") || "img";
+    const filePath = `${userId}-${Date.now()}.${extension}`;
+    const { error: uploadError } = await sb.storage
+      .from("avatars")
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) {
+      return {
+        ok: false,
+        message: String(uploadError.message || "Could not upload the image."),
+      };
+    }
+
+    const { data: urlData } = sb.storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+    const avatarUrl = urlData?.publicUrl;
+    if (!avatarUrl) {
+      return { ok: false, message: "Could not retrieve the uploaded image." };
+    }
+
+    const { data, error } = await sb
+      .from("profiles")
+      .update({ avatar_url: avatarUrl })
+      .eq("id", userId)
+      .select("avatar_url")
+      .maybeSingle();
+
+    if (error) {
+      return {
+        ok: false,
+        message: String(error.message || "Could not update your profile picture."),
+      };
+    }
+    if (!data) {
+      return { ok: false, message: "Could not update your profile picture." };
+    }
+
+    return { ok: true, user: { avatarUrl: data.avatar_url } };
+  }
+
   async function updateProfile({ username, displayName }) {
     if (!enabled()) {
       return {
@@ -920,6 +1046,8 @@ const MatiSupabaseAuth = (() => {
     isLoggedIn,
     checkRegistrationAvailability,
     checkUsernameAvailability,
+    updateDisplayName,
+    updateAvatar,
     updateProfile,
     getCurrentUserId,
     requestPasswordReset,

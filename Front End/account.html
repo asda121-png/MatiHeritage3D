@@ -1024,9 +1024,9 @@
     <script src="_backend/supabase-config.js"></script>
     <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
     <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
-    <script src="_backend/supabase-auth.js?v=20261205-avatar-default"></script>
+    <script src="_backend/supabase-auth.js?v=20261208-profile-picture"></script>
     <script src="js/utils/auth-ui.js"></script>
-    <script src="js/utils/auth.js"></script>
+    <script src="js/utils/auth.js?v=20261208-profile-picture"></script>
     <script src="js/utils/heritage/heritage-points.js"></script>
     <script src="js/utils/visitor-auth.js?v=20261208-admin-guest"></script>
     <script src="js/games/game-auth-gate.js"></script>
@@ -1612,121 +1612,33 @@
             const file = event.target.files[0];
             if (!file) return;
 
-            // Validate file type
-            if (!file.type.startsWith("image/")) {
-              showProfileAlert("Please select an image file.");
-              return;
-            }
-
-            // Validate file size (max 2MB)
-            if (file.size > 2 * 1024 * 1024) {
-              showProfileAlert("Image must be less than 2MB.");
-              return;
-            }
-
-            // Disable upload during processing
             avatarUpload.disabled = true;
             showProfileAlert("Uploading avatar...", "success");
 
             try {
-              if (MatiAuth.usesSupabaseAuth()) {
-                // Upload to Supabase storage
-                const sb = MatiSupabase?.getClient?.();
-                if (!sb) {
-                  throw new Error("Could not connect to storage.");
-                }
-
-                const fileExt = file.name.split(".").pop();
-                const fileName = `${session.username}-${Date.now()}.${fileExt}`;
-                const filePath = `${fileName}`;
-
-                const { data: uploadData, error: uploadError } =
-                  await sb.storage.from("avatars").upload(filePath, file, {
-                    upsert: true,
-                  });
-
-                if (uploadError) {
-                  throw uploadError;
-                }
-
-                // Get public URL
-                const { data: urlData } = sb.storage
-                  .from("avatars")
-                  .getPublicUrl(filePath);
-
-                const avatarUrl = urlData.publicUrl;
-
-                // Update profile with new avatar URL
-                const { error: updateError } = await sb
-                  .from("profiles")
-                  .update({ avatar_url: avatarUrl })
-                  .eq("id", (await sb.auth.getUser()).data.user.id);
-
-                if (updateError) {
-                  throw updateError;
-                }
-
-                // Update local session
-                MatiAuth.updateSession({ avatarUrl });
-
-                // Update avatar display
-                if (avatar) {
-                  avatar.src = avatarUrl;
-                }
-
-                // Update header avatar immediately
-                const headerAvatar = document.querySelector(".site-profile__avatar");
-                if (headerAvatar) {
-                  headerAvatar.src = avatarUrl;
-                  headerAvatar.dataset.avatarUrl = avatarUrl;
-                }
-
-                // Also refresh visitor auth to sync other components
-                if (typeof MatiVisitorAuth !== "undefined") {
-                  void MatiVisitorAuth.refresh();
-                }
-
-                showProfileAlert("Avatar updated successfully!", "success");
-              } else {
-                // Local storage fallback
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                  const avatarUrl = e.target.result;
-
-                  // Update local user data
-                  const users = MatiAuth.readUsers();
-                  const userIndex = users.findIndex(
-                    (u) => u.username === session.username,
-                  );
-                  if (userIndex >= 0) {
-                    users[userIndex].avatarUrl = avatarUrl;
-                    MatiAuth.writeUsers(users);
-                  }
-
-                  // Update local session
-                  MatiAuth.updateSession({ avatarUrl });
-
-                  // Update avatar display
-                  if (avatar) {
-                    avatar.src = avatarUrl;
-                  }
-
-                  // Update header avatar immediately
-                  const headerAvatar = document.querySelector(".site-profile__avatar");
-                  if (headerAvatar) {
-                    headerAvatar.src = avatarUrl;
-                    headerAvatar.dataset.avatarUrl = avatarUrl;
-                  }
-
-                  // Also refresh visitor auth to sync other components
-                  if (typeof MatiVisitorAuth !== "undefined") {
-                    void MatiVisitorAuth.refresh();
-                  }
-
-                  showProfileAlert("Avatar updated successfully!", "success");
-                };
-                reader.readAsDataURL(file);
+              const result = await MatiAuth.updateAvatar(file);
+              if (!result?.ok || !result.user?.avatarUrl) {
+                throw new Error(
+                  result?.message || "Failed to update your profile picture.",
+                );
               }
+
+              const avatarUrl = result.user.avatarUrl;
+              if (avatar) avatar.src = avatarUrl;
+
+              const headerAvatar = document.querySelector(
+                ".site-profile__avatar",
+              );
+              if (headerAvatar) {
+                headerAvatar.src = avatarUrl;
+                headerAvatar.dataset.avatarUrl = avatarUrl;
+              }
+
+              if (typeof MatiVisitorAuth !== "undefined") {
+                void MatiVisitorAuth.refresh();
+              }
+
+              showProfileAlert("Avatar updated successfully!", "success");
             } catch (error) {
               console.error("Avatar upload error:", error);
               showProfileAlert(

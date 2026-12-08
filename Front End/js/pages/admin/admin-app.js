@@ -49,6 +49,20 @@ let mediaFormSnapshot = null;
     link: "Link",
     model3d: "3D model",
   };
+  const SITE_CLASSIFICATION_OPTIONS = {
+    built: [
+      "Ancestral House",
+      "Government Structure",
+      "Government Structure/Capitol Building",
+      "Graveyard",
+      "Monument",
+      "Museum",
+      "Schools and Educational Complexes",
+      "Sites/Park",
+    ],
+    intangible: ["Festive Events/Festival", "Song Composition"],
+    natural: ["Bodies of Water", "Land formation", "Tree"],
+  };
   const CITYWIDE_BARANGAY = "All Barangays, City of Mati";
 
   const DYNAMIC_STYLES = {
@@ -816,17 +830,7 @@ let mediaFormSnapshot = null;
     const input = $("#site-category-select");
     const list = $("#site-classification-list");
     if (!input || !list) return;
-    const types = [
-      ...new Set(
-        MatiAdminStore.getSitesByCategory(cat)
-          .map((site) => site.heritageCategory)
-          .filter(Boolean),
-      ),
-    ].sort((a, b) => a.localeCompare(b));
-    const current = input.value.trim();
-    if (current && !types.includes(current)) {
-      types.push(current);
-    }
+    const types = SITE_CLASSIFICATION_OPTIONS[cat] || [];
     list.innerHTML = types
       .map((type) => `<option value="${escapeAttr(type)}"></option>`)
       .join("");
@@ -908,7 +912,6 @@ let mediaFormSnapshot = null;
     const coordinatesRequired = cat !== "intangible";
     const longitudeField = $("#site-lng-field");
     const latitudeField = $("#site-lat-field");
-    const coordinatesNotApplicable = $("#site-coordinates-na");
 
     if (builtWrap) builtWrap.hidden = true;
     if (selectWrap) selectWrap.hidden = false;
@@ -918,8 +921,6 @@ let mediaFormSnapshot = null;
     if (ownershipField) ownershipField.hidden = false;
     if (longitudeField) longitudeField.hidden = !coordinatesRequired;
     if (latitudeField) latitudeField.hidden = !coordinatesRequired;
-    if (coordinatesNotApplicable)
-      coordinatesNotApplicable.hidden = coordinatesRequired;
     [
       ["#site-name", "#site-name-label", true],
       ["#site-heritage-type", 'label[for="site-heritage-type"]', true],
@@ -3176,14 +3177,134 @@ let mediaFormSnapshot = null;
     const email = $("#admin-settings-email");
     const role = $("#admin-settings-role");
 
-    if (name) name.textContent = session.username || "Administrator";
+    if (name) {
+      name.textContent =
+        session.displayName || session.username || "Administrator";
+    }
     if (email) email.textContent = session.email || "Not available";
-    if (role) role.textContent = session.role || "Administrator";
+    if (role) {
+      const currentRole = String(session.role || "admin");
+      const normalizedRole = currentRole.toLowerCase();
+      role.textContent =
+        normalizedRole === "admin" || normalizedRole === "administrator"
+          ? "Administrator"
+          : currentRole;
+    }
     syncAdminProfile(session);
   }
 
+  function openAdminProfileEditor() {
+    const form = $("#admin-profile-edit-form");
+    const input = $("#admin-profile-display-name");
+    const actions = $("#admin-profile-edit-actions");
+    if (!form || !input || !actions) return;
+
+    const session =
+      typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() || {} : {};
+    input.value = session.displayName || session.username || "";
+    form.hidden = false;
+    actions.hidden = true;
+    input.focus();
+  }
+
+  function closeAdminProfileEditor() {
+    const form = $("#admin-profile-edit-form");
+    const input = $("#admin-profile-display-name");
+    const actions = $("#admin-profile-edit-actions");
+    if (form) form.hidden = true;
+    if (input) input.value = "";
+    if (actions) actions.hidden = false;
+  }
+
+  function openAdminProfileView() {
+    const dialog = $("#admin-profile-view-dialog");
+    const preview = $("#admin-profile-view-avatar");
+    const placeholder = $("#admin-profile-view-placeholder");
+    const profileImage = $("#admin-settings-avatar");
+    const nameElement = $("#admin-profile-view-name");
+    if (
+      !dialog ||
+      !preview ||
+      !placeholder ||
+      !profileImage ||
+      !nameElement
+    ) {
+      return;
+    }
+    if (typeof dialog.showModal !== "function") {
+      showToast("Profile view is not supported in this browser.");
+      return;
+    }
+
+    const session =
+      typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() || {} : {};
+    const name = session.displayName || session.username || "Administrator";
+    nameElement.textContent = name;
+
+    const imageUrl = profileImage.currentSrc || profileImage.src;
+    if (!profileImage.hidden && imageUrl) {
+      preview.src = imageUrl;
+      preview.alt = `${name}'s profile picture`;
+      preview.hidden = false;
+      placeholder.hidden = true;
+    } else {
+      const initials = profileImage.parentElement.querySelector(
+        "[data-admin-profile-avatar-fallback]",
+      );
+      placeholder.textContent = initials?.textContent || "M";
+      preview.hidden = true;
+      placeholder.hidden = false;
+    }
+
+    dialog.showModal();
+  }
+
+  async function saveAdminProfile(event) {
+    event.preventDefault();
+    const input = $("#admin-profile-display-name");
+    const saveButton = $("#admin-profile-save");
+    if (!input || !saveButton) return;
+
+    const displayName = input.value.trim();
+    if (!displayName) {
+      input.setCustomValidity("Enter a name.");
+      input.reportValidity();
+      input.setCustomValidity("");
+      return;
+    }
+
+    if (
+      typeof MatiAuth === "undefined" ||
+      typeof MatiAuth.updateDisplayName !== "function"
+    ) {
+      showToast("Profile updates are not available.");
+      return;
+    }
+
+    saveButton.disabled = true;
+    try {
+      const result = await MatiAuth.updateDisplayName(displayName);
+      if (!result?.ok) {
+        showToast(result?.message || "Could not update administrator name.");
+        return;
+      }
+
+      syncSettings();
+      closeAdminProfileEditor();
+      showToast("Administrator name updated.");
+    } catch (error) {
+      console.error("Could not update administrator name.", error);
+      showToast(
+        error?.message || "Could not update administrator name.",
+      );
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
   function syncAdminProfile(session = {}) {
-    const name = session.username || session.email || "matiadmin";
+    const name =
+      session.displayName || session.username || session.email || "matiadmin";
     const emailEl = $("[data-admin-profile-email]");
     $$("[data-admin-profile-name]").forEach((nameEl) => {
       nameEl.textContent = name;
@@ -3209,6 +3330,7 @@ let mediaFormSnapshot = null;
         "[data-admin-profile-avatar-fallback]",
       );
       const avatarUrl =
+        session.avatarUrl ||
         "assets/logos/City of Mati Tourism and Promotions Office.png";
       const showFallback = () => {
         image.hidden = true;
@@ -4120,6 +4242,14 @@ let mediaFormSnapshot = null;
     }
 
     if (!allSites.length) {
+      if (query || (isNatural && barangay !== "all")) {
+        const resultLabel = isIntangible ? "heritage entries" : "heritage sites";
+        const filterLabel = query ? "your search" : "the selected barangay";
+        tbody.innerHTML = `
+          <tr><td colspan="6" class="admin-built__empty">No ${resultLabel} match ${filterLabel}.</td></tr>`;
+        return;
+      }
+
       const emptyLabel = isIntangible ? "heritage entries" : "sites";
       tbody.innerHTML = `
         <tr><td colspan="6" class="admin-built__empty">No ${emptyLabel} in this category yet. <button type="button" class="admin-btn admin-btn--primary" data-admin-add-site-category="${escapeAttr(currentCategory)}">Add ${escapeHtml(categoryLabel)}</button></td></tr>`;
@@ -5684,10 +5814,7 @@ let mediaFormSnapshot = null;
               : "";
       $("#site-ownership").value = "";
       $("#site-location").value = "";
-      $("#site-category-select").value =
-        currentCategory === "intangible"
-          ? ""
-          : $("#site-category-select").value || "";
+      $("#site-category-select").value = "";
       $("#site-lat").value = "";
       $("#site-lng").value = "";
       $("#site-desc").value = "";
@@ -5986,7 +6113,8 @@ let mediaFormSnapshot = null;
       MatiAdminStore.isDraftSiteId($("#site-id").value.trim());
 
     // Show update modal
-    const progressTitle = isNewSite ? "Adding site…" : "Updating site…";
+    const itemLabel = category === "intangible" ? "heritage" : "site";
+    const progressTitle = `${isNewSite ? "Adding" : "Updating"} ${itemLabel}…`;
     showUpdateModal(progressTitle);
 
     try {
@@ -6030,9 +6158,14 @@ let mediaFormSnapshot = null;
         showUpdateModal("SUCCESS");
 
         // Show success toast based on action
-        const successMessage = isNewSite
-          ? "Heritage site added successfully."
-          : "Heritage site updated successfully.";
+        const successMessage =
+          category === "intangible"
+            ? isNewSite
+              ? "Heritage added successfully."
+              : "Heritage updated successfully."
+            : isNewSite
+              ? "Heritage site added successfully."
+              : "Heritage site updated successfully.";
         showToast(successMessage);
 
         // Keep the editor open on the current tab; just refresh the
@@ -8487,6 +8620,61 @@ let reportLeaderboardChart = null;
   function bindEvents() {
     syncAdminProfile(
       typeof MatiAuth !== "undefined" ? MatiAuth.getSession?.() || {} : {},
+    );
+
+    $("#admin-profile-edit")?.addEventListener(
+      "click",
+      openAdminProfileEditor,
+    );
+    $("#admin-profile-cancel")?.addEventListener(
+      "click",
+      closeAdminProfileEditor,
+    );
+    $("#admin-profile-edit-form")?.addEventListener(
+      "submit",
+      saveAdminProfile,
+    );
+    $("#admin-profile-view-button")?.addEventListener(
+      "click",
+      openAdminProfileView,
+    );
+    $("#admin-profile-view-close")?.addEventListener("click", () => {
+      $("#admin-profile-view-dialog")?.close();
+    });
+    $("#admin-profile-view-dialog")?.addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+    $("#admin-profile-view-dialog")?.addEventListener("close", () => {
+      const preview = $("#admin-profile-view-avatar");
+      if (preview) preview.removeAttribute("src");
+    });
+    $("#admin-profile-avatar-upload")?.addEventListener(
+      "change",
+      async (event) => {
+        const input = event.currentTarget;
+        const file = input.files?.[0];
+        if (!file) return;
+
+        input.disabled = true;
+        showToast("Uploading profile picture...");
+        try {
+          const result = await MatiAuth.updateAvatar(file);
+          if (!result?.ok || !result.user?.avatarUrl) {
+            throw new Error(
+              result?.message || "Could not update your profile picture.",
+            );
+          }
+
+          syncSettings();
+          showToast("Profile picture updated.");
+        } catch (error) {
+          console.error("Could not update administrator profile picture.", error);
+          showToast(error?.message || "Could not update your profile picture.");
+        } finally {
+          input.disabled = false;
+          input.value = "";
+        }
+      },
     );
 
     ["#admin-logout", "#admin-logout-legacy"].forEach((selector) => {
