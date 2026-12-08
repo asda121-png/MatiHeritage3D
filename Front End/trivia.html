@@ -2538,7 +2538,7 @@
                 id="timer-display"
                 class="timer-ring__value"
                 aria-live="polite"
-                >12</span
+                >20</span
               >
               <svg class="game-hidden" viewBox="0 0 100 100" aria-hidden="true">
                 <circle class="timer-ring__track" cx="50" cy="50" r="45" />
@@ -2554,7 +2554,7 @@
 
             <div class="hud-stat">
               <span class="hud-stat__label">Question</span>
-              <span id="question-badge" class="hud-stat__value">1/8</span>
+              <span id="question-badge" class="hud-stat__value">1/5</span>
             </div>
           </div>
 
@@ -2730,7 +2730,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="_backend/supabase-config.js"></script>
     <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
-    <script src="js/utils/visitor-auth.js?v=20261205-avatar-default"></script>
+    <script src="js/utils/visitor-auth.js?v=20261208-admin-guest"></script>
     <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
     <script src="js/utils/heritage/heritage-realtime.js"></script>
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
@@ -2795,7 +2795,8 @@
 
       const TIMER_CIRC = 283;
 
-      let difficulty = "medium";
+      let difficulty =
+        document.querySelector(".diff-btn.is-active")?.dataset.level || "easy";
       let currentQuestion = 0;
       let score = 0;
       let gameActive = false;
@@ -2804,8 +2805,8 @@
       let timerDeadline = null;
       let timerVisibilityHandler = null;
       let questionAdvanceTimeout = null;
-      let timeLeft = 15;
-      let maxTime = 15;
+      let timeLeft = diffSettings[difficulty].time;
+      let maxTime = timeLeft;
 
       const bgMusic = document.getElementById("bg-music");
 
@@ -3128,6 +3129,7 @@
           setDifficulty(btn.dataset.level);
         });
       });
+      setDifficulty(difficulty);
 
       function spawnConfetti() {
         const colors = ["#d4af37", "#b8922a", "#5c1820", "#0c1a3d", "#f0e6c8"];

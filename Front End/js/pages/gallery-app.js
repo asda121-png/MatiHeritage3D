@@ -1359,7 +1359,10 @@
     };
 
     push("Heritage type", site.categoryLabel || site.category || "");
-    push("Site category", site.heritageCategory || "");
+    push(
+      site.category === "intangible" ? "Heritage category" : "Site category",
+      site.heritageCategory || "",
+    );
     const ownership = String(site.ownership || "").trim();
     const noOwnershipValues = ["", "na", "n/a", "not applicable"];
     push(

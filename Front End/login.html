@@ -509,13 +509,9 @@
             return;
           }
 
-          const sessionRole = String(MatiAuth.getSession()?.role || "")
-            .trim()
-            .toLowerCase();
           if (
-            sessionRole === "admin" ||
-            (typeof MatiAdminAuth !== "undefined" &&
-              (await MatiAdminAuth.isAdmin()))
+            typeof MatiAdminAuth !== "undefined" &&
+            (await MatiAdminAuth.isAdmin())
           ) {
             window.location.href = "admin.html";
             return;

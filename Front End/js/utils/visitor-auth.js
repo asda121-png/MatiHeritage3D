@@ -38,6 +38,10 @@ const MatiVisitorAuth = (() => {
     }
   }
 
+  function toggleRoleRestrictions(isAdmin) {
+    document.body.classList.toggle("is-admin-account", isAdmin);
+  }
+
   function updateAvatar(session) {
     const avatar = $(".site-profile__avatar");
     if (!avatar || !session?.username) return;
@@ -417,11 +421,16 @@ const MatiVisitorAuth = (() => {
     }
 
     const session = await restoreSession();
-    const loggedIn = Boolean(session);
+    const isAdmin =
+      String(session?.role || "")
+        .trim()
+        .toLowerCase() === "admin";
+    const visitorLoggedIn = Boolean(session && !isAdmin);
 
-    toggleAuthChrome(loggedIn);
+    toggleAuthChrome(visitorLoggedIn);
+    toggleRoleRestrictions(isAdmin);
 
-    if (!loggedIn) {
+    if (!visitorLoggedIn) {
       updatePointsDisplay(0);
       return null;
     }

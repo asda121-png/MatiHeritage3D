@@ -271,11 +271,24 @@ const MatiGameAuthGate = (() => {
     return `${page}?redirect=${target}`;
   }
 
-  async function checkLoggedIn() {
+  async function getCurrentSession() {
     if (typeof MatiAuth?.restoreSession === "function") {
-      await MatiAuth.restoreSession();
+      return MatiAuth.restoreSession();
     }
-    return Boolean(MatiAuth?.isLoggedIn?.());
+    return MatiAuth?.getSession?.() || null;
+  }
+
+  function isAdminSession(session) {
+    return (
+      String(session?.role || "")
+        .trim()
+        .toLowerCase() === "admin"
+    );
+  }
+
+  async function checkLoggedIn() {
+    const session = await getCurrentSession();
+    return Boolean(session && !isAdminSession(session));
   }
 
   function buildModal() {
@@ -385,8 +398,13 @@ const MatiGameAuthGate = (() => {
   }
 
   async function guardPage(options = {}) {
-    const loggedIn = await checkLoggedIn();
-    if (loggedIn) {
+    const session = await getCurrentSession();
+    if (isAdminSession(session)) {
+      window.location.replace("admin.html");
+      return false;
+    }
+
+    if (session) {
       allowed = true;
       close();
       return true;
@@ -415,8 +433,14 @@ const MatiGameAuthGate = (() => {
         const href = link.getAttribute("href");
         if (!href || !isGameHref(link.href || href)) return;
 
-        const loggedIn = await checkLoggedIn();
-        if (loggedIn) return;
+        const session = await getCurrentSession();
+        if (isAdminSession(session)) {
+          event.preventDefault();
+          event.stopPropagation();
+          window.location.href = "admin.html";
+          return;
+        }
+        if (session) return;
 
         event.preventDefault();
         event.stopPropagation();

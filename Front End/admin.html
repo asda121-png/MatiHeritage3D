@@ -751,7 +751,11 @@
                       class="admin-built__count-value"
                       >0</span
                     >
-                    <span class="admin-built__count-label">Heritage sites</span>
+                    <span
+                      id="heritage-other-count-label"
+                      class="admin-built__count-label"
+                      >Heritage sites</span
+                    >
                   </div>
                   <label class="admin-built__search" for="heritage-search-other">
                     <svg
@@ -809,7 +813,7 @@
                     <table class="admin-built__table">
                       <thead>
                         <tr>
-                          <th>Heritage Site Name</th>
+                          <th id="heritage-name-column">Heritage Site Name</th>
                           <th>Location</th>
                           <th>Media</th>
                           <th id="heritage-3d-col">3D Model Status</th>
@@ -1944,7 +1948,10 @@
                   />
                 </div>
                 <div class="admin-field" id="site-category-select-wrap">
-                  <label class="admin-label" for="site-category-select"
+                  <label
+                    class="admin-label"
+                    id="site-category-label"
+                    for="site-category-select"
                     >Site category</label
                   >
                   <input

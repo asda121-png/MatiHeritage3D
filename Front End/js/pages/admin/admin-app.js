@@ -952,6 +952,21 @@ let mediaFormSnapshot = null;
       nameLabel.textContent =
         cat === "natural" ? "Natural heritage name" : "Heritage name";
     }
+    const informationHeading = $("#site-information-heading");
+    if (informationHeading) {
+      informationHeading.textContent =
+        cat === "intangible" ? "Heritage information" : "Site information";
+    }
+    const categoryLabel = $("#site-category-label");
+    if (categoryLabel) {
+      categoryLabel.textContent =
+        cat === "intangible" ? "Heritage category" : "Site category";
+    }
+    const categoryInput = $("#site-category-select");
+    if (categoryInput) {
+      categoryInput.placeholder =
+        cat === "intangible" ? "Enter heritage category" : "Enter site category";
+    }
     const heritageTypeInput = $("#site-heritage-type");
     if (heritageTypeInput) {
       if (cat === "intangible") {
@@ -4068,17 +4083,31 @@ let mediaFormSnapshot = null;
 
     const categoryLabel = MatiAdminStore.categoryLabel(currentCategory);
     const count = $("#heritage-other-count");
+    const countLabel = $("#heritage-other-count-label");
+    const nameColumn = $("#heritage-name-column");
     const title = $("#heritage-other-title");
     const summary = $("#heritage-other-summary");
     const addButton = $("#btn-add-other-site");
+    const isIntangible = currentCategory === "intangible";
     if (count) count.textContent = String(MatiAdminStore.getSitesByCategory(currentCategory).length);
+    if (countLabel) {
+      countLabel.textContent = isIntangible
+        ? "Heritage entries"
+        : "Heritage sites";
+    }
+    if (nameColumn) {
+      nameColumn.textContent = isIntangible
+        ? "Heritage Name"
+        : "Heritage Site Name";
+    }
     if (title) title.textContent = categoryLabel;
     if (summary) {
       const mediaLabel =
-        currentCategory === "intangible"
+        isIntangible
           ? "photographs, videos, and audio recordings"
           : "photographs and videos";
-      summary.textContent = `Manage ${categoryLabel.toLowerCase()} sites, ${mediaLabel}.`;
+      const recordLabel = isIntangible ? "entries" : "sites";
+      summary.textContent = `Manage ${categoryLabel.toLowerCase()} ${recordLabel}, ${mediaLabel}.`;
     }
     if (addButton) {
       addButton.dataset.adminAddSiteCategory = currentCategory;
@@ -4091,8 +4120,9 @@ let mediaFormSnapshot = null;
     }
 
     if (!allSites.length) {
+      const emptyLabel = isIntangible ? "heritage entries" : "sites";
       tbody.innerHTML = `
-        <tr><td colspan="6" class="admin-built__empty">No sites in this category yet. <button type="button" class="admin-btn admin-btn--primary" data-admin-add-site-category="${escapeAttr(currentCategory)}">Add ${escapeHtml(categoryLabel)}</button></td></tr>`;
+        <tr><td colspan="6" class="admin-built__empty">No ${emptyLabel} in this category yet. <button type="button" class="admin-btn admin-btn--primary" data-admin-add-site-category="${escapeAttr(currentCategory)}">Add ${escapeHtml(categoryLabel)}</button></td></tr>`;
       return;
     }
 

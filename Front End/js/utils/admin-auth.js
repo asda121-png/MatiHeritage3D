@@ -35,10 +35,7 @@ const MatiAdminAuth = (() => {
   async function isAdmin() {
     await restoreSession();
     if (!MatiAuth?.isLoggedIn?.()) return false;
-    const sessionRole = String(MatiAuth.getSession()?.role || "")
-      .trim()
-      .toLowerCase();
-    return sessionRole === "admin" || (await fetchRole()) === "admin";
+    return (await fetchRole()) === "admin";
   }
 
   async function requireAdmin() {
