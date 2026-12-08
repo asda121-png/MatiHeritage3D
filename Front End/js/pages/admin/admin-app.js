@@ -32,7 +32,9 @@ let mediaFormSnapshot = null;
   let modelFileValidationInProgress = false;
   let modelSubmitInProgress = false;
   let modelReplaceConfirmationInProgress = false;
+  let modelRemovalConfirmationInProgress = false;
   let modelUploadInProgress = false;
+  let modelRemovalInProgress = false;
   let builtHeritagePage = 1;
   const BUILT_HERITAGE_PAGE_SIZE = 10;
   let siteFormSnapshot = null;
@@ -1107,6 +1109,104 @@ let mediaFormSnapshot = null;
     return false;
   }
 
+  async function removeCurrentModel() {
+    if (
+      mediaSaveInProgress ||
+      modelFileValidationInProgress ||
+      modelSubmitInProgress ||
+      modelReplaceConfirmationInProgress ||
+      modelRemovalConfirmationInProgress ||
+      modelUploadInProgress ||
+      modelRemovalInProgress
+    ) {
+      return;
+    }
+
+    const siteId = $("#media-site-id")?.value || editingSiteId;
+    const site = siteId ? MatiAdminStore.getSiteById(siteId) : null;
+    const currentModelSrc = getSiteModelSource(site);
+    if (!site || !currentModelSrc) {
+      showToast("Could not find the current 3D model.");
+      return;
+    }
+
+    const modelMedia = MatiAdminStore.getSiteMedia(siteId).filter(
+      (item) => item.type === "model3d",
+    );
+    modelRemovalConfirmationInProgress = true;
+    updateMediaFormUi();
+    let confirmed = false;
+    try {
+      confirmed = await confirmAction({
+        title: "Remove 3D model?",
+        message: `Remove the current 3D model from ${site.name}? This action cannot be undone.`,
+        confirmLabel: "Remove model",
+      });
+    } catch (error) {
+      console.error("Could not confirm 3D model removal:", error);
+      showToast("Could not confirm the model removal.");
+      return;
+    } finally {
+      modelRemovalConfirmationInProgress = false;
+      updateMediaFormUi();
+    }
+    if (!confirmed) return;
+
+    modelRemovalInProgress = true;
+    updateMediaFormUi();
+    try {
+      const savedSite = await MatiAdminStore.saveSite({
+        ...site,
+        modelSrc: "",
+      });
+      if (!syncOk(savedSite)) {
+        showToast(
+          syncFailedMessage(savedSite, "Could not remove the 3D model."),
+        );
+        return;
+      }
+
+      for (const item of modelMedia) {
+        const deleted = await MatiAdminStore.deleteMedia(item.id);
+        if (deleted < 1) {
+          throw new Error(`Could not remove model media record ${item.id}.`);
+        }
+      }
+
+      let cleanupFailed = false;
+      const modelSources = new Set(
+        [currentModelSrc, ...modelMedia.map((item) => item.src)].filter(Boolean),
+      );
+      for (const modelSrc of modelSources) {
+        try {
+          await removeStoredModelObject(siteId, modelSrc);
+        } catch (error) {
+          cleanupFailed = true;
+          console.error("Could not remove 3D model file:", error);
+        }
+      }
+
+      closeMediaModal();
+      refreshSiteViews(siteId);
+      if ($("#site-modal") && !$("#site-modal").hidden) {
+        syncSiteFormSubmitLabel(siteId);
+      }
+      showToast(
+        cleanupFailed
+          ? "3D model removed, but its file could not be deleted."
+          : "3D model removed successfully.",
+      );
+    } catch (error) {
+      console.error("Could not remove 3D model:", error);
+      showToast("Could not remove the 3D model. Please try again.");
+    } finally {
+      modelRemovalInProgress = false;
+      if ($("#media-modal") && !$("#media-modal").hidden) {
+        updateMediaFormUi();
+      }
+    }
+  }
+
   async function resolveModelViewerSrc(modelPath) {
     if (!modelPath) return "";
     if (
@@ -2178,6 +2278,7 @@ let mediaFormSnapshot = null;
     const currentModelName = $("#media-current-model-name");
     const chooseModelButton = $("#btn-choose-model-file");
     const clearModelFileButton = $("#btn-clear-model-file");
+    const removeCurrentModelButton = $("#btn-remove-current-model");
     const selectedModelPanel = $("#media-selected-model");
     const selectedModelName = $("#media-selected-model-name");
     const selectedModelSize = $("#media-selected-model-size");
@@ -2185,6 +2286,13 @@ let mediaFormSnapshot = null;
     const currentModelSrc =
       activeType === "model3d" ? getSiteModelSource(site) : "";
     const hasCurrentModel = Boolean(currentModelSrc);
+    const modelOperationInProgress =
+      modelFileValidationInProgress ||
+      modelSubmitInProgress ||
+      modelReplaceConfirmationInProgress ||
+      modelRemovalConfirmationInProgress ||
+      modelUploadInProgress ||
+      modelRemovalInProgress;
     const selectedModelFile =
       activeType === "model3d" && modelFileIsValid
         ? fileInput?.files?.[0]
@@ -2510,11 +2618,13 @@ let mediaFormSnapshot = null;
       currentModelName.textContent = modelDisplayName(site, currentModelSrc);
     }
     if (chooseModelButton) {
-      chooseModelButton.disabled =
-        modelFileValidationInProgress ||
-        modelSubmitInProgress ||
-        modelReplaceConfirmationInProgress ||
-        modelUploadInProgress;
+      chooseModelButton.disabled = modelOperationInProgress;
+    }
+    if (removeCurrentModelButton) {
+      removeCurrentModelButton.disabled = modelOperationInProgress;
+      removeCurrentModelButton.textContent = modelRemovalInProgress
+        ? "Removing…"
+        : "Remove model";
     }
     if (selectedModelPanel) {
       selectedModelPanel.hidden = !selectedModelFile;
@@ -2529,25 +2639,13 @@ let mediaFormSnapshot = null;
     }
     if (clearModelFileButton) {
 
-      clearModelFileButton.disabled =
-
-        modelFileValidationInProgress ||
-
-        modelSubmitInProgress ||
-
-        modelReplaceConfirmationInProgress ||
-
-        modelUploadInProgress;
+      clearModelFileButton.disabled = modelOperationInProgress;
 
     }
 
     const modelUrlField = $("#media-model-url");
     if (modelUrlField) {
-      modelUrlField.disabled =
-        modelFileValidationInProgress ||
-        modelSubmitInProgress ||
-        modelReplaceConfirmationInProgress ||
-        modelUploadInProgress;
+      modelUrlField.disabled = modelOperationInProgress;
     }
     if (replaceModelNote) {
       replaceModelNote.hidden = !hasCurrentModel || !selectedModelFile;
@@ -2897,7 +2995,9 @@ let mediaFormSnapshot = null;
             modelFileValidationInProgress ||
             modelSubmitInProgress ||
             modelReplaceConfirmationInProgress ||
-            modelUploadInProgress));
+            modelRemovalConfirmationInProgress ||
+            modelUploadInProgress ||
+            modelRemovalInProgress));
       if (mediaSaveInProgress) {
         saveBtn.textContent = "Saving…";
       } else if (activeType !== "model3d") {
@@ -2912,7 +3012,12 @@ let mediaFormSnapshot = null;
                 : "Save";
       } else if (modelUploadInProgress) {
         saveBtn.textContent = "Replacing…";
-      } else if (modelReplaceConfirmationInProgress) {
+      } else if (modelRemovalInProgress) {
+        saveBtn.textContent = "Removing…";
+      } else if (
+        modelReplaceConfirmationInProgress ||
+        modelRemovalConfirmationInProgress
+      ) {
         saveBtn.textContent = "Confirming…";
       } else if (modelSubmitInProgress) {
         saveBtn.textContent = "Checking…";
@@ -8623,6 +8728,10 @@ let reportLeaderboardChart = null;
       modelFileValidationId += 1;
       modelFileIsValid = false;
       updateMediaFormUi();
+    });
+
+    $("#btn-remove-current-model")?.addEventListener("click", () => {
+      void removeCurrentModel();
     });
 
     $("#media-file")?.addEventListener("change", async (e) => {
