@@ -31,8 +31,6 @@
               "grid-scroll": "gridScroll 20s linear infinite",
               shake: "shake 0.4s ease-in-out",
               "success-pulse": "successPulse 0.5s ease-in-out",
-              "score-float": "scoreFloat 1s ease-out forwards",
-              "score-bounce": "scoreBounce 0.6s ease-out",
             },
             keyframes: {
               gridScroll: {
@@ -47,37 +45,6 @@
               successPulse: {
                 "0%, 100%": { transform: "scale(1)" },
                 "50%": { transform: "scale(1.05)" },
-              },
-              scoreFloat: {
-                "0%": {
-                  opacity: "1",
-                  transform: "translate(-50%, -50%) scale(0.5)",
-                },
-                "50%": {
-                  opacity: "1",
-                  transform: "translate(-50%, -50%) scale(1.2)",
-                },
-                "100%": {
-                  opacity: "0",
-                  transform: "translate(-50%, -100%) scale(1)",
-                },
-              },
-              scoreBounce: {
-                "0%": {
-                  transform: "scale(0) rotate(-10deg)",
-                  opacity: "0",
-                },
-                "50%": {
-                  transform: "scale(1.3) rotate(5deg)",
-                  opacity: "1",
-                },
-                "70%": {
-                  transform: "scale(0.9) rotate(-3deg)",
-                },
-                "100%": {
-                  transform: "scale(1) rotate(0deg)",
-                  opacity: "1",
-                },
               },
             },
           },
@@ -351,17 +318,17 @@
       }
 
       .letter-card.correct {
-        background: #047857 !important;
+        background: var(--sky) !important;
         box-shadow:
-          0 4px 0px #065f46,
+          0 4px 0px var(--sky),
           0 6px 12px rgba(0, 0, 0, 0.15);
       }
 
       .letter-card.correct:hover {
-        background: #047857 !important;
+        background: var(--sky) !important;
         transform: translateY(-4px);
         box-shadow:
-          0 8px 0px #065f46,
+          0 8px 0px var(--sky),
           0 10px 16px rgba(0, 0, 0, 0.2);
       }
 
@@ -498,7 +465,7 @@
 
       /* Difficulty screen heading */
       #difficulty-screen h2 {
-        color: #047857;
+        color: var(--sky);
         letter-spacing: 0.08em;
         font-size: clamp(2.5rem, 6vw, 4rem);
         margin-bottom: 1.5rem;
@@ -523,13 +490,13 @@
         font-family: "Fredoka One", cursive;
         font-size: clamp(3rem, 8vw, 6rem);
         font-weight: 900;
-        color: #047857;
+        color: var(--sky);
         letter-spacing: 0.08em;
         margin-bottom: 0.75rem;
         z-index: 20;
         text-shadow:
           2px 2px 0px rgba(0, 0, 0, 0.05),
-          4px 4px 0px rgba(4, 120, 87, 0.1);
+          4px 4px 0px rgba(2, 132, 199, 0.1);
         position: relative;
       }
 
@@ -775,7 +742,7 @@
         font-family: "Fredoka One", cursive;
         font-size: clamp(1.75rem, 4vw, 2.5rem);
         font-weight: 900;
-        color: #047857;
+        color: var(--sky);
         letter-spacing: 0.08em;
         margin-bottom: 0.5rem;
       }
@@ -1016,9 +983,9 @@
       }
 
       #back-btn:hover {
-        background: #f0f7f2;
-        border-color: #17684d;
-        color: #17684d;
+        background: var(--ice);
+        border-color: var(--sky);
+        color: var(--sky);
       }
 
       .scramble-start-btn {
@@ -1059,7 +1026,7 @@
       #skip-btn:hover:not(:disabled),
       #play-again-btn:hover:not(:disabled) {
         transform: none;
-        background: #126b4b;
+        background: var(--sky);
         box-shadow: none;
       }
 
@@ -1067,14 +1034,14 @@
       .scramble-game #shuffle-btn:hover:not(:disabled),
       .scramble-game #skip-btn:hover:not(:disabled) {
         transform: none;
-        background: #f0f7f2;
+        background: var(--ice);
         box-shadow: none;
       }
 
       #back-btn:hover {
-        background: #f0f7f2;
-        border-color: #17684d;
-        color: #17684d;
+        background: var(--ice);
+        border-color: var(--sky);
+        color: var(--sky);
       }
 
       #intro-screen #start-btn:active {
@@ -1157,7 +1124,7 @@
       }
 
       .scramble-game .hud-ribbon:first-child span:nth-child(2) {
-        color: #17684d;
+        color: var(--sky);
       }
 
       .scramble-game #timer.is-low {
@@ -1171,7 +1138,7 @@
       }
 
       .scramble-game .timer-fill {
-        background: #17684d;
+        background: var(--sky);
         box-shadow: none;
       }
 
@@ -1208,14 +1175,19 @@
       }
 
       .scramble-game .letter-card.selected {
-        border-color: #17684d !important;
-        background: #e9eee8 !important;
+        border-color: var(--sky) !important;
+        background: var(--ice) !important;
       }
 
       .scramble-game .letter-card.correct {
-        border-color: #17684d !important;
-        background: #17684d !important;
+        border-color: var(--sky) !important;
+        background: var(--sky) !important;
+        box-shadow: 0 2px 0 var(--sky) !important;
         color: #fff !important;
+      }
+
+      .scramble-game #correct-answer-display {
+        color: var(--sky);
       }
 
       .scramble-game .space-indicator {
@@ -1236,8 +1208,8 @@
       }
 
       .scramble-game .word-input:focus {
-        border-color: #17684d;
-        box-shadow: 0 0 0 3px rgba(23, 104, 77, 0.12);
+        border-color: var(--sky);
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
       }
 
       .scramble-game__actions {
@@ -1314,13 +1286,13 @@
       }
 
       .scramble-round-actions button:hover:not(:disabled) {
-        background: #f0f7f2;
+        background: var(--ice);
       }
 
       .scramble-game #game-back-btn:hover:not(:disabled),
       .scramble-game #shuffle-btn:hover:not(:disabled),
       .scramble-game #skip-btn:hover:not(:disabled) {
-        background: #f0f7f2;
+        background: var(--ice);
         pointer-events: auto;
         cursor: pointer;
       }
@@ -1423,13 +1395,13 @@
       }
 
       .scramble-results .puzzle-new:hover {
-        background: #126b4b;
+        background: var(--sky);
       }
 
       .scramble-results #back-btn:hover {
-        background: #f0f7f2;
-        border-color: #17684d;
-        color: #17684d;
+        background: var(--ice);
+        border-color: var(--sky);
+        color: var(--sky);
       }
 
       .scramble-help {
@@ -1724,7 +1696,6 @@
         </div>
 
         <div class="text-center mb-4">
-          <div id="score-popup-container" class="min-h-[3rem] mb-2"></div>
           <p>Unscramble this word:</p>
           <div id="scrambled-word" aria-label="Scrambled heritage word">
             <span class="letter-card">T</span>
@@ -1741,7 +1712,7 @@
           </div>
           <div
             id="correct-answer-display"
-            class="hidden mt-4 font-fredoka text-2xl md:text-3xl font-bold text-emerald-600 animate-success-pulse"
+            class="hidden mt-4 font-fredoka text-2xl md:text-3xl font-bold animate-success-pulse"
           ></div>
         </div>
 
@@ -2045,6 +2016,10 @@
 
         function formatScore(value) {
           return Number(value.toFixed(2)).toLocaleString();
+        }
+
+        function normalizeWordAnswer(value) {
+          return String(value).trim().toUpperCase().replace(/\s+/g, "");
         }
 
         function updatePreview() {
@@ -2626,14 +2601,10 @@
 
         function checkAnswer() {
           if (!gameState.gameActive) return;
-          const userAnswer = wordInput.value.toUpperCase().trim();
-          const currentWordNoSpaces = gameState.currentWord.replace(/\s/g, "");
+          const userAnswer = normalizeWordAnswer(wordInput.value);
+          const expectedAnswer = normalizeWordAnswer(gameState.currentWord);
 
-          // Accept answer with or without spaces
-          if (
-            userAnswer === gameState.currentWord ||
-            userAnswer === currentWordNoSpaces
-          ) {
+          if (userAnswer === expectedAnswer) {
             // Correct answer
             const maxScore =
               gameState.difficulty === "easy"
@@ -2641,17 +2612,12 @@
                 : gameState.difficulty === "medium"
                   ? 150
                   : 200;
-            const previousScore = gameState.score;
             gameState.score = Math.round(
               ((gameState.wordsSolved + 1) / gameState.words.length) *
                 maxScore,
             );
-            const points = gameState.score - previousScore;
             gameState.wordsSolved++;
             scoreEl.textContent = formatScore(gameState.score);
-
-            // Show score popup
-            showScorePopup(`+${formatScore(points)}`);
 
             // Show correct answer
             const correctAnswerDisplay = document.getElementById(
@@ -2675,8 +2641,6 @@
             shuffleBtn.disabled = true;
             skipBtn.disabled = true;
             wordInput.disabled = true;
-            gameBackBtn.hidden = true;
-
             // Move to next word
             setTimeout(() => {
               if (!gameState.gameActive) return;
@@ -2699,24 +2663,11 @@
           }
         }
 
-        // Show score popup
-        function showScorePopup(text) {
-          const container = document.getElementById("score-popup-container");
-          const popup = document.createElement("div");
-          popup.className =
-            "font-fredoka text-4xl md:text-5xl font-bold text-amber-500 drop-shadow-[0_0_20px_rgba(245,158,11,0.4)] animate-score-bounce";
-          popup.textContent = text;
-          container.innerHTML = "";
-          container.appendChild(popup);
-          setTimeout(() => {
-            popup.remove();
-          }, 1500);
-        }
-
         // End game
         async function endGame(endedEarly = false) {
           if (!gameState.gameActive) return;
           gameState.gameActive = false;
+          gameBackBtn.hidden = true;
           backBtn.disabled = !endedEarly;
           window.MatiGameSessionLock.release();
           clearInterval(gameState.timerInterval);
