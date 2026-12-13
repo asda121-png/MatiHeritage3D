@@ -1125,10 +1125,7 @@
           if (currentPasswordField) currentPasswordField.style.display = "none";
 
           document.querySelector(".account-sidebar")?.setAttribute("inert", "");
-          if (usernameInput) {
-            usernameInput.readOnly = true;
-            usernameInput.tabIndex = -1;
-          }
+          if (usernameInput) usernameInput.required = true;
           if (avatarUpload) avatarUpload.disabled = true;
 
           // Update labels for first-time password setup
@@ -1143,6 +1140,10 @@
             marker.textContent = " *";
             label.append(marker);
           };
+          markRequiredLabel(
+            document.querySelector("label[for='account-edit-username']"),
+            "Username",
+          );
           markRequiredLabel(newPasswordLabel, "Create Password");
           markRequiredLabel(confirmPasswordLabel, "Confirm Password");
 
@@ -1163,7 +1164,10 @@
           if (confirmPasswordField) confirmPasswordField.classList.add("full-width");
 
           // Show setup message
-          showProfileAlert("Welcome! Please create a password for your account to also use email sign-in.", "welcome");
+          showProfileAlert(
+            "Welcome! Choose your username and create a password to also use email sign-in.",
+            "welcome",
+          );
         }
 
         // Add click-to-view for avatar with lightbox
@@ -1371,9 +1375,13 @@
           const newPassword = newPasswordInput?.value || "";
           const confirmPassword = confirmPasswordInput?.value || "";
           let message;
-          if (!newPassword.trim() || !confirmPassword.trim()) {
+          if (
+            !usernameInput?.value.trim() ||
+            !newPassword.trim() ||
+            !confirmPassword.trim()
+          ) {
             message =
-              "Please fill in both required password fields before continuing. This password will also let you sign in with your email.";
+              "Please fill in the required username and both password fields before continuing. This password will also let you sign in with your email.";
           } else if (newPassword !== confirmPassword) {
             message =
               "Your passwords do not match. Correct them and save before leaving this page.";
@@ -1480,9 +1488,22 @@
             return;
           }
 
-          if (!username) {
-            showProfileAlert("Username is required.");
+          const usernameValidation =
+            MatiSupabaseAuth.validateUsername(username);
+          if (!usernameValidation.ok) {
+            showProfileAlert(usernameValidation.message);
+            setUsernameHint(usernameValidation.message, "error");
             return;
+          }
+
+          if (setupPassword) {
+            const availability =
+              await MatiAuth.checkUsernameAvailability(username);
+            if (!availability.ok) {
+              showProfileAlert(availability.message);
+              setUsernameHint(availability.message, "error");
+              return;
+            }
           }
 
           if (isChangingPassword) {

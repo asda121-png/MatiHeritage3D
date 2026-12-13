@@ -2322,6 +2322,57 @@
         } catch (_) {}
       }
 
+      function playAnswerSound(isCorrect) {
+        const vol = getSfxVolume();
+        if (vol <= 0) return;
+
+        try {
+          const ctx = getStudioAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") {
+            ctx.resume()
+              .then(() => playAnswerSound(isCorrect))
+              .catch(() => {});
+            return;
+          }
+
+          const now = ctx.currentTime;
+          if (isCorrect) {
+            const master = ctx.createGain();
+            master.gain.value = vol * 0.45;
+            master.connect(ctx.destination);
+
+            [523, 659, 784, 1047].forEach((frequency, index) => {
+              const start = now + index * 0.09;
+              const oscillator = ctx.createOscillator();
+              const gain = ctx.createGain();
+              oscillator.type = "triangle";
+              oscillator.frequency.value = frequency;
+              gain.gain.setValueAtTime(0, start);
+              gain.gain.linearRampToValueAtTime(0.28, start + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+              oscillator.connect(gain);
+              gain.connect(master);
+              oscillator.start(start);
+              oscillator.stop(start + 0.58);
+            });
+            return;
+          }
+
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscillator.type = "sawtooth";
+          oscillator.frequency.setValueAtTime(196, now);
+          oscillator.frequency.exponentialRampToValueAtTime(142, now + 0.35);
+          gain.gain.setValueAtTime(vol * 0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start(now);
+          oscillator.stop(now + 0.48);
+        } catch (_) {}
+      }
+
       const bgMusic = document.getElementById("bg-music");
       let musicVol = parseFloat(localStorage.getItem("bgMusicVol") || "0.2");
       bgMusic.volume = musicVol;
@@ -2574,6 +2625,7 @@
         secEl?.classList.remove("is-urgent");
         const isCorrect = ans === currentFact.a;
         showAnswerFeedback(ans, isCorrect, wasSelected);
+        playAnswerSound(isCorrect);
         if (isCorrect) {
           correctCount++;
           const maxScore = diffSettings[difficulty].maxScore;

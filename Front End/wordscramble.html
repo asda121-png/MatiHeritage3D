@@ -1957,6 +1957,42 @@
           } catch (_) {}
         }
 
+        function playCorrectSound() {
+          const vol = getSfxVolume();
+          if (vol <= 0) return;
+
+          try {
+            const ctx = getStudioAudioCtx();
+            if (!ctx) return;
+            if (ctx.state === "suspended") {
+              ctx.resume()
+                .then(playCorrectSound)
+                .catch(() => {});
+              return;
+            }
+
+            const now = ctx.currentTime;
+            const master = ctx.createGain();
+            master.gain.value = vol * 0.45;
+            master.connect(ctx.destination);
+
+            [523, 659, 784, 1047].forEach((frequency, index) => {
+              const start = now + index * 0.09;
+              const oscillator = ctx.createOscillator();
+              const gain = ctx.createGain();
+              oscillator.type = "triangle";
+              oscillator.frequency.value = frequency;
+              gain.gain.setValueAtTime(0, start);
+              gain.gain.linearRampToValueAtTime(0.28, start + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+              oscillator.connect(gain);
+              gain.connect(master);
+              oscillator.start(start);
+              oscillator.stop(start + 0.58);
+            });
+          } catch (_) {}
+        }
+
         function playBackgroundMusic() {
           const storedVolume = Number.parseFloat(
             localStorage.getItem("bgMusicVol") || "0.2",
@@ -2339,7 +2375,7 @@
 
           const word = gameState.words[gameState.currentWordIndex];
           gameState.currentWord = word;
-          gameState.scrambledWord = scrambleWord(word);
+          gameState.scrambledWord = scrambleWord(word).toUpperCase();
 
           // Calculate space positions from the correct answer
           gameState.spacePositions = [];
@@ -2559,7 +2595,9 @@
         shuffleBtn.addEventListener("click", () => {
           if (!gameState.gameActive) return;
           const answerValue = wordInput.value;
-          gameState.scrambledWord = scrambleWord(gameState.currentWord);
+          gameState.scrambledWord = scrambleWord(
+            gameState.currentWord,
+          ).toUpperCase();
           displayScrambledWord();
           gameState.selectedLetters = [];
           document.querySelectorAll(".letter-card").forEach((card) => {
@@ -2606,6 +2644,7 @@
 
           if (userAnswer === expectedAnswer) {
             // Correct answer
+            playCorrectSound();
             const maxScore =
               gameState.difficulty === "easy"
                 ? 100
@@ -2623,7 +2662,7 @@
             const correctAnswerDisplay = document.getElementById(
               "correct-answer-display",
             );
-            correctAnswerDisplay.textContent = `✓ ${gameState.currentWord}`;
+            correctAnswerDisplay.textContent = gameState.currentWord;
             correctAnswerDisplay.classList.remove("hidden");
 
             // Success animation
