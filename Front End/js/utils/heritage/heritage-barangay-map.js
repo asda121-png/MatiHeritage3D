@@ -40,35 +40,31 @@ const MatiBarangayDistribution = (() => {
     Badas: "Badas",
   };
 
-  // Per-barangay label fixes: nudge labels that crossed a boundary and
-  // raise the font size of labels that hit the readability floor.
-  // dx/dy are viewBox units; size overrides the computed name font-size.
-  // Adjusted for tourism map visual presentation.
+  // Every barangay is labelled the same way: its name and site count, level
+  // and at one size (viewBox units), inside its own boundary.
+  const LABEL_SIZE = 13;
+  const BAY_LABEL_SIZE = 14;
+
+  // Per-barangay nudges for labels that crossed a boundary (viewBox units).
   const LABEL_TWEAKS = {
     "Don Salvador Lopez, Sr.": { dx: -8, dy: -16 },
     Sainz: { dx: 12 },
     Central: { dy: 16 },
-    "Don Martin Marundan": { dx: -4, dy: 8, size: 13 },
+    "Don Martin Marundan": { dx: -4, dy: 8 },
     Macambol: { dx: 8, dy: -8 },
-    Tagbinonga: { size: 10.5 },
-    Matiao: { size: 10.5 },
-    "Don Enrique Lopez": { size: 10.5 },
-    Danao: { size: 10.5 },
-    Mamali: { size: 10.5 },
-    Langka: { size: 10.5 },
-    Libudon: { size: 10.5 },
-    Badas: { size: 10.5 },
-    Lawigan: { size: 10.5 },
-    Mayo: { size: 10.5 },
   };
 
+
+  // Choropleth in the map page's palette (map-page.css: --mint #eef3fb up to
+  // --forest #00509d). Hover and selection use its gold (--amber) in CSS.
   const COUNT_CLASSES = [
-    { max: 0, fill: "#eef3fb", stroke: "#9db8d6", text: "#3d5a80" },
-    { max: 1, fill: "#bcd4f0", stroke: "#5b8fd0", text: "#1e3a5f" },
-    { max: 2, fill: "#7aa7e0", stroke: "#2f6bb3", text: "#ffffff" },
-    { max: 3, fill: "#3d7bc4", stroke: "#1d5a9e", text: "#ffffff" },
-    { max: Infinity, fill: "#00296b", stroke: "#001226", text: "#ffffff" },
+    { max: 0, fill: "#eef3fb" },
+    { max: 1, fill: "#c7d9f1" },
+    { max: 2, fill: "#93b6e6" },
+    { max: 3, fill: "#4a7fd4" },
+    { max: Infinity, fill: "#00509d" },
   ];
+  const BORDER_COLOR = "#8aa9cf";
 
   // Keep the official geometry; hide its Ivy Islet part and disable Pujada hover.
   const HIDDEN_DISTRIBUTION_PARTS = { Macambol: new Set([0]) };
@@ -330,14 +326,6 @@ const MatiBarangayDistribution = (() => {
     if (geo) return true;
     geo = parseGeoJSON();
     return Boolean(geo);
-  }
-
-  function cityBoundaryPolygons() {
-    const boundary = window.MATI_CITY_GEOJSON;
-    if (!boundary || !Array.isArray(boundary.coordinates)) return [];
-    if (boundary.type === "Polygon") return [boundary.coordinates];
-    if (boundary.type === "MultiPolygon") return boundary.coordinates;
-    return [];
   }
 
   function normalizeDeclared(value) {
@@ -661,140 +649,6 @@ const MatiBarangayDistribution = (() => {
     return polygon.map((ring) => ringPath(ring, project)).join(" ");
   }
 
-  // Fill small perimeter slivers only; larger gaps remain uncolored offshore.
-  function renderBoundaryGapFills(
-    svg,
-    boundaryPolygons,
-    project,
-    unit,
-    clipId,
-  ) {
-    const projectedEdges = [];
-    geo.items.forEach((item) => {
-      if (item.isIsland || item.labelOnly) return;
-      const polygons = item.type === "Polygon" ? [item.rings] : item.rings;
-      const hiddenParts = HIDDEN_DISTRIBUTION_PARTS[item.name] || EMPTY_PART_SET;
-      polygons.forEach((polygon, index) => {
-        if (hiddenParts.has(index)) return;
-        const outer = polygon[0];
-        for (let i = 0; i < outer.length - 1; i++) {
-          projectedEdges.push({
-            item,
-            a: project(outer[i][0], outer[i][1]),
-            b: project(outer[i + 1][0], outer[i + 1][1]),
-          });
-        }
-      });
-    });
-
-    const sampleSpacing = (75 * unit) / 111320;
-    const maxGap = (250 * unit) / 111320;
-    const minGap = (15 * unit) / 111320;
-    const group = document.createElementNS(SVG_NS, "g");
-    group.setAttribute("class", "barangay-distribution__boundary-gap-fills");
-    group.setAttribute("clip-path", `url(#${clipId})`);
-    group.setAttribute("pointer-events", "none");
-
-    let activeRun = null;
-    const flushRun = () => {
-      if (!activeRun) return;
-      const path = document.createElementNS(SVG_NS, "path");
-      const points = activeRun.points;
-      const first = points[0];
-      const d =
-        points.length === 1
-          ? `M${first[0].toFixed(2)},${first[1].toFixed(2)} L${first[0].toFixed(2)},${first[1].toFixed(2)}`
-          : points
-              .map(
-                ([x, y], index) =>
-                  `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`,
-              )
-              .join(" ");
-      path.setAttribute("d", d);
-      path.setAttribute("fill", "none");
-      path.setAttribute(
-        "stroke",
-        countClass(stats.get(activeRun.item.name)?.total || 0).fill,
-      );
-      path.setAttribute("stroke-width", String(maxGap * 2 + sampleSpacing));
-      path.setAttribute("stroke-linecap", "round");
-      path.setAttribute("stroke-linejoin", "round");
-      path.setAttribute("class", "barangay-distribution__boundary-gap-fill");
-      path.dataset.barangay = activeRun.item.name;
-      group.appendChild(path);
-      activeRun = null;
-    };
-
-    function nearestItemDistance(x, y) {
-      let nearest = null;
-      let distance = Infinity;
-      projectedEdges.forEach((edge) => {
-        const dx = edge.b[0] - edge.a[0];
-        const dy = edge.b[1] - edge.a[1];
-        const lengthSquared = dx * dx + dy * dy;
-        const t =
-          lengthSquared > 0
-            ? Math.max(
-                0,
-                Math.min(
-                  1,
-                  ((x - edge.a[0]) * dx + (y - edge.a[1]) * dy) /
-                    lengthSquared,
-                ),
-              )
-            : 0;
-        const d = Math.hypot(
-          x - (edge.a[0] + t * dx),
-          y - (edge.a[1] + t * dy),
-        );
-        if (d < distance) {
-          nearest = edge.item;
-          distance = d;
-        }
-      });
-      return { item: nearest, distance };
-    }
-
-    boundaryPolygons.forEach((polygon) => {
-      const ring = polygon[0];
-      for (let i = 0; i < ring.length - 1; i++) {
-        const [lng1, lat1] = ring[i];
-        const [lng2, lat2] = ring[i + 1];
-        const a = project(lng1, lat1);
-        const b = project(lng2, lat2);
-        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const steps = Math.max(1, Math.ceil(length / sampleSpacing));
-        for (let step = 0; step < steps; step++) {
-          const ratio = (step + 0.5) / steps;
-          const lng = lng1 + (lng2 - lng1) * ratio;
-          const lat = lat1 + (lat2 - lat1) * ratio;
-          const point = project(lng, lat);
-          if (pointInPolygon(lng, lat)) {
-            flushRun();
-            continue;
-          }
-
-          const nearest = nearestItemDistance(point[0], point[1]);
-          if (
-            !nearest.item ||
-            nearest.distance < minGap ||
-            nearest.distance > maxGap
-          ) {
-            flushRun();
-            continue;
-          }
-
-          if (activeRun && activeRun.item !== nearest.item) flushRun();
-          if (!activeRun) activeRun = { item: nearest.item, points: [] };
-          activeRun.points.push(point);
-        }
-      }
-      flushRun();
-    });
-
-    if (group.childNodes.length) svg.appendChild(group);
-  }
-
   function wrapName(name, maxChars) {
     const words = String(name).split(/\s+/);
     const lines = [];
@@ -810,6 +664,95 @@ const MatiBarangayDistribution = (() => {
     });
     if (current) lines.push(current);
     return lines.slice(0, 3);
+  }
+
+  /**
+   * Place every barangay's name level, at one size, inside its own boundary
+   * as far as room allows and as near its centre as possible. Smallest
+   * barangays choose first; a label never overlaps another label or the
+   * reserved boxes.
+   * jobs: [{ name, count, polys, cx, cy, area }] in viewBox units.
+   * Returns Map name -> { x, y, nameLines }.
+   */
+  function placeBarangayLabels(jobs, reserved, size) {
+    const lineHeight = size * 1.15;
+    const placed = [...reserved];
+    const result = new Map();
+    const overlaps = (box) =>
+      placed.some(
+        (other) =>
+          box.x1 < other.x2 + 3 &&
+          box.x2 > other.x1 - 3 &&
+          box.y1 < other.y2 + 5 &&
+          box.y2 > other.y1 - 5,
+      );
+    [...jobs]
+      .sort((a, b) => a.area - b.area)
+      .forEach((job) => {
+        const nameLines = wrapName(job.name, 12);
+        const lines = [...nameLines, job.count];
+        const widths = lines.map((line) => line.length * size * 0.54 + 3);
+        const half = Math.max(...widths) / 2;
+        const blockH = lines.length * lineHeight;
+        const inside = (x, y) =>
+          job.polys.some(
+            (poly) =>
+              ringContains(poly[0], x, y) &&
+              !poly.slice(1).some((hole) => ringContains(hole, x, y)),
+          );
+        const insideShare = (x, y) => {
+          let hits = 0;
+          let total = 0;
+          widths.forEach((w, i) => {
+            const top = y - blockH / 2 + i * lineHeight + 2;
+            const bottom = top + lineHeight - 4;
+            [-0.5, 0, 0.5].forEach((t) =>
+              [top, bottom].forEach((py) => {
+                total += 1;
+                if (inside(x + t * w, py)) hits += 1;
+              }),
+            );
+          });
+          return hits / total;
+        };
+        let best = null;
+        let fallback = null;
+        for (let r = 0; r <= 120; r += 3) {
+          const steps = r === 0 ? 1 : Math.max(12, Math.round(Math.PI * r));
+          for (let k = 0; k < steps; k++) {
+            const angle = (k / steps) * Math.PI * 2;
+            const x = job.cx + r * Math.cos(angle);
+            const y = job.cy + r * Math.sin(angle);
+            if (!inside(x, y)) continue;
+            const score = insideShare(x, y) * 100 - r * 0.25;
+            const box = {
+              x1: x - half,
+              x2: x + half,
+              y1: y - blockH / 2,
+              y2: y + blockH / 2,
+            };
+            if (!fallback || score > fallback.score) {
+              fallback = { x, y, box, score };
+            }
+            if (!overlaps(box) && (!best || score > best.score)) {
+              best = { x, y, box, score };
+            }
+          }
+        }
+        const spot = best || fallback || {
+          x: job.cx,
+          y: job.cy,
+          box: {
+            x1: job.cx - half,
+            x2: job.cx + half,
+            y1: job.cy - blockH / 2,
+            y2: job.cy + blockH / 2,
+          },
+        };
+        placed.push(spot.box);
+        result.set(job.name, { x: spot.x, y: spot.y, nameLines });
+      });
+    return result;
   }
 
   function makeText(parent, x, y, content, attrs) {
@@ -912,39 +855,13 @@ const MatiBarangayDistribution = (() => {
     svg.setAttribute("role", "img");
     svg.setAttribute(
       "aria-label",
-      "Heritage records by barangay within Mati City's OpenStreetMap boundary",
+      "Heritage records by barangay in Mati City",
     );
     svg.classList.add("barangay-distribution__svg");
 
-    const boundaryPolygons = cityBoundaryPolygons();
-    const boundaryPathData = boundaryPolygons
-      .map((polygon) => polygonPathData(polygon, project))
-      .join(" ");
-    let boundaryClipId = "";
-    if (boundaryPathData) {
-      boundaryClipId = `mati-city-boundary-clip-${renderSeq}`;
-      const defs = document.createElementNS(SVG_NS, "defs");
-      const clipPath = document.createElementNS(SVG_NS, "clipPath");
-      clipPath.setAttribute("id", boundaryClipId);
-      clipPath.setAttribute("clipPathUnits", "userSpaceOnUse");
-      const clipShape = document.createElementNS(SVG_NS, "path");
-      clipShape.setAttribute("d", boundaryPathData);
-      clipShape.setAttribute("fill-rule", "evenodd");
-      clipPath.appendChild(clipShape);
-      defs.appendChild(clipPath);
-      svg.appendChild(defs);
-      renderBoundaryGapFills(
-        svg,
-        boundaryPolygons,
-        project,
-        projection.unit,
-        boundaryClipId,
-      );
-    } else {
-      console.warn(
-        "Mati city boundary is unavailable; barangay polygons are not clipped.",
-      );
-    }
+    // Barangay polygons are drawn as-is. Clipping them to the OSM city
+    // boundary left spikes, double borders and unbordered gap strips wherever
+    // the two datasets disagree, so the shapes are no longer clipped.
 
     // Sort so larger polygons render first (labels stay on top).
     const ordered = [...geo.items].sort(
@@ -956,6 +873,48 @@ const MatiBarangayDistribution = (() => {
     ordered.sort(
       (a, b) => Number(renderLast.has(a.name)) - Number(renderLast.has(b.name)),
     );
+
+    // The active barangay's outline is redrawn on a top layer so neighbours
+    // never cover it. Shapes stay in place (moving a hovered element makes
+    // the browser drop its hover state and the highlight flicker).
+    const outlinesByName = new Map();
+    const highlightLayer = document.createElementNS(SVG_NS, "g");
+    highlightLayer.setAttribute("class", "barangay-distribution__highlight");
+    highlightLayer.setAttribute("pointer-events", "none");
+    // Leader lines and labels live on their own layers above every shape,
+    // so a neighbouring barangay never covers a name or a line covers text.
+    const linesLayer = document.createElementNS(SVG_NS, "g");
+    linesLayer.setAttribute("class", "barangay-distribution__lines");
+    linesLayer.setAttribute("pointer-events", "none");
+    const labelsLayer = document.createElementNS(SVG_NS, "g");
+    labelsLayer.setAttribute("class", "barangay-distribution__labels");
+    labelsLayer.setAttribute("pointer-events", "none");
+    const overlayGroup = (layer, name) => {
+      const group = document.createElementNS(SVG_NS, "g");
+      group.setAttribute("class", "barangay-distribution__overlay");
+      group.dataset.barangay = name;
+      layer.appendChild(group);
+      return group;
+    };
+
+    const showHighlight = (name) => {
+      highlightLayer.replaceChildren(
+        ...(outlinesByName.get(name) || []).map((d) => {
+          const outline = document.createElementNS(SVG_NS, "path");
+          outline.setAttribute("d", d);
+          outline.setAttribute("fill-rule", "evenodd");
+          outline.setAttribute("vector-effect", "non-scaling-stroke");
+          return outline;
+        }),
+      );
+      svg
+        .querySelectorAll(".barangay-distribution__overlay")
+        .forEach((el) =>
+          el.classList.toggle("is-active", el.dataset.barangay === name),
+        );
+    };
+
+    const labelJobs = [];
 
     ordered.forEach((item) => {
       const counts = stats.get(item.name) || emptyCounts();
@@ -977,14 +936,12 @@ const MatiBarangayDistribution = (() => {
           const path = document.createElementNS(SVG_NS, "path");
           path.setAttribute("d", polygonPathData(polygon, project));
           path.setAttribute("fill-rule", "evenodd");
-          path.setAttribute("fill", item.isIsland ? "#c9d9e8" : cls.fill);
-          path.setAttribute("stroke", item.isIsland ? "#3d5a80" : cls.stroke);
-          path.setAttribute("stroke-width", item.isIsland ? "2.4" : "1.8");
+          path.setAttribute("fill", item.isIsland ? "#dce8f6" : cls.fill);
+          path.setAttribute("stroke", item.isIsland ? "#00509d" : BORDER_COLOR);
+          path.setAttribute("stroke-width", item.isIsland ? "2" : "1.4");
+          path.setAttribute("stroke-linejoin", "round");
           path.setAttribute("vector-effect", "non-scaling-stroke");
           path.setAttribute("class", "barangay-distribution__polygon");
-          if (boundaryClipId) {
-            path.setAttribute("clip-path", `url(#${boundaryClipId})`);
-          }
           if (item.isIsland || nonInteractiveParts.has(index)) {
             path.style.cursor = "default";
           } else {
@@ -1004,74 +961,63 @@ const MatiBarangayDistribution = (() => {
       const isIsland = item.isIsland;
 
       if (item.labelOnly && !item.isIsland) {
+        const lineGroup = overlayGroup(linesLayer, item.name);
         const leader = document.createElementNS(SVG_NS, "line");
         leader.setAttribute("x1", px.toFixed(2));
         leader.setAttribute("y1", py.toFixed(2));
         leader.setAttribute("x2", (lx + 11).toFixed(2));
         leader.setAttribute("y2", (ly - 4).toFixed(2));
-        leader.setAttribute("stroke", "#3d5a80");
-        leader.setAttribute("stroke-width", "1");
+        leader.setAttribute("class", "barangay-distribution__callout-line");
         leader.setAttribute("vector-effect", "non-scaling-stroke");
-        g.appendChild(leader);
+        lineGroup.appendChild(leader);
 
         const marker = document.createElementNS(SVG_NS, "circle");
         marker.setAttribute("cx", px.toFixed(2));
         marker.setAttribute("cy", py.toFixed(2));
         marker.setAttribute("r", "3");
-        marker.setAttribute("fill", "#3d5a80");
-        marker.setAttribute("stroke", "#ffffff");
-        marker.setAttribute("stroke-width", "1.5");
-        g.appendChild(marker);
+        marker.setAttribute("class", "barangay-distribution__callout-dot");
+        lineGroup.appendChild(marker);
 
-        makeText(g, lx + 13, ly - 3, item.name, {
-          class: "barangay-distribution__label",
-          "font-size": "8.5",
-          "font-weight": "700",
+        makeText(overlayGroup(labelsLayer, item.name), lx + 13, ly - 3, item.name, {
+          class: "barangay-distribution__label barangay-distribution__place",
+          "font-size": "12",
           "text-anchor": "start",
-          fill: "#3d5a80",
-          stroke: "#ffffff",
-          "stroke-width": "2",
-          "paint-order": "stroke",
         });
       } else if (!isIsland) {
-        // Label: name (wrapped) + record count at polygon label point.
-        const b = itemBounds(item);
-        const [bx1, by1] = project(b.minX, b.maxY);
-        const [bx2, by2] = project(b.maxX, b.minY);
-        const polyW = Math.abs(bx2 - bx1);
-        const polyH = Math.abs(by2 - by1);
-        const minDim = Math.min(polyW, polyH);
-        const nameSize =
-          tweak.size ?? Math.max(9, Math.min(16, minDim * 0.15));
-        const countSize = nameSize * 1.28;
-
-        const nameLines = wrapName(item.name, Math.max(6, Math.floor(polyW / (nameSize * 0.62))));
-        const labelLines = nameLines.length + 1;
-        const lineHeight = nameSize * 1.25;
-        const startY = ly - ((labelLines - 1) * lineHeight) / 2 - countSize * 0.1;
-
-        nameLines.forEach((line, i) => {
-          makeText(g, lx, startY + i * lineHeight, line, {
-            class: "barangay-distribution__label",
-            "font-size": nameSize.toFixed(1),
-            fill: cls.text,
-          });
-        });
-        makeText(g, lx, startY + nameLines.length * lineHeight, String(counts.total), {
-          class: "barangay-distribution__count",
-          "font-size": countSize.toFixed(1),
-          "font-weight": "700",
-          fill: cls.text,
+        // Collected here, placed after the loop once every shape is known.
+        const projectedPolys = polygons
+          .filter((_, index) => !hiddenParts.has(index))
+          .map((poly) =>
+            poly.map((ring) => ring.map(([lng, lat]) => project(lng, lat))),
+          );
+        labelJobs.push({
+          name: item.name,
+          count: String(counts.total),
+          polys: projectedPolys,
+          cx: lx,
+          cy: ly,
+          area: projectedPolys.reduce((sum, poly) => sum + ringArea(poly[0]), 0),
         });
       }
 
+      if (isIsland) g.classList.add("is-island");
       svg.appendChild(g);
+      if (!isIsland) {
+        outlinesByName.set(
+          item.name,
+          interactivePaths.map((path) => path.getAttribute("d")),
+        );
+      }
 
       interactivePaths.forEach((path) => {
+        path.addEventListener("mouseenter", () => showHighlight(item.name));
         path.addEventListener("mousemove", (event) => {
           showTooltip(item.name, counts, event.clientX, event.clientY);
         });
-        path.addEventListener("mouseleave", hideTooltip);
+        path.addEventListener("mouseleave", () => {
+          showHighlight(selectedName);
+          hideTooltip();
+        });
         path.addEventListener("click", (event) => {
           if (selectedName === item.name) {
             clearSelection(svg);
@@ -1099,18 +1045,54 @@ const MatiBarangayDistribution = (() => {
       PUJADA_BAY_CENTER.lng,
       PUJADA_BAY_CENTER.lat,
     );
-    makeText(svg, bayX, bayY, "PUJADA BAY", {
+    makeText(labelsLayer, bayX, bayY, "PUJADA BAY", {
       class: "barangay-distribution__label",
-      "font-size": "14",
+      "font-size": String(BAY_LABEL_SIZE),
       "font-weight": "700",
       "letter-spacing": "0.16em",
       "text-anchor": "middle",
-      fill: "#3d5a80",
+      fill: "#003f88",
       "pointer-events": "none",
     });
 
+    // Reserve the bay name's box so no barangay label covers it.
+    const bayHalf = (10 * BAY_LABEL_SIZE * 0.62 + 9 * BAY_LABEL_SIZE * 0.16) / 2;
+    const placements = placeBarangayLabels(
+      labelJobs,
+      [
+        {
+          x1: bayX - bayHalf,
+          x2: bayX + bayHalf,
+          y1: bayY - BAY_LABEL_SIZE,
+          y2: bayY + 4,
+        },
+      ],
+      LABEL_SIZE,
+    );
+    placements.forEach(({ x, y, nameLines }, name) => {
+      const job = labelJobs.find((entry) => entry.name === name);
+      const group = overlayGroup(labelsLayer, name);
+      const lines = [...nameLines, job.count];
+      const lineHeight = LABEL_SIZE * 1.15;
+      const top = y - (lines.length * lineHeight) / 2;
+      lines.forEach((line, i) => {
+        makeText(group, x, top + (i + 0.5) * lineHeight + LABEL_SIZE * 0.35, line, {
+          class: `barangay-distribution__label barangay-distribution__${
+            i === lines.length - 1 ? "count" : "name"
+          }`,
+          "font-size": String(LABEL_SIZE),
+        });
+      });
+    });
+
+    svg.append(highlightLayer, linesLayer, labelsLayer);
+    showHighlight(selectedName);
+
     svg.addEventListener("click", (event) => {
-      if (event.target === svg) clearSelection(svg);
+      if (event.target === svg) {
+        clearSelection(svg);
+        showHighlight(null);
+      }
     });
 
     container.appendChild(svg);

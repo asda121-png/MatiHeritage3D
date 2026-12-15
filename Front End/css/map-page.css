@@ -690,10 +690,6 @@ body {
   min-width: 0;
 }
 
-.barangay-distribution__map {
-  width: 100%;
-}
-
 .barangay-distribution__svg {
   display: block;
   width: 100%;
@@ -702,36 +698,91 @@ body {
 
 .barangay-distribution__feature {
   cursor: pointer;
+  transition: filter 0.2s ease;
 }
 
 .barangay-distribution__polygon {
-  transition: fill-opacity 0.15s ease, stroke-width 0.15s ease;
+  transition:
+    fill 0.2s ease,
+    fill-opacity 0.2s ease;
 }
 
-.barangay-distribution__feature:hover .barangay-distribution__polygon,
+/* Hovered or selected barangay: gold accent fill and a soft lift. */
+.barangay-distribution__feature:not(.is-island):hover,
+.barangay-distribution__feature.is-selected {
+  filter: drop-shadow(0 6px 10px rgba(0, 41, 107, 0.3));
+}
+
+.barangay-distribution__feature:not(.is-island):hover .barangay-distribution__polygon,
 .barangay-distribution__feature.is-selected .barangay-distribution__polygon {
-  stroke-width: 2.6;
+  fill: var(--amber, #ffd500);
 }
 
-.barangay-distribution__label,
-.barangay-distribution__count {
+/* Full outline of the active barangay, drawn above its neighbours. */
+.barangay-distribution__highlight path {
+  fill: none;
+  stroke: var(--forest-dark, #00296b);
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+}
+
+/* Fade the other barangays while one is active so it stands out. */
+.barangay-distribution__svg:has(.barangay-distribution__feature:not(.is-island):hover)
+  .barangay-distribution__feature:not(:hover):not(.is-island)
+  .barangay-distribution__polygon,
+.barangay-distribution__svg:has(.barangay-distribution__feature.is-selected)
+  .barangay-distribution__feature:not(.is-selected):not(:hover):not(.is-island)
+  .barangay-distribution__polygon {
+  fill-opacity: 0.55;
+}
+
+/* Shared text style: Source Sans 3 with a white halo for every fill. */
+.barangay-distribution__label {
   pointer-events: none;
   font-family: "Source Sans 3", sans-serif;
   paint-order: stroke;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 3px;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 3.5px;
   stroke-linejoin: round;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.barangay-distribution__label[fill="#ffffff"],
-.barangay-distribution__count[fill="#ffffff"] {
-  stroke: rgba(0, 18, 38, 0.6);
+.barangay-distribution__place {
+  fill: var(--slate, #334155);
+  font-weight: 600;
+}
+
+.barangay-distribution__callout-line {
+  fill: none;
+  stroke: var(--slate, #334155);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.barangay-distribution__callout-dot {
+  fill: var(--forest, #00509d);
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+/* Barangay names in ink and site counts in navy; darker while active. */
+.barangay-distribution__name {
+  fill: var(--ink, #0f172a);
+  font-weight: 600;
 }
 
 .barangay-distribution__count {
-  font-family: Georgia, "Cormorant Garamond", serif;
+  fill: var(--forest, #00509d);
+  font-weight: 700;
+}
+
+.barangay-distribution__overlay.is-active .barangay-distribution__name,
+.barangay-distribution__overlay.is-active .barangay-distribution__count {
+  fill: var(--forest-dark, #00296b);
+  font-weight: 700;
 }
 
 .barangay-distribution__tooltip {
@@ -757,7 +808,7 @@ body {
 }
 
 .barangay-distribution__tooltip strong {
-  color: #00509d;
+  color: var(--forest, #00509d);
   font-size: 1.05rem;
 }
 
@@ -786,5 +837,10 @@ body {
 
   .map-barangays__side {
     position: static;
+  }
+
+  .barangay-distribution__map-wrap {
+    max-width: 36rem;
+    margin-inline: auto;
   }
 }
