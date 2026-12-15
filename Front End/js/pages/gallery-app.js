@@ -37,11 +37,11 @@
     const requestedSite = requestedSiteId
       ? getSiteById(requestedSiteId)
       : null;
-    if (!GALLERY_EMBED && requestedSite?.category === "natural") {
+    if (!GALLERY_EMBED && requestedSite?.category === INITIAL_CATEGORY) {
       return {
         ...base,
         step: "site",
-        category: "natural",
+        category: requestedSite.category,
         siteId: requestedSite.id,
         folder: null,
       };

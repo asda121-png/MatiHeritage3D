@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/heritage-palette.css" />
@@ -1887,9 +1887,33 @@
       /* Heritage Media Archive - alternating layout section */
       .heritage-media-section {
         position: relative;
-        padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2.5rem);
-        background: #ebe8df;
+        padding: clamp(4rem, 7vw, 7rem) clamp(1.25rem, 4vw, 2.5rem);
+        background: linear-gradient(180deg, #f7f8f6 0%, #eef2f4 100%);
         overflow: hidden;
+      }
+
+      .heritage-media-header {
+        max-width: 48rem;
+        margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      }
+
+      .heritage-media-header .section-label {
+        color: #00509d;
+      }
+
+      .heritage-media-header .section-title {
+        margin: 0;
+        color: #142a3b;
+        font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+        line-height: 1.08;
+      }
+
+      .heritage-media-header .section-subtitle {
+        max-width: 40rem;
+        margin-top: 1rem;
+        color: #596a78;
+        font-size: clamp(1rem, 1.5vw, 1.125rem);
+        line-height: 1.7;
       }
 
       .heritage-ocean-pattern {
@@ -1904,34 +1928,33 @@
       .heritage-media-section > .max-w-7xl {
         position: relative;
         z-index: 1;
+        max-width: 80rem;
       }
 
       .heritage-media-grid {
         display: flex;
         flex-direction: column;
-        gap: 5rem;
-        max-width: 1400px;
+        gap: clamp(1.5rem, 3vw, 2.5rem);
+        max-width: 78rem;
         margin: 0 auto;
-      }
-
-      @media (min-width: 1024px) {
-        .heritage-media-grid {
-          gap: 6rem;
-        }
       }
 
       .heritage-media-item {
         display: flex;
         flex-direction: column;
-        gap: 2rem;
-        align-items: center;
+        gap: 0;
+        align-items: stretch;
+        overflow: hidden;
+        border: 1px solid rgba(20, 42, 59, 0.1);
+        border-radius: 1.25rem;
+        background: #fff;
+        box-shadow: 0 14px 36px rgba(20, 42, 59, 0.08);
       }
 
-      @media (min-width: 768px) {
+      @media (min-width: 900px) {
         .heritage-media-item {
           flex-direction: row;
           align-items: stretch;
-          gap: 3rem;
         }
 
         .heritage-media-item.image-right {
@@ -1946,21 +1969,16 @@
       .heritage-media-image {
         position: relative;
         width: 100%;
-        min-height: 250px;
-        overflow: visible;
-        border-radius: 0;
-        box-shadow:
-          0 25px 50px rgba(0, 0, 0, 0.25),
-          0 0 0 1px rgba(255, 255, 255, 0.1);
+        min-height: clamp(15rem, 55vw, 23rem);
+        overflow: hidden;
+        box-shadow: none;
       }
 
-      /* Mobile-specific fix for image container */
       @media (max-width: 768px) {
         .heritage-media-image {
-          min-height: 200px;
+          min-height: 15rem;
         }
 
-        /* Ensure images display properly on mobile */
         .heritage-media-image img {
           display: block !important;
           width: 100% !important;
@@ -1980,57 +1998,17 @@
         }
       }
 
-      /* Lifted photograph shadow effect - exact implementation from gallery timeline */
-      .heritage-media-image::before,
-      .heritage-media-image::after {
-        content: "";
-        position: absolute;
-        bottom: -26px;
-        width: min(165px, calc(50% + 20px));
-        height: 26px;
-        background-image: url("assets/timeline-lifted-shadow.png");
-        background-repeat: no-repeat;
-        background-size: auto 26px;
-        pointer-events: none;
-        z-index: -1;
-      }
-
-      .heritage-media-image::before {
-        left: -20px;
-        background-position: left bottom;
-      }
-
-      .heritage-media-image::after {
-        right: -20px;
-        background-position: right bottom;
-      }
-
-      @media (min-width: 768px) {
+      @media (min-width: 900px) {
         .heritage-media-image {
-          width: 55%;
-          min-height: 450px;
-        }
-
-        .heritage-media-image::before,
-        .heritage-media-image::after {
-          bottom: -30px;
-          width: min(180px, calc(50% + 25px));
-          height: 30px;
-          background-size: auto 30px;
+          width: 52%;
+          min-height: 28rem;
+          flex: 0 0 52%;
         }
       }
 
       @media (min-width: 1024px) {
         .heritage-media-image {
-          min-height: 550px;
-        }
-
-        .heritage-media-image::before,
-        .heritage-media-image::after {
-          bottom: -35px;
-          width: min(200px, calc(50% + 30px));
-          height: 35px;
-          background-size: auto 35px;
+          min-height: 31rem;
         }
       }
 
@@ -2630,74 +2608,68 @@
       }
 
       .heritage-media-content {
-        padding: 2rem;
+        width: 100%;
+        padding: clamp(1.5rem, 4vw, 3.5rem);
         display: flex;
         flex-direction: column;
         justify-content: center;
         flex: 1;
-        background: var(--ink);
-        border-radius: 0;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        background: #fff;
       }
 
-      @media (min-width: 768px) {
+      @media (min-width: 900px) {
         .heritage-media-content {
-          padding: 3rem;
-          width: 45%;
+          width: 48%;
         }
       }
 
       .heritage-media-tag {
         display: inline-block;
-        font-size: 0.65rem;
+        font-size: 0.68rem;
         font-weight: 700;
-        letter-spacing: 0.2em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-        padding: 0.35rem 0.85rem;
+        padding: 0.4rem 0.8rem;
         border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        color: white;
+        background: #edf4fa;
+        border: 1px solid #d5e4f0;
+        color: #07518e;
         margin-bottom: 1rem;
         align-self: flex-start;
       }
 
       .heritage-media-tag.built {
-        background: rgba(0, 80, 157, 0.22);
-        border-color: rgba(127, 166, 224, 0.45);
+        background: #edf4fa;
+        border-color: #d5e4f0;
+        color: #07518e;
       }
 
       .heritage-media-tag.intangible {
-        background: rgba(255, 213, 0, 0.22);
-        border-color: rgba(255, 213, 0, 0.45);
+        background: #fff6dc;
+        border-color: #f0dfab;
+        color: #806000;
       }
 
       .heritage-media-tag.natural {
-        background: rgba(0, 80, 157, 0.22);
-        border-color: rgba(127, 166, 224, 0.45);
+        background: #eaf4ed;
+        border-color: #cfe3d4;
+        color: #34694b;
       }
 
       .heritage-media-title {
         font-family: "Cormorant Garamond", Georgia, serif;
-        font-size: 1.75rem;
+        font-size: clamp(1.9rem, 3vw, 2.5rem);
         font-weight: 700;
-        color: white;
+        color: #142a3b;
         margin-bottom: 0.75rem;
         line-height: 1.2;
       }
 
-      @media (min-width: 768px) {
-        .heritage-media-title {
-          font-size: 2rem;
-        }
-      }
-
       .heritage-media-description {
-        font-size: 0.95rem;
-        color: rgba(255, 255, 255, 0.8);
-        line-height: 1.6;
+        max-width: 42rem;
+        font-size: 1rem;
+        color: #586875;
+        line-height: 1.75;
         margin-bottom: 1.5rem;
       }
 
@@ -2705,11 +2677,11 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--amber-light);
+        color: #00509d;
         transition:
           gap 0.3s ease,
           color 0.3s ease;
@@ -2718,7 +2690,260 @@
 
       .heritage-media-link:hover {
         gap: 0.75rem;
-        color: var(--amber);
+        color: #003b70;
+      }
+
+      .heritage-justified-gallery {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: clamp(4.5rem, 8vw, 7rem);
+        gap: 0.55rem;
+        max-width: 78rem;
+        margin: 0 auto clamp(1.75rem, 4vw, 3rem);
+        padding: 0;
+        list-style: none;
+      }
+
+      .heritage-mosaic-tile {
+        grid-row: span 2;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: 0.85rem;
+        background: #dce4e8;
+      }
+
+      .heritage-mosaic-tile:nth-child(1),
+      .heritage-mosaic-tile:nth-child(2),
+      .heritage-mosaic-tile:nth-child(10),
+      .heritage-mosaic-tile:nth-child(11) {
+        grid-column: span 3;
+      }
+
+      .heritage-mosaic-tile:nth-child(3),
+      .heritage-mosaic-tile:nth-child(12) {
+        grid-column: span 6;
+      }
+
+      .heritage-mosaic-tile:nth-child(4) {
+        grid-column: span 5;
+      }
+
+      .heritage-mosaic-tile:nth-child(5) {
+        grid-column: span 4;
+      }
+
+      .heritage-mosaic-tile:nth-child(6) {
+        grid-column: span 3;
+      }
+
+      .heritage-mosaic-tile:nth-child(7),
+      .heritage-mosaic-tile:nth-child(8),
+      .heritage-mosaic-tile:nth-child(9) {
+        grid-column: span 4;
+      }
+
+      .heritage-mosaic-link {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        color: #fff;
+        text-decoration: none;
+        isolation: isolate;
+      }
+
+      .heritage-mosaic-link::after {
+        position: absolute;
+        z-index: 0;
+        inset: 30% 0 0;
+        background: linear-gradient(transparent, rgba(7, 24, 39, 0.78));
+        content: "";
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+
+      .heritage-mosaic-link img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+
+      .heritage-mosaic-caption {
+        position: absolute;
+        z-index: 1;
+        right: 1rem;
+        bottom: 1rem;
+        left: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        color: #fff;
+        opacity: 0;
+        transform: translateY(0.35rem);
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+
+      .heritage-mosaic-category {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .heritage-mosaic-caption strong {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+        line-height: 1.1;
+      }
+
+      .heritage-mosaic-link:hover img,
+      .heritage-mosaic-link:focus-visible img {
+        transform: scale(1.04);
+      }
+
+      .heritage-mosaic-link:hover::after,
+      .heritage-mosaic-link:focus-visible::after,
+      .heritage-mosaic-link:hover .heritage-mosaic-caption,
+      .heritage-mosaic-link:focus-visible .heritage-mosaic-caption {
+        opacity: 1;
+      }
+
+      .heritage-mosaic-link:hover .heritage-mosaic-caption,
+      .heritage-mosaic-link:focus-visible .heritage-mosaic-caption {
+        transform: translateY(0);
+      }
+
+      .heritage-mosaic-link:focus-visible {
+        outline: 3px solid #00509d;
+        outline-offset: -3px;
+      }
+
+      .heritage-media-stories {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        max-width: 78rem;
+        margin: 0 auto;
+      }
+
+      .heritage-media-story {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: clamp(1.25rem, 2.5vw, 2rem);
+        border: 1px solid rgba(20, 42, 59, 0.1);
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 10px 28px rgba(20, 42, 59, 0.06);
+      }
+
+      .heritage-media-story .heritage-media-title {
+        margin-bottom: 0.5rem;
+        font-size: clamp(1.6rem, 2.2vw, 2rem);
+      }
+
+      .heritage-media-story .heritage-media-description {
+        margin-bottom: 1rem;
+      }
+
+      @media (min-width: 600px) and (max-width: 899px) {
+        .heritage-justified-gallery {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          grid-auto-rows: clamp(4.5rem, 10vw, 6rem);
+        }
+
+        .heritage-mosaic-tile:nth-child(1) {
+          grid-column: span 4;
+        }
+
+        .heritage-mosaic-tile:nth-child(2),
+        .heritage-mosaic-tile:nth-child(3) {
+          grid-column: span 2;
+        }
+
+        .heritage-mosaic-tile:nth-child(4) {
+          grid-column: span 5;
+        }
+
+        .heritage-mosaic-tile:nth-child(5) {
+          grid-column: span 3;
+        }
+
+        .heritage-mosaic-tile:nth-child(6) {
+          grid-column: span 3;
+        }
+
+        .heritage-mosaic-tile:nth-child(7) {
+          grid-column: span 2;
+        }
+
+        .heritage-mosaic-tile:nth-child(8) {
+          grid-column: span 3;
+        }
+
+        .heritage-mosaic-tile:nth-child(9) {
+          grid-column: span 5;
+        }
+
+        .heritage-mosaic-tile:nth-child(10) {
+          grid-column: span 3;
+        }
+
+        .heritage-mosaic-tile:nth-child(11),
+        .heritage-mosaic-tile:nth-child(12) {
+          grid-column: span 4;
+        }
+      }
+
+      @media (max-width: 699px) {
+        .heritage-media-stories {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 599px) {
+        .heritage-justified-gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-auto-rows: clamp(7rem, 34vw, 10rem);
+          gap: 0.4rem;
+        }
+
+        .heritage-justified-gallery .heritage-mosaic-tile {
+          grid-column: span 1;
+          grid-row: span 1;
+          border-radius: 0.6rem;
+        }
+
+        .heritage-mosaic-caption {
+          right: 0.65rem;
+          bottom: 0.65rem;
+          left: 0.65rem;
+        }
+
+        .heritage-mosaic-caption strong {
+          font-size: 1rem;
+        }
+
+      }
+
+      @media (hover: none) {
+        .heritage-mosaic-link::after,
+        .heritage-mosaic-caption {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .heritage-mosaic-link img,
+        .heritage-mosaic-link::after,
+        .heritage-mosaic-caption {
+          transition: none;
+        }
       }
 
       .heritage-card {
@@ -2803,17 +3028,77 @@
         height: 100%;
         min-height: 400px;
         overflow: hidden;
+        background: #00296b;
       }
 
       .map-promo-image img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
         object-position: center;
+        opacity: 0;
+        transition: opacity 1.2s ease-in-out;
+      }
+
+      .map-promo-image img.is-active {
+        opacity: 1;
+      }
+
+      .map-promo-image::after {
+        position: absolute;
+        z-index: 1;
+        inset: 45% 0 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0),
+          rgba(0, 0, 0, 0.72)
+        );
+        content: "";
+        pointer-events: none;
+      }
+
+      .map-promo-caption {
+        position: absolute;
+        z-index: 2;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        color: #fff;
+        text-shadow:
+          0 2px 5px rgba(0, 0, 0, 0.95),
+          0 4px 14px rgba(0, 0, 0, 0.8);
+      }
+
+      .map-promo-caption-category {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: #fff;
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .map-promo-caption-name {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(2.25rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.05;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .map-promo-image img {
+          transition: none;
+        }
       }
 
       .map-promo-content {
         position: relative;
+        isolation: isolate;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -2835,14 +3120,60 @@
         }
       }
 
+      .map-promo-boundary {
+        position: absolute;
+        z-index: 0;
+        top: 50%;
+        right: clamp(1rem, 3vw, 3rem);
+        width: clamp(8rem, 15vw, 12rem);
+        height: 84%;
+        opacity: 0.22;
+        mix-blend-mode: screen;
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+
+      .map-promo-boundary svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .map-promo-boundary path {
+        fill: rgba(255, 255, 255, 0.025);
+        stroke: rgba(255, 255, 255, 0.72);
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .map-promo-content > :not(.map-promo-compass):not(.map-promo-boundary) {
+        position: relative;
+        z-index: 1;
+      }
+
       .map-promo-compass {
         position: absolute;
+        z-index: 1;
         top: 2rem;
         right: 2rem;
         width: 48px;
         height: 48px;
         opacity: 0.6;
         color: rgba(255, 255, 255, 0.4);
+      }
+
+      .map-promo-map-attribution {
+        align-self: flex-end;
+        margin-top: -1.25rem;
+        color: rgba(255, 255, 255, 0.62);
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 0.65rem;
+      }
+
+      .map-promo-map-attribution a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
       }
 
       .map-promo-heading {
@@ -2974,7 +3305,20 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: center;
         transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      .heritage-card-built img {
+        object-position: 58% 18%;
+      }
+
+      .heritage-card-intangible img {
+        object-position: center 35%;
+      }
+
+      .heritage-card-natural img {
+        object-position: center 48%;
       }
 
       .heritage-card:hover img {
@@ -2987,8 +3331,9 @@
         background: linear-gradient(
           to top,
           rgba(16, 41, 48, 0.94) 0%,
-          rgba(16, 41, 48, 0.42) 45%,
-          transparent 72%
+          rgba(16, 41, 48, 0.48) 38%,
+          rgba(16, 41, 48, 0.08) 68%,
+          transparent 100%
         );
         transition: background 0.4s ease;
       }
@@ -3126,44 +3471,8 @@
       .section-heritage {
         position: relative;
         padding: 7rem 1.5rem;
-        background:
-          radial-gradient(
-            ellipse at 12% 0%,
-            rgba(4, 120, 87, 0.07),
-            transparent 38%
-          ),
-          linear-gradient(145deg, #fbfaf6 0%, #f1ede3 100%);
+        background: #ebe8df;
         overflow: hidden;
-      }
-
-      .heritage-section-grid {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        pointer-events: none;
-      }
-
-      .heritage-section-grid svg {
-        width: 100%;
-        height: 100%;
-        min-height: 100%;
-      }
-
-      .heritage-section-grid path {
-        fill: none;
-        stroke: rgba(27, 74, 86, 0.11);
-        stroke-width: 1.2;
-        vector-effect: non-scaling-stroke;
-      }
-
-      .heritage-section-grid .heritage-section-grid__green {
-        stroke: rgba(4, 120, 87, 0.09);
-      }
-
-      .heritage-section-grid circle {
-        fill: #b6924c;
-        opacity: 0.55;
       }
 
       .section-heritage .section-label {
@@ -3171,8 +3480,7 @@
       }
 
       .section-heritage .section-label::before {
-        display: block;
-        background: linear-gradient(90deg, #17684d, #b6924c);
+        display: none;
       }
 
       .section-heritage .section-title {
@@ -3181,6 +3489,308 @@
 
       .section-heritage .section-subtitle {
         color: #58666b;
+      }
+
+      .section-heritage {
+        padding-top: clamp(5rem, 7vw, 7rem);
+        padding-bottom: clamp(5rem, 7vw, 7rem);
+        padding-left: 0;
+        padding-right: 0;
+        background: #ebe8df;
+      }
+
+      .section-heritage .section-header {
+        max-width: 48rem;
+        margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
+        padding-inline: 0;
+      }
+
+      .section-heritage > .max-w-7xl {
+        max-width: none;
+        width: 100%;
+        box-sizing: border-box;
+        margin-inline: 0;
+        padding-inline: clamp(1rem, 1.5vw, 1.75rem);
+      }
+
+      .section-heritage .section-title {
+        font-size: clamp(2.35rem, 4.5vw, 3.75rem);
+        text-wrap: balance;
+      }
+
+      .section-heritage .section-subtitle {
+        max-width: 42rem;
+        font-size: clamp(1rem, 1.5vw, 1.125rem);
+      }
+
+      .section-heritage .heritage-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 2vw, 1.5rem);
+      }
+
+      .section-heritage .heritage-card {
+        width: 100%;
+        min-height: clamp(520px, 36vw, 680px);
+        border-radius: 0;
+        border: 0;
+      }
+
+      .section-heritage .heritage-card:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .section-heritage .heritage-card-overlay {
+        background: linear-gradient(
+          to top,
+          rgba(9, 38, 55, 0.72) 0%,
+          rgba(9, 38, 55, 0.46) 42%,
+          rgba(9, 38, 55, 0.14) 75%,
+          rgba(9, 38, 55, 0.02) 100%
+        );
+      }
+
+      .section-heritage .heritage-card:hover .heritage-card-overlay {
+        background: linear-gradient(
+          to top,
+          rgba(9, 38, 55, 0.72) 0%,
+          rgba(9, 38, 55, 0.46) 42%,
+          rgba(9, 38, 55, 0.14) 75%,
+          rgba(9, 38, 55, 0.02) 100%
+        );
+      }
+
+      .section-heritage .heritage-card-built .heritage-card-overlay,
+      .section-heritage .heritage-card-built:hover .heritage-card-overlay {
+        background: linear-gradient(
+          to top,
+          rgba(9, 38, 55, 0.64) 0%,
+          rgba(9, 38, 55, 0.38) 42%,
+          rgba(9, 38, 55, 0.1) 75%,
+          rgba(9, 38, 55, 0.02) 100%
+        );
+      }
+
+      .section-heritage .heritage-card:hover img {
+        transform: none;
+      }
+
+      .section-heritage .heritage-card-shine {
+        display: none;
+      }
+
+      .section-heritage .heritage-card::after {
+        display: none;
+      }
+
+      .section-heritage .heritage-card:hover::after {
+        display: none;
+      }
+
+      .section-heritage *,
+      .section-heritage *::before,
+      .section-heritage *::after {
+        transition: none !important;
+      }
+
+      .section-heritage .heritage-card,
+      .section-heritage .heritage-card:hover,
+      .section-heritage .heritage-card img,
+      .section-heritage .heritage-card:hover img,
+      .section-heritage .heritage-card-overlay,
+      .section-heritage .heritage-card:hover .heritage-card-overlay,
+      .section-heritage .heritage-card::after,
+      .section-heritage .heritage-card:hover::after,
+      .section-heritage .heritage-link,
+      .section-heritage .heritage-link:hover {
+        transform: none !important;
+        opacity: 1;
+        filter: none;
+        box-shadow: none;
+      }
+
+      .section-heritage .heritage-card-body {
+        top: auto;
+        right: 0;
+        bottom: 7rem;
+        left: 0;
+        width: auto;
+        padding: clamp(1.25rem, 2.2vw, 1.75rem);
+        padding-bottom: 0;
+        transform: none;
+      }
+
+      .section-heritage .heritage-tag {
+        display: block;
+        align-self: center;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        backdrop-filter: none;
+        color: #18364a;
+        font-family: "Oswald", "Source Sans 3", sans-serif;
+        font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        line-height: 1.15;
+        text-align: center;
+        text-transform: none;
+      }
+
+      .section-heritage .heritage-tag-accent {
+        color: #9a741d;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.12em;
+        font-style: italic;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      .section-heritage .heritage-card-group {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: clamp(0.65rem, 1vw, 0.9rem);
+      }
+
+      .section-heritage .heritage-card h3 {
+        max-width: none;
+        margin-bottom: 0.75rem;
+        font-size: clamp(1.5rem, 2.3vw, 2.25rem);
+        line-height: 1.05;
+        text-wrap: balance;
+      }
+
+      .section-heritage .heritage-card p {
+        max-width: none;
+        min-height: 3.3em;
+        margin-bottom: 1.35rem;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: clamp(0.9rem, 1.1vw, 1rem);
+        line-height: 1.65;
+      }
+
+      .section-heritage .heritage-link {
+        min-height: 48px;
+        gap: 0;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid #fdc500;
+        border-radius: 50px;
+        background-color: #fdc500;
+        color: #102d42;
+        font-family: "Source Sans 3", sans-serif;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+        cursor: pointer;
+      }
+
+      .section-heritage .heritage-link:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .section-heritage .heritage-card > .heritage-link {
+        position: absolute;
+        bottom: 4.5rem;
+        left: clamp(1.25rem, 2.2vw, 1.75rem);
+        z-index: 3;
+      }
+
+      .section-heritage .heritage-link:hover {
+        gap: 0;
+        border-color: #ffd500;
+        background-color: #ffd500;
+        color: #102d42;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        transform: none;
+      }
+
+      @media (max-width: 1024px) and (min-width: 681px) {
+        .section-heritage .heritage-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .section-heritage .heritage-card {
+          min-height: 520px;
+        }
+
+        .section-heritage .heritage-card-natural {
+          grid-column: auto;
+        }
+
+        .section-heritage .heritage-card-body {
+          bottom: 7rem;
+          width: auto;
+          padding: 1.75rem;
+          padding-bottom: 0;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .section-heritage {
+          padding-inline: 0;
+        }
+
+        .section-heritage .section-header {
+          margin-bottom: 2.25rem;
+        }
+
+        .section-heritage .section-title {
+          font-size: clamp(2.1rem, 11vw, 2.75rem);
+        }
+
+        .section-heritage .heritage-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .section-heritage .heritage-card {
+          min-height: 520px;
+        }
+
+        .section-heritage .heritage-card-overlay {
+          background: linear-gradient(
+            to top,
+            rgba(9, 38, 55, 0.72) 0%,
+            rgba(9, 38, 55, 0.46) 48%,
+            rgba(9, 38, 55, 0.14) 82%,
+            rgba(9, 38, 55, 0.02) 100%
+          );
+        }
+
+        .section-heritage .heritage-card:hover .heritage-card-overlay {
+          background: linear-gradient(
+            to top,
+            rgba(9, 38, 55, 0.72) 0%,
+            rgba(9, 38, 55, 0.46) 48%,
+            rgba(9, 38, 55, 0.14) 82%,
+            rgba(9, 38, 55, 0.02) 100%
+          );
+        }
+
+        .section-heritage .heritage-card-body {
+          top: auto;
+          bottom: 7rem;
+          width: 100%;
+          padding: 1.5rem;
+          padding-bottom: 0;
+          transform: none;
+        }
+
+        .section-heritage .heritage-card > .heritage-link {
+          bottom: 4rem;
+          left: 1.5rem;
+        }
+
+        .section-heritage .heritage-card h3 {
+          font-size: clamp(1.75rem, 8vw, 2.35rem);
+        }
+
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -4013,11 +4623,12 @@
 
       .gallery-featured-video {
         position: relative;
-        width: min(100%, 72rem);
-        margin: clamp(1.75rem, 3vw, 2.75rem) auto 0;
+        width: min(100%, 84rem);
+        margin: clamp(2rem, 3.5vw, 3rem) auto 0;
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: clamp(0.25rem, 1vw, 0.75rem);
         z-index: 8;
         padding: 0.55rem;
         border: 1px solid rgba(0, 41, 107, 0.1);
@@ -4027,7 +4638,9 @@
       }
 
       .gallery-featured-video__frame {
-        width: 100%;
+        flex: 1 1 0%;
+        width: auto;
+        min-width: 0;
         aspect-ratio: 16 / 9;
         overflow: hidden;
         border-radius: 0.75rem;
@@ -4039,6 +4652,259 @@
         width: 100%;
         height: 100%;
         border: 0;
+      }
+
+      .gallery-featured-video__nav {
+        position: absolute;
+        top: 50%;
+        z-index: 4;
+        display: flex;
+        flex: 0 0 6rem;
+        width: 6rem;
+        height: 7.5rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #18364a;
+        font-family: Arial, sans-serif;
+        font-size: clamp(5.5rem, 6.5vw, 7.5rem);
+        font-weight: 700;
+        line-height: 1;
+        transform: translateY(-50%);
+        cursor: pointer;
+        transition: color 160ms ease, transform 160ms ease;
+      }
+
+      .gallery-featured-video__nav--previous {
+        left: -6.25rem;
+      }
+
+      .gallery-featured-video__nav--next {
+        right: -6.25rem;
+      }
+
+      .gallery-featured-video__nav:hover {
+        color: #ffcc00;
+        transform: translateY(-50%) scale(1.08);
+      }
+
+      .gallery-featured-video__nav:focus-visible {
+        outline: 2px solid #ffcc00;
+        outline-offset: -2px;
+      }
+
+      .gallery-featured-video__pagination {
+        position: absolute;
+        z-index: 4;
+        bottom: 1.15rem;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.5rem 0.7rem;
+        border-radius: 9999px;
+        background: rgba(24, 54, 74, 0.72);
+        transform: translateX(-50%);
+      }
+
+      .gallery-featured-video__indicator {
+        width: 0.6rem;
+        height: 0.6rem;
+        padding: 0;
+        border: 0;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.72);
+        cursor: pointer;
+        transition: width 160ms ease, background 160ms ease;
+      }
+
+      .gallery-featured-video__indicator.is-active {
+        width: 1.35rem;
+        background: #ffcc00;
+      }
+
+      .gallery-featured-video__indicator:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 1024px) {
+        .gallery-featured-video__nav {
+          flex-basis: 4.5rem;
+          width: 4.5rem;
+          height: 6rem;
+          font-size: clamp(4rem, 6vw, 5.5rem);
+        }
+
+        .gallery-featured-video__nav--previous {
+          left: -1.25rem;
+        }
+
+        .gallery-featured-video__nav--next {
+          right: -1.25rem;
+        }
+      }
+
+      .gallery-heritage-photos {
+        position: relative;
+        z-index: 8;
+        width: min(100%, 84rem);
+        margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+        display: grid;
+        gap: clamp(2.5rem, 5vw, 4rem);
+      }
+
+      .gallery-heritage-photo-collection h2 {
+        margin: 0 0 1.25rem;
+        color: #18364a;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-weight: 700;
+        line-height: 1.1;
+        text-align: left;
+      }
+
+      .gallery-heritage-photo-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .gallery-heritage-photo-header h2 {
+        margin: 0;
+      }
+
+      .gallery-heritage-photo-header .gallery-heritage-section-title {
+        color: #102d42;
+        font-family: "Source Sans 3", sans-serif;
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .gallery-heritage-photo-link {
+        flex: 0 0 auto;
+        padding: 0 0 0.3rem;
+        border-bottom: 2px solid #d5aa18;
+        background: transparent;
+        color: #18364a;
+      }
+
+      .gallery-heritage-photo-link span {
+        color: #b68b1a;
+      }
+
+      .gallery-heritage-photo-link:hover {
+        gap: 0.5rem;
+        border-bottom-color: #d5aa18;
+        color: #18364a;
+        transform: none;
+      }
+
+      .gallery-heritage-photo-link:focus-visible {
+        outline: 2px solid #18364a;
+        outline-offset: 4px;
+      }
+
+      .gallery-heritage-photo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: clamp(9rem, 14vw, 13rem);
+        gap: 0.65rem;
+      }
+
+      .gallery-heritage-photo {
+        position: relative;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        background: #dce4e8;
+      }
+
+      .gallery-heritage-photo:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+
+      .gallery-heritage-photo a {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        color: #fff;
+        text-decoration: none;
+      }
+
+      .gallery-heritage-photo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .gallery-heritage-photo a::after {
+        position: absolute;
+        inset: 30% 0 0;
+        background: linear-gradient(transparent, rgba(7, 24, 39, 0.78));
+        content: "";
+      }
+
+      .gallery-heritage-photo span {
+        position: absolute;
+        z-index: 1;
+        right: 0.9rem;
+        bottom: 0.8rem;
+        left: 0.9rem;
+        color: #fff;
+        font-size: clamp(0.85rem, 1.2vw, 1rem);
+        font-weight: 700;
+        line-height: 1.2;
+        text-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+      }
+
+      .gallery-heritage-photo:first-child span {
+        right: 1.25rem;
+        bottom: 1.1rem;
+        left: 1.25rem;
+        font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      }
+
+      @media (max-width: 768px) {
+        .gallery-heritage-photos {
+          margin-top: 2rem;
+          gap: 2.5rem;
+        }
+
+        .gallery-heritage-photo-header {
+          gap: 0.75rem;
+        }
+
+        .gallery-heritage-photo-header h2 {
+          font-size: clamp(1.45rem, 4vw, 2rem);
+        }
+
+        .gallery-heritage-photo-header .gallery-heritage-section-title {
+          font-size: clamp(1.5rem, 5vw, 2rem);
+        }
+
+        .gallery-heritage-photo-link {
+          font-size: 0.7rem;
+        }
+
+        .gallery-heritage-photo-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-auto-rows: clamp(8rem, 22vw, 11rem);
+        }
+
+        .gallery-heritage-photo:first-child {
+          grid-column: span 2;
+          grid-row: span 1;
+        }
       }
 
       /* Premium Cinematic Overlay */
@@ -4148,45 +5014,8 @@
         justify-content: flex-start;
         align-items: center;
         overflow: hidden;
-        background: #fbfaf7;
+        background: #ebe8df;
         margin: 0;
-      }
-
-      .gallery-scene--opening::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        pointer-events: none;
-        background:
-          radial-gradient(
-            ellipse 18rem 12rem at 7% 42%,
-            transparent 71%,
-            rgba(27, 74, 86, 0.085) 71.4%,
-            transparent 72.1%,
-            transparent 78%,
-            rgba(4, 120, 87, 0.07) 78.4%,
-            transparent 79.1%
-          ),
-          radial-gradient(
-            ellipse 20rem 14rem at 95% 70%,
-            transparent 69%,
-            rgba(27, 74, 86, 0.08) 69.4%,
-            transparent 70.1%,
-            transparent 77%,
-            rgba(4, 120, 87, 0.06) 77.4%,
-            transparent 78.1%
-          ),
-          radial-gradient(
-            circle at 10% 22%,
-            rgba(182, 146, 76, 0.45) 0 2px,
-            transparent 2.5px
-          ),
-          radial-gradient(
-            circle at 91% 81%,
-            rgba(182, 146, 76, 0.35) 0 2px,
-            transparent 2.5px
-          );
       }
 
       .gallery-scene--opening .gallery-scene-content {
@@ -4194,7 +5023,7 @@
         top: auto;
         right: auto;
         left: auto;
-        width: min(100%, 72rem);
+        width: min(100%, 84rem);
         height: auto;
         max-width: 100%;
         max-height: none;
@@ -4218,19 +5047,18 @@
       .gallery-scene--opening .gallery-scene-title {
         max-width: 100%;
         margin: 0;
-        color: var(--forest-dark);
-        font-size: clamp(2.4rem, 4.4vw, 4.25rem);
+        color: #18364a;
+        font-size: clamp(2.35rem, 4.5vw, 3.75rem);
         line-height: 1.04;
         text-shadow: none;
       }
 
-      .gallery-scene--opening .gallery-scene-title::after {
-        content: "";
-        display: block;
-        width: 3.5rem;
-        height: 2px;
-        margin: 1rem auto 0;
-        background: #e5d38c;
+      .gallery-scene--opening .gallery-scene-description {
+        max-width: 46rem;
+        margin: 1.15rem auto 0;
+        color: #58666b;
+        font-size: clamp(1rem, 1.4vw, 1.2rem);
+        line-height: 1.7;
       }
 
       .gallery-scene--photo,
@@ -4786,6 +5614,36 @@
           border-radius: 0.6rem;
         }
 
+        .gallery-featured-video__nav {
+          flex-basis: 3.25rem;
+          width: 3.25rem;
+          height: 4.5rem;
+          font-size: 3.75rem;
+        }
+
+        .gallery-featured-video__nav--previous {
+          left: -0.5rem;
+        }
+
+        .gallery-featured-video__nav--next {
+          right: -0.5rem;
+        }
+
+        .gallery-featured-video__pagination {
+          bottom: 0.75rem;
+          gap: 0.45rem;
+          padding: 0.4rem 0.6rem;
+        }
+
+        .gallery-featured-video__indicator {
+          width: 0.5rem;
+          height: 0.5rem;
+        }
+
+        .gallery-featured-video__indicator.is-active {
+          width: 1.1rem;
+        }
+
         .gallery-scene--opening .gallery-scene-content {
           width: 100%;
         }
@@ -4796,7 +5654,12 @@
         }
 
         .gallery-scene--opening .gallery-scene-title {
-          font-size: clamp(2.15rem, 9vw, 3rem);
+          font-size: clamp(2.1rem, 11vw, 2.75rem);
+        }
+
+        .gallery-scene--opening .gallery-scene-description {
+          margin-top: 0.9rem;
+          font-size: 0.95rem;
         }
 
         .gallery-scene-lead {
@@ -5088,25 +5951,6 @@
 
       <!-- Heritage Categories -->
       <section id="heritage" class="section-heritage">
-        <div class="heritage-section-grid" aria-hidden="true">
-          <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-            <g>
-              <path d="M-90 128C18 40 128 38 226 112s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
-              <path d="M-100 151C8 63 118 61 216 135s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
-              <path d="M-110 174C-2 86 108 84 206 158s152 104 246 34 174-97 274-24 180 107 278 28 172-92 266-27" />
-              <path d="M-95 552C16 466 125 460 219 531s150 100 247 34 174-95 274-25 179 110 278 30 173-92 264-29" />
-              <path d="M-105 575C6 489 115 483 209 554s150 100 247 34 174-95 274-25 179 110 278 30 173-92 264-29" />
-              <path class="heritage-section-grid__green" d="M812 228c58-48 141-47 192 3s48 131-3 181-135 51-186 1-54-136-3-185Z" />
-              <path class="heritage-section-grid__green" d="M832 249c45-36 107-35 145 2s36 99-2 137-101 39-139 1-42-103-4-140Z" />
-              <path class="heritage-section-grid__green" d="M851 270c31-25 74-24 99 1s24 67-1 93-68 26-94 1-29-70-4-95Z" />
-            </g>
-            <g>
-              <circle cx="229" cy="113" r="3" />
-              <circle cx="962" cy="412" r="3" />
-              <circle cx="216" cy="553" r="3" />
-            </g>
-          </svg>
-        </div>
         <div class="max-w-7xl mx-auto relative z-10">
           <div class="section-header reveal">
             <p class="section-label">Heritage Collections</p>
@@ -5120,86 +5964,90 @@
           </div>
 
           <div class="heritage-grid">
-            <article
-              class="heritage-card heritage-card-built reveal reveal-delay-1"
-            >
-              <span class="heritage-count">11 Sites</span>
-              <img
-                src="assets/data/Built Heritage/Pylon Monument/Photographs/Old/Pylon.jpg"
-                alt="Pylon Monument"
-                loading="lazy"
-              />
-              <div class="heritage-card-overlay"></div>
-              <div class="heritage-card-shine" aria-hidden="true"></div>
-              <div class="heritage-card-body">
-                <span class="heritage-tag heritage-tag-built"
-                  >Built Heritage</span
-                >
-                <h3 class="display-font">Landmarks & Structures</h3>
-                <p>
-                  Pylon Monument, Subangan Museum, Gabaldon buildings, and other
-                  historical structures preserved in 3D and photographs.
-                </p>
+            <div class="heritage-card-group">
+              <span class="heritage-tag heritage-tag-built"
+                >Built <span class="heritage-tag-accent">Heritage</span></span
+              >
+              <article
+                class="heritage-card heritage-card-built reveal reveal-delay-1"
+              >
+                <img
+                  src="assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Manuscript/capitol.avif"
+                  alt="Provincial Capitol of Davao Oriental"
+                  loading="lazy"
+                />
+                <div class="heritage-card-overlay"></div>
+                <div class="heritage-card-shine" aria-hidden="true"></div>
+                <div class="heritage-card-body">
+                  <h3 class="display-font">Honoring Our Historic Landmarks</h3>
+                  <p>
+                    Explore monuments and historic buildings through 3D
+                    experiences and archival photographs.
+                  </p>
+                </div>
                 <a href="3dexplore.html" class="heritage-link">
                   Explore sites
-                  <span aria-hidden="true">→</span>
                 </a>
-              </div>
-            </article>
+              </article>
+            </div>
 
-            <article
-              class="heritage-card heritage-card-intangible reveal reveal-delay-2"
-            >
-              <span class="heritage-count">3 Traditions</span>
-              <img
-                src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2758.jpg"
-                alt="Sambuokan Festival"
-                loading="lazy"
-              />
-              <div class="heritage-card-overlay"></div>
-              <div class="heritage-card-shine" aria-hidden="true"></div>
-              <div class="heritage-card-body">
-                <span class="heritage-tag heritage-tag-intangible"
-                  >Intangible Cultural Heritage</span
+            <div class="heritage-card-group">
+              <span class="heritage-tag heritage-tag-intangible"
+                >Intangible Cultural
+                <span class="heritage-tag-accent">Heritage</span></span
+              >
+              <article
+                class="heritage-card heritage-card-intangible reveal reveal-delay-2"
+              >
+                <img
+                  src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2758.jpg"
+                  alt="Sambuokan Festival"
+                  loading="lazy"
+                />
+                <div class="heritage-card-overlay"></div>
+                <div class="heritage-card-shine" aria-hidden="true"></div>
+                <div class="heritage-card-body">
+                  <h3 class="display-font">Celebrating Living Traditions</h3>
+                  <p>
+                    Discover the festivals and creative expressions that keep
+                    Mati's cultural story alive.
+                  </p>
+                </div>
+                <a
+                  href="galleryintangibleculturalheritage.html"
+                  class="heritage-link"
                 >
-                <h3 class="display-font">Culture & Traditions</h3>
-                <p>
-                  Sambuokan Festival, Pujada Festival, and the works of Dioscoro
-                  Vicentino — celebrating Mati's living cultural identity.
-                </p>
-                <a href="gallery.html" class="heritage-link">
                   View gallery
-                  <span aria-hidden="true">→</span>
                 </a>
-              </div>
-            </article>
+              </article>
+            </div>
 
-            <article
-              class="heritage-card heritage-card-natural reveal reveal-delay-3"
-            >
-              <span class="heritage-count">8 Sites</span>
-              <img
-                src="assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg"
-                alt="Pujada Island"
-                loading="lazy"
-              />
-              <div class="heritage-card-overlay"></div>
-              <div class="heritage-card-shine" aria-hidden="true"></div>
-              <div class="heritage-card-body">
-                <span class="heritage-tag heritage-tag-natural"
-                  >Natural Heritage</span
-                >
-                <h3 class="display-font">Coasts & Landscapes</h3>
-                <p>
-                  Dahican Shoreline, Pujada Bay, Sleeping Dinosaur, Oak Island,
-                  and Mati's protected natural treasures.
-                </p>
-                <a href="gallery.html" class="heritage-link">
+            <div class="heritage-card-group">
+              <span class="heritage-tag heritage-tag-natural"
+                >Natural <span class="heritage-tag-accent">Heritage</span></span
+              >
+              <article
+                class="heritage-card heritage-card-natural reveal reveal-delay-3"
+              >
+                <img
+                  src="assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg"
+                  alt="Pujada Island"
+                  loading="lazy"
+                />
+                <div class="heritage-card-overlay"></div>
+                <div class="heritage-card-shine" aria-hidden="true"></div>
+                <div class="heritage-card-body">
+                  <h3 class="display-font">Protecting Natural Heritage</h3>
+                  <p>
+                    Experience Mati's shores, islands, and landscapes, preserved
+                    as enduring natural treasures.
+                  </p>
+                </div>
+                <a href="gallerynaturalheritage.html" class="heritage-link">
                   Discover nature
-                  <span aria-hidden="true">→</span>
                 </a>
-              </div>
-            </article>
+              </article>
+            </div>
           </div>
         </div>
       </section>
@@ -5213,19 +6061,32 @@
         <!-- Opening Scene -->
         <div class="gallery-scene gallery-scene--opening">
           <div class="gallery-scene-content">
-            <p class="gallery-scene-eyebrow">
-              A Celebration of Mati's Living Culture
-            </p>
             <h1 class="gallery-scene-title display-font">
-              Sambuokan Festival in Motion
+              Stories That Shape Mati
             </h1>
+            <p class="gallery-scene-description">
+              Discover the places, traditions, and celebrations that reflect
+              the many sides of Mati's heritage.
+            </p>
           </div>
 
-          <div class="gallery-featured-video">
+          <div
+            class="gallery-featured-video"
+            role="region"
+            aria-label="Mati heritage video carousel"
+          >
+            <button
+              class="gallery-featured-video__nav gallery-featured-video__nav--previous"
+              id="gallery-featured-video-previous"
+              type="button"
+              aria-label="Previous heritage video"
+            >
+              ‹
+            </button>
             <div class="gallery-featured-video__frame">
               <iframe
-                src="https://www.youtube.com/embed/DUc4g-wyjtI?si=YPVqwXquuRlwZTX5"
-                title="YouTube video player"
+                src="https://www.youtube.com/embed/DUc4g-wyjtI?si=YPVqwXquuRlwZTX5&amp;enablejsapi=1&amp;autoplay=1&amp;mute=1&amp;playsinline=1"
+                title="Featured Mati heritage video"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -5233,269 +6094,322 @@
                 loading="lazy"
               ></iframe>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Heritage Media Archive - Detailed Heritage Showcase -->
-      <section class="heritage-media-section">
-        <div class="max-w-7xl mx-auto">
-          <div class="section-header reveal">
-            <p class="section-subtitle">
-              View authentic photographs and videos documenting the cultural,
-              historical, and natural treasures of Mati City.
-            </p>
-          </div>
-
-          <div class="heritage-media-grid">
-            <!-- Built Heritage - Image Right, Text Left -->
-            <article
-              class="heritage-media-item image-right reveal reveal-delay-1"
+            <button
+              class="gallery-featured-video__nav gallery-featured-video__nav--next"
+              id="gallery-featured-video-next"
+              type="button"
+              aria-label="Next heritage video"
             >
-              <div class="heritage-media-image">
-                <div class="before-after-slider" id="pylon-slider">
-                  <div class="before-after-container">
-                    <img
-                      src="assets/data/Built Heritage/Pylon Monument/Photographs/Old/Pylon.jpg"
-                      alt="Pylon Monument - Historical Photo"
-                      class="before-after-image before-image"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <img
-                      src="assets/data/Built Heritage/Pylon Monument/Photographs/New/Pylon-Present-optimized.webp"
-                      alt="Pylon Monument - Present Day Photo"
-                      class="before-after-image after-image"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div class="before-after-overlay">
-                      <div class="before-after-label before-label">
-                        Present Day
-                      </div>
-                      <div class="before-after-label after-label">
-                        Historical
-                      </div>
-                    </div>
-                    <div class="before-after-handle" id="pylon-slider-handle">
-                      <div class="before-after-handle-line"></div>
-                      <div class="before-after-handle-button">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                        >
-                          <path d="M15 18l-6-6 6-6" />
-                          <path d="M9 18l6-6-6-6" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="before-after-instruction">
-                    <div class="before-after-hint">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path
-                          d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
-                        />
-                      </svg>
-                      <span>Drag to compare</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="heritage-media-content">
-                <span class="heritage-media-tag built">Built Heritage</span>
-                <h3 class="heritage-media-title display-font">
-                  Pylon Monument
-                </h3>
-                <p class="heritage-media-description">
-                  The Pylon Monument stands as Mati's premier cultural landmark
-                  and the "Point Zero" geographic reference for Davao Oriental.
-                  Designed by National Artist Juan F. Nakpil, this 30-foot
-                  reinforced concrete tower features a central glass sphere
-                  crafted from recycled San Miguel Beer bottles and a steel halo
-                  with a crowning luminaire.
-                </p>
-                <a href="3dexplore.html" class="heritage-media-link">
-                  Explore Built Heritage
+              ›
+            </button>
+            <div
+              class="gallery-featured-video__pagination"
+              role="group"
+              aria-label="Choose a featured heritage video"
+            >
+              <button
+                class="gallery-featured-video__indicator is-active"
+                type="button"
+                data-featured-video-index="0"
+                aria-label="Show featured video 1"
+                aria-pressed="true"
+              ></button>
+              <button
+                class="gallery-featured-video__indicator"
+                type="button"
+                data-featured-video-index="1"
+                aria-label="Show featured video 2"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="gallery-featured-video__indicator"
+                type="button"
+                data-featured-video-index="2"
+                aria-label="Show featured video 3"
+                aria-pressed="false"
+              ></button>
+            </div>
+          </div>
+
+          <div class="gallery-heritage-photos">
+            <section
+              class="gallery-heritage-photo-collection"
+              aria-labelledby="gallery-built-photos-title"
+            >
+              <div class="gallery-heritage-photo-header">
+                <h2
+                  id="gallery-built-photos-title"
+                  class="gallery-heritage-section-title"
+                >
+                  Landmarks &amp; Structures
+                </h2>
+                <a
+                  href="3dexplore.html"
+                  class="heritage-link gallery-heritage-photo-link"
+                >
+                  See More
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
-            </article>
+              <div class="gallery-heritage-photo-grid">
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="3dexplore.html?site=pylon"
+                    aria-label="Explore Pylon Monument"
+                  >
+                    <img
+                      src="assets/data/Built Heritage/Pylon Monument/Photographs/Manuscript/pylon-monument.jpg"
+                      alt="Pylon Monument and surrounding plaza"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Pylon Monument</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="3dexplore.html?site=centennial"
+                    aria-label="Explore Centennial Clock and Pathway of Leaders"
+                  >
+                    <img
+                      src="assets/data/Built Heritage/Centennial Clock and Pathway of Leaders/Photographs/New/1000067853.jpg"
+                      alt="Centennial Clock and Pathway of Leaders"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Centennial Clock</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="3dexplore.html?site=subangan"
+                    aria-label="Explore Subangan Museum"
+                  >
+                    <img
+                      src="assets/data/Built Heritage/Subangan Museum/Photographs/New/images (7).jpg"
+                      alt="Subangan Museum"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Subangan Museum</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="3dexplore.html?site=noventa"
+                    aria-label="Explore Noventa Ancestral House"
+                  >
+                    <img
+                      src="assets/data/Built Heritage/Noventa Ancestral House/Photographs/2023-09-12 11-22.jpg"
+                      alt="Noventa Ancestral House"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Noventa Ancestral House</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="3dexplore.html?site=gabaldon"
+                    aria-label="Explore Gabaldon Structure of RRMCES-1"
+                  >
+                    <img
+                      src="assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/New/J2048x1536-00474.jpg"
+                      alt="Gabaldon Structure of RRMCES-1"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Gabaldon School</span>
+                  </a>
+                </figure>
+              </div>
+            </section>
 
-            <!-- Intangible Cultural Heritage - Image Left, Text Right -->
-            <article
-              class="heritage-media-item image-left reveal reveal-delay-2"
+            <section
+              class="gallery-heritage-photo-collection"
+              aria-labelledby="gallery-intangible-photos-title"
             >
-              <div class="heritage-media-image">
-                <div class="photo-stack-gallery" id="sambuokan-gallery">
-                  <div class="photo-stack-container">
+              <div class="gallery-heritage-photo-header">
+                <h2
+                  id="gallery-intangible-photos-title"
+                  class="gallery-heritage-section-title"
+                >
+                  Festival Moments
+                </h2>
+                <a
+                  href="galleryintangibleculturalheritage.html"
+                  class="heritage-link gallery-heritage-photo-link"
+                >
+                  See More
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+              <div class="gallery-heritage-photo-grid">
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="galleryintangibleculturalheritage.html?site=sambuokan"
+                    aria-label="View Sambuokan Festival photograph"
+                  >
                     <img
                       src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2758.jpg"
-                      alt="Sambuokan Festival 1"
-                      class="photo-stack-photo"
+                      alt="Sambuokan Festival dancer in traditional dress"
                       loading="lazy"
                       decoding="async"
                     />
+                    <span>Sambuokan Festival</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="galleryintangibleculturalheritage.html?site=sambuokan"
+                    aria-label="View Sambuokan Festival dancers"
+                  >
+                    <img
+                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2696.jpg"
+                      alt="Festival dancers celebrating in colorful costumes"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Festival Dancers</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="galleryintangibleculturalheritage.html?site=sambuokan"
+                    aria-label="View Sambuokan Festival performance"
+                  >
                     <img
                       src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2760.jpg"
-                      alt="Sambuokan Festival 2"
-                      class="photo-stack-photo"
+                      alt="Sambuokan Festival performance"
                       loading="lazy"
                       decoding="async"
                     />
+                    <span>Festival Performance</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="galleryintangibleculturalheritage.html?site=sambuokan"
+                    aria-label="View Sambuokan community celebration"
+                  >
                     <img
-                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2763.jpg"
-                      alt="Sambuokan Festival 3"
-                      class="photo-stack-photo"
+                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2806.jpg"
+                      alt="Community members celebrating Sambuokan"
                       loading="lazy"
                       decoding="async"
                     />
+                    <span>Community Celebration</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="galleryintangibleculturalheritage.html?site=sambuokan"
+                    aria-label="View another Sambuokan Festival photograph"
+                  >
                     <img
-                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2768.JPG"
-                      alt="Sambuokan Festival 4"
-                      class="photo-stack-photo"
+                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2888.jpg"
+                      alt="Sambuokan Festival crowd and performers"
                       loading="lazy"
                       decoding="async"
                     />
-                    <img
-                      src="assets/data/Intangible Cultural Heritage/Sambuokan Festival/Photographs/0M8A2784.jpg"
-                      alt="Sambuokan Festival 5"
-                      class="photo-stack-photo"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div class="photo-stack-instruction">
-                    <div class="photo-stack-hint">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
-                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
-                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
-                        <path
-                          d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
-                        />
-                      </svg>
-                      <span>Swipe or drag to explore</span>
-                    </div>
-                  </div>
-                </div>
+                    <span>Festival Moments</span>
+                  </a>
+                </figure>
               </div>
-              <div class="heritage-media-content">
-                <span class="heritage-media-tag intangible"
-                  >Intangible Cultural Heritage</span
+            </section>
+
+            <section
+              class="gallery-heritage-photo-collection"
+              aria-labelledby="gallery-natural-photos-title"
+            >
+              <div class="gallery-heritage-photo-header">
+                <h2
+                  id="gallery-natural-photos-title"
+                  class="gallery-heritage-section-title"
                 >
-                <h3 class="heritage-media-title display-font">
-                  Sambuokan Festival
-                </h3>
-                <p class="heritage-media-description">
-                  Sambuokan Festival is Mati's premier cultural celebration that
-                  showcases the city's rich traditions, unity, and thanksgiving.
-                  This vibrant festival features colorful street dancing,
-                  cultural performances, and community activities that highlight
-                  the unique identity and spirit of the Matinians.
-                </p>
-                <a href="gallery.html" class="heritage-media-link">
-                  View Cultural Heritage
+                  Beautiful Islands &amp; Shores
+                </h2>
+                <a
+                  href="gallerynaturalheritage.html"
+                  class="heritage-link gallery-heritage-photo-link"
+                >
+                  See More
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
-            </article>
-
-            <!-- Natural Heritage - Image Right, Text Left -->
-            <article
-              class="heritage-media-item image-right reveal reveal-delay-3"
-            >
-              <div class="heritage-media-image">
-                <div class="photo-stack-gallery" id="taytay-daga-gallery">
-                  <div class="photo-stack-container">
+              <div class="gallery-heritage-photo-grid">
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="gallerynaturalheritage.html?site=pujada-island"
+                    aria-label="Explore Pujada Island"
+                  >
+                    <img
+                      src="assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg"
+                      alt="Coastline of Pujada Island"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Pujada Island</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="gallerynaturalheritage.html?site=pujada-bay"
+                    aria-label="Explore Pujada Bay"
+                  >
+                    <img
+                      src="assets/data/Natural Heritage/Pujada Bay/Photographs/pujada bay.jpg"
+                      alt="Waters of Pujada Bay"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Pujada Bay</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="gallerynaturalheritage.html?site=dahican-shoreline"
+                    aria-label="Explore Dahican Shoreline"
+                  >
+                    <img
+                      src="assets/data/Natural Heritage/Dahican Shoreline/Photographs/dahican-shoreline.webp"
+                      alt="Dahican Shoreline"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>Dahican Shoreline</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="gallerynaturalheritage.html?site=taytay-daga"
+                    aria-label="Explore Taytay Daga, the Sleeping Dinosaur"
+                  >
                     <img
                       src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/Sleeping-hero.webp"
-                      alt="Sleeping Dinosaur 1"
-                      class="photo-stack-photo"
-                      loading="eager"
-                      fetchpriority="high"
-                      decoding="async"
-                    />
-                    <img
-                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/DJI_0754.jpg"
-                      alt="Sleeping Dinosaur 2"
-                      class="photo-stack-photo"
+                      alt="Taytay Daga, known as the Sleeping Dinosaur"
                       loading="lazy"
                       decoding="async"
                     />
+                    <span>Sleeping Dinosaur</span>
+                  </a>
+                </figure>
+                <figure class="gallery-heritage-photo">
+                  <a
+                    href="gallerynaturalheritage.html?site=oak-island"
+                    aria-label="Explore Oak Island"
+                  >
                     <img
-                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/DJI_0761.jpg"
-                      alt="Sleeping Dinosaur 3"
-                      class="photo-stack-photo"
+                      src="assets/data/Natural Heritage/Oak Island/Photographs/Oak-Island.jpg"
+                      alt="Oak Island"
                       loading="lazy"
                       decoding="async"
                     />
-                    <img
-                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/DJI_0771.jpg"
-                      alt="Sleeping Dinosaur 4"
-                      class="photo-stack-photo"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <img
-                      src="assets/data/Natural Heritage/Taytay Daga (Sleeping Dinosaur)/Photographs/DJI_0786.jpg"
-                      alt="Sleeping Dinosaur 5"
-                      class="photo-stack-photo"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div class="photo-stack-instruction">
-                    <div class="photo-stack-hint">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                      >
-                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
-                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
-                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
-                        <path
-                          d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
-                        />
-                      </svg>
-                      <span>Swipe or drag to explore</span>
-                    </div>
-                  </div>
-                </div>
+                    <span>Oak Island</span>
+                  </a>
+                </figure>
               </div>
-              <div class="heritage-media-content">
-                <span class="heritage-media-tag natural">Natural Heritage</span>
-                <h3 class="heritage-media-title display-font">
-                  Sleeping Dinosaur
-                </h3>
-                <p class="heritage-media-description">
-                  The Tay-Tay Daga, popularly known as the Sleeping Dinosaur, is
-                  a majestic natural landmark spanning approximately 579
-                  hectares. This mountain features a rare formation that
-                  naturally resembles a dinosaur resting upon the waters of
-                  Pujada Bay, holding profound historical and spiritual
-                  significance as a protected heritage landscape.
-                </p>
-                <a href="3dexplore.html" class="heritage-media-link">
-                  View Natural Heritage
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </article>
+            </section>
           </div>
         </div>
       </section>
@@ -5504,10 +6418,27 @@
       <section class="map-promo-section reveal">
         <div class="map-promo-image">
           <img
-            src="assets/data/GALLERY/DJI_0812.jpg"
-            alt="Aerial view of Pujada Bay and islands"
+            class="is-active"
+            data-map-promo-slide
+            src="assets/data/Built Heritage/Pylon Monument/Photographs/Manuscript/pylon-monument.jpg"
+            alt="Pylon Monument"
             loading="lazy"
+            decoding="async"
           />
+          <img
+            data-map-promo-slide
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+          />
+          <div class="map-promo-caption">
+            <span class="map-promo-caption-category" data-map-promo-category
+              >Built Heritage</span
+            >
+            <p class="map-promo-caption-name" data-map-promo-name>
+              Pylon Monument
+            </p>
+          </div>
         </div>
         <div class="map-promo-content">
           <svg
@@ -5522,6 +6453,11 @@
             <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z" />
             <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
           </svg>
+          <div
+            id="map-promo-boundary"
+            class="map-promo-boundary"
+            aria-hidden="true"
+          ></div>
           <h2 class="map-promo-heading display-font">
             Discover Mati City's Heritage on the Map
           </h2>
@@ -5550,6 +6486,15 @@
               <span class="map-promo-category-btn"> Natural Heritage </span>
             </div>
           </div>
+          <small class="map-promo-map-attribution">
+            City boundary:
+            <a
+              href="https://www.openstreetmap.org/relation/1507186"
+              target="_blank"
+              rel="noopener noreferrer"
+              >OpenStreetMap relation 1507186</a
+            >
+          </small>
         </div>
       </section>
 
@@ -5586,6 +6531,71 @@
       })();
     </script>
     <script src="js/utils/heritage/heritage-data.js"></script>
+    <script src="assets/data/mati-city-boundary.js"></script>
+    <script>
+      (() => {
+        const container = document.getElementById("map-promo-boundary");
+        const boundary = window.MATI_CITY_GEOJSON;
+        const polygons =
+          boundary?.type === "Polygon"
+            ? [boundary.coordinates]
+            : boundary?.type === "MultiPolygon"
+              ? boundary.coordinates
+              : [];
+        if (!container || !polygons.length) {
+          console.error("Unable to render the Mati City OSM boundary.");
+          return;
+        }
+
+        const points = polygons.flat(2);
+        const longitudes = points.map(([lng]) => lng);
+        const latitudes = points.map(([, lat]) => lat);
+        const minLng = Math.min(...longitudes);
+        const maxLng = Math.max(...longitudes);
+        const minLat = Math.min(...latitudes);
+        const maxLat = Math.max(...latitudes);
+        const longitudeScale =
+          Math.cos((((minLat + maxLat) / 2) * Math.PI) / 180);
+        const projectedWidth = (maxLng - minLng) * longitudeScale;
+        const projectedHeight = maxLat - minLat;
+        const unit = 1000 / Math.max(projectedWidth, projectedHeight);
+        const project = ([lng, lat]) => [
+          (lng - minLng) * longitudeScale * unit,
+          (maxLat - lat) * unit,
+        ];
+        const svg = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        svg.setAttribute(
+          "viewBox",
+          `0 0 ${projectedWidth * unit} ${projectedHeight * unit}`,
+        );
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        const path = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        const ringPath = (ring) =>
+          ring
+            .map(([lng, lat], index) => {
+              const [x, y] = project([lng, lat]);
+              return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+            })
+            .join(" ") + " Z";
+        path.setAttribute(
+          "d",
+          polygons
+            .map((polygon) => polygon.map(ringPath).join(" "))
+            .join(" "),
+        );
+        path.setAttribute("fill-rule", "evenodd");
+        svg.appendChild(path);
+        container.replaceChildren(svg);
+      })();
+    </script>
     <script>
       // Populate map promo tags with real site names, fitting as many as possible per row
       (async function initMapPromoSites() {
@@ -5837,7 +6847,6 @@
 
           const navRoutes = {
             home: "index.html",
-            about: "about.html",
             map: "map.html",
             games: "game.html",
             "3d": "3dexplore.html",
@@ -6266,6 +7275,129 @@
         const videoPlayers = gallerySection.querySelectorAll(
           ".gallery-video-cinematic-player",
         );
+        const featuredYouTubeFrame = gallerySection.querySelector(
+          ".gallery-featured-video iframe",
+        );
+        const featuredYouTubeVideos = [
+          {
+            id: "DUc4g-wyjtI",
+            src: "https://www.youtube.com/embed/DUc4g-wyjtI?si=YPVqwXquuRlwZTX5&enablejsapi=1&autoplay=1&mute=1&playsinline=1",
+          },
+          {
+            id: "Eva9q9oyElo",
+            src: "https://www.youtube.com/embed/Eva9q9oyElo?si=IbITjErom1IvuaCu&enablejsapi=1&autoplay=1&mute=1&playsinline=1",
+          },
+          {
+            id: "Ta52YMq9bhs",
+            src: "https://www.youtube.com/embed/Ta52YMq9bhs?si=MdsrevfKwN2S7iwB&enablejsapi=1&autoplay=1&mute=1&playsinline=1",
+          },
+        ];
+        let featuredYouTubePlayer = null;
+        let featuredYouTubeReady = false;
+        let featuredYouTubeVisible = false;
+        let featuredYouTubePlaybackRequested = false;
+        let featuredYouTubeIndex = 0;
+        const featuredYouTubeIndicators = gallerySection.querySelectorAll(
+          ".gallery-featured-video__indicator",
+        );
+
+        const showFeaturedYouTubeVideo = (index) => {
+          featuredYouTubeIndex =
+            (index + featuredYouTubeVideos.length) %
+            featuredYouTubeVideos.length;
+
+          featuredYouTubeIndicators.forEach((indicator, indicatorIndex) => {
+            const isActive = indicatorIndex === featuredYouTubeIndex;
+            indicator.classList.toggle("is-active", isActive);
+            indicator.setAttribute("aria-pressed", String(isActive));
+          });
+
+          if (featuredYouTubePlayer && featuredYouTubeReady) {
+            featuredYouTubePlayer.mute();
+            featuredYouTubePlayer.loadVideoById(
+              featuredYouTubeVideos[featuredYouTubeIndex].id,
+            );
+            featuredYouTubePlayer.playVideo();
+          } else if (featuredYouTubeFrame) {
+            featuredYouTubePlaybackRequested = true;
+            featuredYouTubeFrame.src =
+              featuredYouTubeVideos[featuredYouTubeIndex].src;
+          }
+        };
+
+        const selectFeaturedYouTubeVideo = (direction) =>
+          showFeaturedYouTubeVideo(featuredYouTubeIndex + direction);
+
+        if (featuredYouTubeFrame) {
+          featuredYouTubeIndicators.forEach((indicator, index) => {
+            indicator.addEventListener("click", () =>
+              showFeaturedYouTubeVideo(index),
+            );
+          });
+
+          gallerySection
+            .querySelector("#gallery-featured-video-previous")
+            ?.addEventListener("click", () =>
+              selectFeaturedYouTubeVideo(-1),
+            );
+          gallerySection
+            .querySelector("#gallery-featured-video-next")
+            ?.addEventListener("click", () =>
+              selectFeaturedYouTubeVideo(1),
+            );
+
+          const initializeFeaturedYouTubePlayer = () => {
+            if (!window.YT || !window.YT.Player || featuredYouTubePlayer) {
+              return;
+            }
+
+            featuredYouTubePlayer = new window.YT.Player(
+              featuredYouTubeFrame,
+              {
+                events: {
+                  onReady: (event) => {
+                    featuredYouTubeReady = true;
+                    event.target.mute();
+                    if (featuredYouTubeIndex !== 0) {
+                      event.target.loadVideoById(
+                        featuredYouTubeVideos[featuredYouTubeIndex].id,
+                      );
+                    }
+                    if (
+                      featuredYouTubeVisible ||
+                      featuredYouTubePlaybackRequested
+                    ) {
+                      event.target.playVideo();
+                    } else {
+                      event.target.pauseVideo();
+                    }
+                    featuredYouTubePlaybackRequested = false;
+                  },
+                },
+              },
+            );
+          };
+
+          if (window.YT && window.YT.Player) {
+            initializeFeaturedYouTubePlayer();
+          } else {
+            const previousYouTubeReadyCallback =
+              window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+              if (typeof previousYouTubeReadyCallback === "function") {
+                previousYouTubeReadyCallback();
+              }
+              initializeFeaturedYouTubePlayer();
+            };
+
+            if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+              const youtubeApiScript = document.createElement("script");
+              youtubeApiScript.src =
+                "https://www.youtube.com/iframe_api";
+              document.head.appendChild(youtubeApiScript);
+            }
+          }
+        }
 
         // Intersection Observer for scene visibility
         const sceneObserver = new IntersectionObserver(
@@ -6273,6 +7405,15 @@
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 entry.target.classList.add("is-visible");
+
+                if (
+                  featuredYouTubeFrame &&
+                  entry.target.contains(featuredYouTubeFrame)
+                ) {
+                  featuredYouTubeVisible = true;
+                  featuredYouTubePlayer?.mute();
+                  featuredYouTubePlayer?.playVideo();
+                }
 
                 // Handle video autoplay
                 const videoPlayer = entry.target.querySelector(
@@ -6294,6 +7435,14 @@
                 );
                 if (videoPlayer) {
                   videoPlayer.pause();
+                }
+
+                if (
+                  featuredYouTubeFrame &&
+                  entry.target.contains(featuredYouTubeFrame)
+                ) {
+                  featuredYouTubeVisible = false;
+                  featuredYouTubePlayer?.pauseVideo();
                 }
               }
             });
@@ -6840,9 +7989,10 @@
       document.addEventListener("DOMContentLoaded", function () {
         const slider = document.getElementById("pylon-slider");
         const handle = document.getElementById("pylon-slider-handle");
-        const afterImage = slider.querySelector(".after-image");
+        if (!slider || !handle) return;
 
-        if (!slider || !handle || !afterImage) return;
+        const afterImage = slider.querySelector(".after-image");
+        if (!afterImage) return;
 
         let isDragging = false;
         let sliderRect = slider.getBoundingClientRect();
@@ -7310,10 +8460,85 @@
           });
         }
 
-        // Initialize all photo stack galleries
-        initPhotoStackGallery("sambuokan-gallery");
-        initPhotoStackGallery("taytay-daga-gallery");
       });
+    </script>
+    <script>
+      (() => {
+        const imageLayers = document.querySelectorAll(
+          "[data-map-promo-slide]",
+        );
+        const captionCategory = document.querySelector(
+          "[data-map-promo-category]",
+        );
+        const captionName = document.querySelector("[data-map-promo-name]");
+        if (
+          imageLayers.length !== 2 ||
+          !captionCategory ||
+          !captionName ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
+
+        if (
+          typeof HERITAGE_MAP_SITES === "undefined" ||
+          !Array.isArray(HERITAGE_MAP_SITES)
+        ) {
+          console.error("Map promo carousel requires the heritage map catalog.");
+          return;
+        }
+
+        const mapSiteToSlide = (site) => ({
+          src: site.image,
+          alt: site.name,
+          category:
+            site.category === "built" ? "Built Heritage" : "Natural Heritage",
+          name: site.name,
+        });
+        const slides = HERITAGE_MAP_SITES.map(mapSiteToSlide);
+        if (!slides.length) {
+          console.error("Map promo carousel has no heritage sites.");
+          return;
+        }
+
+        let activeImage = imageLayers[0];
+        let nextImage = imageLayers[1];
+        let currentSlide = 0;
+
+        function scheduleNextSlide() {
+          window.setTimeout(showNextSlide, 6500);
+        }
+
+        function showNextSlide() {
+          const nextSlide = (currentSlide + 1) % slides.length;
+          const slide = slides[nextSlide];
+          nextImage.onload = () => {
+            nextImage.onload = null;
+            nextImage.onerror = null;
+            nextImage.alt = slide.alt;
+            nextImage.removeAttribute("aria-hidden");
+            captionCategory.textContent = slide.category;
+            captionName.textContent = slide.name;
+            nextImage.classList.add("is-active");
+            activeImage.classList.remove("is-active");
+            activeImage.alt = "";
+            activeImage.setAttribute("aria-hidden", "true");
+            [activeImage, nextImage] = [nextImage, activeImage];
+            currentSlide = nextSlide;
+            scheduleNextSlide();
+          };
+          nextImage.onerror = () => {
+            nextImage.onload = null;
+            nextImage.onerror = null;
+            console.warn("Map promo image failed to load:", slide.src);
+            currentSlide = nextSlide;
+            scheduleNextSlide();
+          };
+          nextImage.src = slide.src;
+        }
+
+        scheduleNextSlide();
+      })();
     </script>
   </body>
 </html>

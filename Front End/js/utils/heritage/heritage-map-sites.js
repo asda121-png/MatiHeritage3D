@@ -46,7 +46,7 @@ const HERITAGE_MAP_SITES = [
     official: true,
     desc: "The Pylon Monument serves as a prominent gateway structure erected in memory of Mayor Luis G. Rabat, one of Mati's influential leaders. Standing as a symbolic entrance to the city, this monument commemorates the legacy of public service and dedication to community development that Mayor Rabat exemplified during his tenure. The monument represents the city's respect for its leaders and serves as a reminder of the values of governance and civic responsibility that continue to guide Mati's progress.",
     image:
-      "assets/data/Built Heritage/Pylon Monument/Photographs/Old/Pylon.jpg",
+      "assets/data/Built Heritage/Pylon Monument/Photographs/Manuscript/pylon-monument.jpg",
   },
   {
     id: "centennial",
@@ -69,7 +69,8 @@ const HERITAGE_MAP_SITES = [
     lng: 126.2162107,
     official: true,
     desc: "The City Hall of Mati serves as the seat of the City Government of Mati, located on Nazareno Street in Barangay Central. This administrative building houses the various departments and offices that manage the city's governance, public services, and development initiatives. As the center of local government operations, it represents the institutional foundation of Mati's civic administration and serves as the primary venue for official functions, public hearings, and governmental proceedings that shape the city's policies and programs.",
-    image: "assets/data/Built Heritage/City Hall/Photographs/Old/City Hall.jpg",
+    image:
+      "assets/data/Built Heritage/City Hall/Photographs/Manuscript/city-hall.avif",
   },
   {
     id: "mfgr",
@@ -82,7 +83,7 @@ const HERITAGE_MAP_SITES = [
     official: true,
     desc: "Mayor Francisco G. Rabat Park and Baywalk is a scenic waterfront destination overlooking Pujada Bay, named in honor of the late mayor who contributed significantly to Mati's development. The features a beautifully landscaped park area with walking paths, benches, and viewing areas where visitors can enjoy panoramic views of the bay, especially during sunset. The baywalk provides a leisurely promenade along the shoreline, making it a popular spot for exercise, relaxation, and community gatherings. This recreational space exemplifies the city's commitment to providing public amenities that enhance quality of life while showcasing the natural beauty of Mati's coastal environment.",
     image:
-      "assets/data/Built Heritage/MFGR Park and Baywalk/Map/map_baywalk.jpg",
+      "assets/data/Built Heritage/MFGR Park and Baywalk/Photographs/image 4.jpg",
   },
   {
     id: "subangan",
@@ -106,7 +107,7 @@ const HERITAGE_MAP_SITES = [
     official: false,
     desc: "The Provincial Capitol of Davao Oriental serves as the administrative center of the provincial government, located within Mati City. This government complex houses the offices of the provincial governor, provincial board members, and various department heads who oversee the governance and development of Davao Oriental. The capitol building represents the seat of provincial power and is where important policy decisions, legislative sessions, and administrative functions take place. As a government center, it plays a crucial role in delivering public services and implementing programs that benefit the province's constituents across its municipalities.",
     image:
-      "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Old/Capitol White House.jpg",
+      "assets/data/Built Heritage/Provincial Capitol of Davao Oriental/Photographs/Manuscript/capitol.avif",
   },
   {
     id: "old-mansion",
@@ -118,7 +119,7 @@ const HERITAGE_MAP_SITES = [
     official: false,
     desc: "The Provincial Capitol Old Mansion is a historic structure linked to the governance history of Davao Oriental. This heritage building represents an earlier era of provincial administration and stands as an architectural reminder of the region's political evolution. The mansion's historical significance lies in its connection to the early governance structures that shaped Davao Oriental before the construction of the modern capitol complex. As a preserved heritage structure, it offers insights into the architectural styles and administrative practices of the past, contributing to the understanding of the province's institutional development.",
     image:
-      "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/Old/Capitol Old Mansion.jpg",
+      "assets/data/Built Heritage/Provincial Capitol Old Mansion/Photographs/New/old masion1.jpeg",
   },
   {
     id: "gabaldon",
@@ -130,7 +131,7 @@ const HERITAGE_MAP_SITES = [
     official: true,
     desc: "Heritage Gabaldon school building of Roxas Memorial Colleges.",
     image:
-      "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/Old/Central Gabaldon.jpg",
+      "assets/data/Built Heritage/Gabaldon Structure of RRMCES-1/Photographs/Manuscript/gabaldon.jpg",
   },
   {
     id: "noventa",
@@ -178,7 +179,7 @@ const HERITAGE_MAP_SITES = [
     official: false,
     desc: "Seven-kilometer stretch of white sand and turquoise waters — sea turtle sanctuary and hub for skimboarding and surfing.",
     image:
-      "assets/data/Built Heritage/Menzi Visitors Information Center/Photographs/New/J6000x4000-00289.jpg",
+      "assets/data/Natural Heritage/Dahican Shoreline/Photographs/dahican-shoreline.webp",
   },
   {
     id: "guang-guang",
@@ -225,7 +226,7 @@ const HERITAGE_MAP_SITES = [
     official: false,
     desc: "Majestic cove with turquoise waters, coral reefs, seagrass beds, and mangrove forests linking Mount Hamiguitan to the Pacific.",
     image:
-      "assets/data/Natural Heritage/Oak Island/Photographs/Oak & Pujada island.JPG",
+      "assets/data/Natural Heritage/Pujada Bay/Photographs/Manuscript/pujada-bay.jpg",
   },
   {
     id: "pujada-island",
@@ -237,7 +238,7 @@ const HERITAGE_MAP_SITES = [
     official: false,
     desc: "157-hectare protected island at the mouth of Pujada Bay with lush forests, white-sand coves, and vibrant coral reefs.",
     image:
-      "assets/data/Natural Heritage/Pujada Island/Photographs/pujada island 1.jpg",
+      "assets/data/Natural Heritage/Pujada Island/Photographs/Manuscript/pujada-island.jpg",
   },
   {
     id: "taytay-daga",

@@ -187,15 +187,15 @@
       }
 
       .leaderboard-rank--1 {
-        color: #d99a00;
+        color: #b58100;
       }
 
       .leaderboard-rank--2 {
-        color: #8794a2;
+        color: #647487;
       }
 
       .leaderboard-rank--3 {
-        color: #bc6b35;
+        color: #a6532b;
       }
 
       .leaderboard-rank__trophy {
@@ -205,15 +205,40 @@
       }
 
       .leaderboard-table tbody tr.leaderboard-row--1 {
-        background: linear-gradient(90deg, #fff5d6, #fffdf8 56%, #fff);
+        background: linear-gradient(90deg, #ffe08a, #fff1c2 42%, #fffaf0);
       }
 
       .leaderboard-table tbody tr.leaderboard-row--2 {
-        background: linear-gradient(90deg, #f0f3f6, #fff 58%);
+        background: linear-gradient(90deg, #cbd4dd, #edf1f5 42%, #fff);
       }
 
       .leaderboard-table tbody tr.leaderboard-row--3 {
-        background: linear-gradient(90deg, #fff0e5, #fff 58%);
+        background: linear-gradient(90deg, #e6a077, #f6d2bb 42%, #fffaf7);
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--1 td:first-child {
+        box-shadow: inset 5px 0 0 #b58100;
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--2 td:first-child {
+        box-shadow: inset 5px 0 0 #647487;
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--3 td:first-child {
+        box-shadow: inset 5px 0 0 #a6532b;
+      }
+
+      .leaderboard-table
+        tbody
+        tr.leaderboard-row--current:not(.leaderboard-row--1):not(
+          .leaderboard-row--2
+        ):not(.leaderboard-row--3)
+        td {
+        background: #e7f3ff;
+      }
+
+      .leaderboard-table tbody tr.leaderboard-row--current td:first-child {
+        box-shadow: inset 4px 0 0 #00509d;
       }
 
       .leaderboard-table tbody tr.leaderboard-row--1:hover {
@@ -233,11 +258,13 @@
         color: #805900;
       }
 
-      .leaderboard-row--2 .leaderboard-name {
+      .leaderboard-row--2 .leaderboard-name,
+      .leaderboard-row--2 td:last-child {
         color: #465361;
       }
 
-      .leaderboard-row--3 .leaderboard-name {
+      .leaderboard-row--3 .leaderboard-name,
+      .leaderboard-row--3 td:last-child {
         color: #87431f;
       }
 
@@ -276,6 +303,21 @@
       .leaderboard-name {
         font-weight: 600;
         color: #1f2937;
+      }
+
+      .leaderboard-current-badge {
+        display: inline-block;
+        margin-left: 0.55rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 9999px;
+        background: #00509d;
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.4;
+        text-transform: uppercase;
+        vertical-align: middle;
       }
 
       .leaderboard-empty {
@@ -541,7 +583,7 @@
         "header-placeholder",
         () => {
           document
-            .getElementById("site-nav-more")
+            .getElementById("site-nav-games")
             ?.classList.add("is-active");
 
           window.initSiteHeader?.();
@@ -790,15 +832,18 @@
               const isCurrentUser =
                 currentUser?.username &&
                 player.username &&
-                player.username.trim().toLowerCase() ===
-                  currentUser.username.trim().toLowerCase();
+                String(player.username).trim().toLowerCase() ===
+                  String(currentUser.username).trim().toLowerCase();
               const avatarUrl = isCurrentUser
                 ? getProfileAvatarUrl(currentUser) ||
                   getProfileAvatarUrl(player)
                 : getProfileAvatarUrl(player);
+              const currentUserClass = isCurrentUser
+                ? " leaderboard-row--current"
+                : "";
 
               return `
-                <tr class="leaderboard-row ${podiumClass}">
+                <tr class="leaderboard-row ${podiumClass}${currentUserClass}">
                   <td><span class="leaderboard-rank ${rankClass}" role="img" aria-label="Rank ${rank}">${rankDisplay}</span></td>
                   <td>
                     <div class="leaderboard-user">
@@ -808,6 +853,7 @@
                           : `<div class="leaderboard-avatar">${initials}</div>`
                       }
                       <span class="leaderboard-name">${player.displayName}</span>
+                      ${isCurrentUser ? '<span class="leaderboard-current-badge">You</span>' : ""}
                     </div>
                   </td>
                   <td>${formatPoints(player.points)}</td>

@@ -1,0 +1,451 @@
+diff --git a/Front End/js/utils/heritage/heritage-barangay-map.js b/Front End/js/utils/heritage/heritage-barangay-map.js
+index 61eda7d..919c439 100644
+--- a/Front End/js/utils/heritage/heritage-barangay-map.js	
++++ b/Front End/js/utils/heritage/heritage-barangay-map.js	
+@@ -1,8 +1,8 @@
+ /**
+  * Standalone barangay-level heritage distribution map.
+- * Renders Mati City's 26 official barangay boundaries (PSGC 2026-3q,
+- * faeldon/philippines-json-maps, MIT) as a flat SVG choropleth inside the
+- * "Sites by barangay" section — no basemap, markers, or Leaflet.
++ * Renders Mati City's 26 barangay boundaries (PSGC 2026-3q,
++ * faeldon/philippines-json-maps, MIT), with western edges aligned to OSM
++ * relation 1507186, as a flat SVG choropleth — no basemap, markers, or Leaflet.
+  */
+ const MatiBarangayDistribution = (() => {
+   const GEOJSON_GLOBAL = "MATI_BARANGAY_GEOJSON";
+@@ -74,6 +74,23 @@ const MatiBarangayDistribution = (() => {
+   const HIDDEN_DISTRIBUTION_PARTS = { Macambol: new Set([0]) };
+   const NON_INTERACTIVE_DISTRIBUTION_PARTS = { Macambol: new Set([1]) };
+   const EMPTY_PART_SET = new Set();
++  // The PSGC Taguibo polygon leaves a gap to the OSM city boundary.
++  const TAGUIBO_OSM_BOUNDARY_EXTENSION = [
++    [126.18342304026262, 7.0506856469562385],
++    [126.1613702, 7.0376479],
++    [126.1527442, 7.0314721],
++    [126.14804323197275, 7.0262794488850915],
++    [126.1554754890001, 7.025448394000022],
++    [126.16551426, 7.028131108000025],
++  ];
++  const SANGHAY_OSM_BOUNDARY_START = [126.14804323197278, 7.026279448885131];
++  const SANGHAY_OSM_BOUNDARY_CITY_START = [126.1469579, 7.0250806];
++  const SANGHAY_LIBUDON_JUNCTION = [126.124903, 6.9530365];
++  const LIBUDON_DANAO_JUNCTION = [126.1124226, 6.9359138];
++  const DANAO_OSM_BOUNDARY_POINTS = [
++    [126.10899185971795, 6.9269985167742165],
++    [126.11195269092819, 6.918958744973558],
++  ];
+ 
+   let geo = null; // { items, index }
+   let stats = new Map();
+@@ -91,6 +108,175 @@ const MatiBarangayDistribution = (() => {
+       .replace(/^-+|-+$/g, "");
+   }
+ 
++  function extendTaguiboToCityBoundary(rings) {
++    const outer = rings[0];
++    if (!Array.isArray(outer)) return rings;
++    const edgeIndex = outer.findIndex(
++      (point, index) =>
++        Math.abs(point[0] - 126.18418734200009) < 1e-7 &&
++        Math.abs(point[1] - 7.051648218000025) < 1e-7 &&
++        Math.abs(outer[index + 1]?.[0] - 126.16551426) < 1e-7 &&
++        Math.abs(outer[index + 1]?.[1] - 7.028131108000025) < 1e-7,
++    );
++    if (edgeIndex < 0) {
++      console.warn(
++        "Taguibo geometry no longer matches the OSM boundary correction.",
++      );
++      return rings;
++    }
++
++    return [
++      [
++        ...outer.slice(0, edgeIndex + 1),
++        ...TAGUIBO_OSM_BOUNDARY_EXTENSION,
++        ...outer.slice(edgeIndex + 2),
++      ],
++      ...rings.slice(1),
++    ];
++  }
++
++  function snapWesternBoundaryJunctions(rings) {
++    const snaps = [
++      {
++        from: [126.126011775, 6.952864332],
++        to: SANGHAY_LIBUDON_JUNCTION,
++      },
++      {
++        from: [126.1125711, 6.9357411],
++        to: LIBUDON_DANAO_JUNCTION,
++      },
++    ];
++    return rings.map((ring) =>
++      ring.map((point) => {
++        const snap = snaps.find(
++          ({ from }) =>
++            Math.abs(point[0] - from[0]) < 1e-7 &&
++            Math.abs(point[1] - from[1]) < 1e-7,
++        );
++        return snap ? snap.to : point;
++      }),
++    );
++  }
++
++  function findCoordinateIndex(ring, coordinate) {
++    return ring.findIndex(
++      (point) =>
++        Math.abs(point[0] - coordinate[0]) < 1e-7 &&
++        Math.abs(point[1] - coordinate[1]) < 1e-7,
++    );
++  }
++
++  function correctSanghayBoundary(rings) {
++    const outer = rings[0];
++    const cityRing = window.MATI_CITY_GEOJSON?.coordinates?.[0];
++    const junctionIndex = findCoordinateIndex(
++      outer,
++      SANGHAY_LIBUDON_JUNCTION,
++    );
++    const cityStartIndex = cityRing
++      ? findCoordinateIndex(cityRing, SANGHAY_OSM_BOUNDARY_CITY_START)
++      : -1;
++    const cityJunctionIndex = cityRing
++      ? findCoordinateIndex(cityRing, SANGHAY_LIBUDON_JUNCTION)
++      : -1;
++    if (
++      !Array.isArray(cityRing) ||
++      junctionIndex < 0 ||
++      cityStartIndex < 0 ||
++      cityJunctionIndex <= cityStartIndex
++    ) {
++      console.warn("Sanghay geometry no longer matches the OSM boundary correction.");
++      return rings;
++    }
++
++    return [
++      [
++        ...outer.slice(0, 3),
++        SANGHAY_OSM_BOUNDARY_START,
++        ...cityRing.slice(cityStartIndex, cityJunctionIndex + 1),
++        ...outer.slice(junctionIndex + 1),
++      ],
++      ...rings.slice(1),
++    ];
++  }
++
++  function correctLibudonBoundary(rings) {
++    const outer = rings[0];
++    const cityRing = window.MATI_CITY_GEOJSON?.coordinates?.[0];
++    const startIndex = findCoordinateIndex(outer, SANGHAY_LIBUDON_JUNCTION);
++    const endIndex = findCoordinateIndex(outer, LIBUDON_DANAO_JUNCTION);
++    const cityStartIndex = cityRing
++      ? findCoordinateIndex(cityRing, SANGHAY_LIBUDON_JUNCTION)
++      : -1;
++    const cityEndIndex = cityRing
++      ? findCoordinateIndex(cityRing, LIBUDON_DANAO_JUNCTION)
++      : -1;
++    if (
++      !Array.isArray(cityRing) ||
++      startIndex < 0 ||
++      endIndex <= startIndex ||
++      cityStartIndex < 0 ||
++      cityEndIndex <= cityStartIndex
++    ) {
++      console.warn("Libudon geometry no longer matches the OSM boundary correction.");
++      return rings;
++    }
++
++    return [
++      [
++        ...outer.slice(0, startIndex + 1),
++        ...cityRing.slice(
++          cityStartIndex + 1,
++          cityEndIndex + 1,
++        ),
++        ...outer.slice(endIndex + 1),
++      ],
++      ...rings.slice(1),
++    ];
++  }
++
++  function correctDanaoBoundary(rings) {
++    const outer = rings[0];
++    const cityRing = window.MATI_CITY_GEOJSON?.coordinates?.[0];
++    const sharedIndex = findCoordinateIndex(outer, LIBUDON_DANAO_JUNCTION);
++    const citySharedIndex = cityRing
++      ? findCoordinateIndex(cityRing, LIBUDON_DANAO_JUNCTION)
++      : -1;
++    const nextIndex = findCoordinateIndex(outer, [
++      126.1146803,
++      6.9183112,
++    ]);
++    if (
++      !Array.isArray(cityRing) ||
++      sharedIndex < 0 ||
++      citySharedIndex < 0 ||
++      nextIndex <= sharedIndex
++    ) {
++      console.warn("Danao geometry no longer matches the OSM boundary correction.");
++      return rings;
++    }
++
++    return [
++      [
++        ...outer.slice(0, sharedIndex + 1),
++        ...cityRing.slice(citySharedIndex + 1),
++        ...DANAO_OSM_BOUNDARY_POINTS,
++        ...outer.slice(nextIndex),
++      ],
++      ...rings.slice(1),
++    ];
++  }
++
++  function correctBarangayBoundary(name, rings) {
++    if (name === "Taguibo") return extendTaguiboToCityBoundary(rings);
++    if (!["Sanghay", "Libudon", "Danao"].includes(name)) return rings;
++    const snapped = snapWesternBoundaryJunctions(rings);
++    if (name === "Sanghay") return correctSanghayBoundary(snapped);
++    if (name === "Libudon") return correctLibudonBoundary(snapped);
++    if (name === "Danao") return correctDanaoBoundary(snapped);
++    return snapped;
++  }
++
+   function normalizeKey(value) {
+     return String(value || "")
+       .toLowerCase()
+@@ -113,6 +299,9 @@ const MatiBarangayDistribution = (() => {
+       const isMulti = geometry.type === "MultiPolygon";
+       if (geometry.type !== "Polygon" && !isMulti) return;
+       if (!Array.isArray(geometry.coordinates)) return;
++      const rings = !isMulti
++        ? correctBarangayBoundary(name, geometry.coordinates)
++        : geometry.coordinates;
+       const item = {
+         name,
+         slug: slugify(name),
+@@ -121,7 +310,7 @@ const MatiBarangayDistribution = (() => {
+         isIsland: props.geo_level === "Island",
+         labelOnly: props.display_label_only === true,
+         // Polygon: rings = [outer, ...holes]; MultiPolygon: rings = [poly, ...]
+-        rings: geometry.coordinates,
++        rings,
+       };
+       items.push(item);
+       if (!item.isIsland) {
+@@ -143,6 +332,14 @@ const MatiBarangayDistribution = (() => {
+     return Boolean(geo);
+   }
+ 
++  function cityBoundaryPolygons() {
++    const boundary = window.MATI_CITY_GEOJSON;
++    if (!boundary || !Array.isArray(boundary.coordinates)) return [];
++    if (boundary.type === "Polygon") return [boundary.coordinates];
++    if (boundary.type === "MultiPolygon") return boundary.coordinates;
++    return [];
++  }
++
+   function normalizeDeclared(value) {
+     if (!ensureData()) return null;
+     const raw = String(value || "").trim();
+@@ -441,6 +638,7 @@ const MatiBarangayDistribution = (() => {
+       viewBox: `${-VIEW_PAD} ${-VIEW_PAD} ${w + VIEW_PAD * 2} ${h + VIEW_PAD * 2}`,
+       viewW: w + VIEW_PAD * 2,
+       viewH: h + VIEW_PAD * 2,
++      unit,
+       project(lng, lat) {
+         return [
+           (lng - minLng) * longitudeScale * unit,
+@@ -463,6 +661,140 @@ const MatiBarangayDistribution = (() => {
+     return polygon.map((ring) => ringPath(ring, project)).join(" ");
+   }
+ 
++  // Fill small perimeter slivers only; larger gaps remain uncolored offshore.
++  function renderBoundaryGapFills(
++    svg,
++    boundaryPolygons,
++    project,
++    unit,
++    clipId,
++  ) {
++    const projectedEdges = [];
++    geo.items.forEach((item) => {
++      if (item.isIsland || item.labelOnly) return;
++      const polygons = item.type === "Polygon" ? [item.rings] : item.rings;
++      const hiddenParts = HIDDEN_DISTRIBUTION_PARTS[item.name] || EMPTY_PART_SET;
++      polygons.forEach((polygon, index) => {
++        if (hiddenParts.has(index)) return;
++        const outer = polygon[0];
++        for (let i = 0; i < outer.length - 1; i++) {
++          projectedEdges.push({
++            item,
++            a: project(outer[i][0], outer[i][1]),
++            b: project(outer[i + 1][0], outer[i + 1][1]),
++          });
++        }
++      });
++    });
++
++    const sampleSpacing = (75 * unit) / 111320;
++    const maxGap = (250 * unit) / 111320;
++    const minGap = (15 * unit) / 111320;
++    const group = document.createElementNS(SVG_NS, "g");
++    group.setAttribute("class", "barangay-distribution__boundary-gap-fills");
++    group.setAttribute("clip-path", `url(#${clipId})`);
++    group.setAttribute("pointer-events", "none");
++
++    let activeRun = null;
++    const flushRun = () => {
++      if (!activeRun) return;
++      const path = document.createElementNS(SVG_NS, "path");
++      const points = activeRun.points;
++      const first = points[0];
++      const d =
++        points.length === 1
++          ? `M${first[0].toFixed(2)},${first[1].toFixed(2)} L${first[0].toFixed(2)},${first[1].toFixed(2)}`
++          : points
++              .map(
++                ([x, y], index) =>
++                  `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`,
++              )
++              .join(" ");
++      path.setAttribute("d", d);
++      path.setAttribute("fill", "none");
++      path.setAttribute(
++        "stroke",
++        countClass(stats.get(activeRun.item.name)?.total || 0).fill,
++      );
++      path.setAttribute("stroke-width", String(maxGap * 2 + sampleSpacing));
++      path.setAttribute("stroke-linecap", "round");
++      path.setAttribute("stroke-linejoin", "round");
++      path.setAttribute("class", "barangay-distribution__boundary-gap-fill");
++      path.dataset.barangay = activeRun.item.name;
++      group.appendChild(path);
++      activeRun = null;
++    };
++
++    function nearestItemDistance(x, y) {
++      let nearest = null;
++      let distance = Infinity;
++      projectedEdges.forEach((edge) => {
++        const dx = edge.b[0] - edge.a[0];
++        const dy = edge.b[1] - edge.a[1];
++        const lengthSquared = dx * dx + dy * dy;
++        const t =
++          lengthSquared > 0
++            ? Math.max(
++                0,
++                Math.min(
++                  1,
++                  ((x - edge.a[0]) * dx + (y - edge.a[1]) * dy) /
++                    lengthSquared,
++                ),
++              )
++            : 0;
++        const d = Math.hypot(
++          x - (edge.a[0] + t * dx),
++          y - (edge.a[1] + t * dy),
++        );
++        if (d < distance) {
++          nearest = edge.item;
++          distance = d;
++        }
++      });
++      return { item: nearest, distance };
++    }
++
++    boundaryPolygons.forEach((polygon) => {
++      const ring = polygon[0];
++      for (let i = 0; i < ring.length - 1; i++) {
++        const [lng1, lat1] = ring[i];
++        const [lng2, lat2] = ring[i + 1];
++        const a = project(lng1, lat1);
++        const b = project(lng2, lat2);
++        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
++        const steps = Math.max(1, Math.ceil(length / sampleSpacing));
++        for (let step = 0; step < steps; step++) {
++          const ratio = (step + 0.5) / steps;
++          const lng = lng1 + (lng2 - lng1) * ratio;
++          const lat = lat1 + (lat2 - lat1) * ratio;
++          const point = project(lng, lat);
++          if (pointInPolygon(lng, lat)) {
++            flushRun();
++            continue;
++          }
++
++          const nearest = nearestItemDistance(point[0], point[1]);
++          if (
++            !nearest.item ||
++            nearest.distance < minGap ||
++            nearest.distance > maxGap
++          ) {
++            flushRun();
++            continue;
++          }
++
++          if (activeRun && activeRun.item !== nearest.item) flushRun();
++          if (!activeRun) activeRun = { item: nearest.item, points: [] };
++          activeRun.points.push(point);
++        }
++      }
++      flushRun();
++    });
++
++    if (group.childNodes.length) svg.appendChild(group);
++  }
++
+   function wrapName(name, maxChars) {
+     const words = String(name).split(/\s+/);
+     const lines = [];
+@@ -580,10 +912,40 @@ const MatiBarangayDistribution = (() => {
+     svg.setAttribute("role", "img");
+     svg.setAttribute(
+       "aria-label",
+-      "Thematic map of heritage records per barangay in Mati City",
++      "Heritage records by barangay within Mati City's OpenStreetMap boundary",
+     );
+     svg.classList.add("barangay-distribution__svg");
+ 
++    const boundaryPolygons = cityBoundaryPolygons();
++    const boundaryPathData = boundaryPolygons
++      .map((polygon) => polygonPathData(polygon, project))
++      .join(" ");
++    let boundaryClipId = "";
++    if (boundaryPathData) {
++      boundaryClipId = `mati-city-boundary-clip-${renderSeq}`;
++      const defs = document.createElementNS(SVG_NS, "defs");
++      const clipPath = document.createElementNS(SVG_NS, "clipPath");
++      clipPath.setAttribute("id", boundaryClipId);
++      clipPath.setAttribute("clipPathUnits", "userSpaceOnUse");
++      const clipShape = document.createElementNS(SVG_NS, "path");
++      clipShape.setAttribute("d", boundaryPathData);
++      clipShape.setAttribute("fill-rule", "evenodd");
++      clipPath.appendChild(clipShape);
++      defs.appendChild(clipPath);
++      svg.appendChild(defs);
++      renderBoundaryGapFills(
++        svg,
++        boundaryPolygons,
++        project,
++        projection.unit,
++        boundaryClipId,
++      );
++    } else {
++      console.warn(
++        "Mati city boundary is unavailable; barangay polygons are not clipped.",
++      );
++    }
++
+     // Sort so larger polygons render first (labels stay on top).
+     const ordered = [...geo.items].sort(
+       (a, b) => itemArea(b) - itemArea(a),
+@@ -620,6 +982,9 @@ const MatiBarangayDistribution = (() => {
+           path.setAttribute("stroke-width", item.isIsland ? "2.4" : "1.8");
+           path.setAttribute("vector-effect", "non-scaling-stroke");
+           path.setAttribute("class", "barangay-distribution__polygon");
++          if (boundaryClipId) {
++            path.setAttribute("clip-path", `url(#${boundaryClipId})`);
++          }
+           if (item.isIsland || nonInteractiveParts.has(index)) {
+             path.style.cursor = "default";
+           } else {

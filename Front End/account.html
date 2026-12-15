@@ -1120,6 +1120,18 @@
 
         // If setup=password, show password setup section
         if (setupPassword) {
+          profileForm?.setAttribute("autocomplete", "off");
+          if (currentPasswordInput) currentPasswordInput.disabled = true;
+
+          [newPasswordInput, confirmPasswordInput].forEach((input) => {
+            if (!input) return;
+            input.setAttribute("autocomplete", "off");
+            input.value = "";
+          });
+          newPasswordInput?.dispatchEvent(
+            new Event("input", { bubbles: true }),
+          );
+
           // Hide current password field (not needed for Google users)
           const currentPasswordField = document.querySelector("label[for='account-edit-current-password']")?.closest(".account-field");
           if (currentPasswordField) currentPasswordField.style.display = "none";
@@ -1436,7 +1448,6 @@
             },
             true,
           );
-          newPasswordInput?.focus();
         }
 
         function setUsernameHint(message, type = "") {

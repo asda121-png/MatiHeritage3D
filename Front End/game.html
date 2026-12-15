@@ -1400,12 +1400,10 @@
           const settingsModal = document.getElementById("settings-modal");
           if (settingsModal) document.body.appendChild(settingsModal);
 
-          // Set the active navigation link for the 'Games' page
+          // Highlight the Games navigation link while its page is active.
           document
-            .querySelectorAll('.site-nav__link[data-nav="games"]')
-            .forEach((link) => {
-              link.classList.add("is-active");
-            });
+            .querySelector(".site-nav-games__link")
+            ?.classList.add("is-active");
 
           // Initialize header scripts and check authentication status
           if (typeof window.initSiteHeader === "function") {
