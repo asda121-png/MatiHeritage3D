@@ -377,8 +377,27 @@ const MatiSupabaseAuth = (() => {
     await MatiPasswordHash.storeDigestForCurrentUser(password);
   }
 
+  // Supabase does not add an "email" provider when a Google-only user sets a
+  // password via updateUser(), so provider checks alone can't detect it.
+  // Persist our own flag in user_metadata instead.
+  async function markPasswordCredentialSet() {
+    const sb = client();
+    if (!sb) return;
+    try {
+      await sb.auth.updateUser({
+        data: { password_setup_complete: true },
+      });
+    } catch {
+      // Non-fatal: hasEmailPasswordCredential falls back to provider list.
+    }
+  }
+
   function hasEmailPasswordCredential(user) {
     if (!user) return false;
+
+    if (user?.user_metadata?.password_setup_complete === true) {
+      return true;
+    }
 
     const providerSet = new Set();
 
@@ -398,6 +417,32 @@ const MatiSupabaseAuth = (() => {
     }
 
     return providerSet.has("email");
+  }
+
+  // Every password set path stores a SHA-256 digest on profiles
+  // (password_hash_sha256). Google-only users who set a password never get an
+  // "email" provider, so the digest is the reliable fallback signal — it also
+  // covers accounts that set a password before the metadata flag existed.
+  async function userHasStoredPasswordDigest(userId) {
+    const sb = client();
+    if (!sb || !userId) return false;
+    try {
+      const { data, error } = await sb
+        .from("profiles")
+        .select("password_hash_sha256")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) return false;
+      return Boolean(data?.password_hash_sha256);
+    } catch {
+      return false;
+    }
+  }
+
+  async function resolveHasEmailPasswordCredential(user) {
+    if (!user) return false;
+    if (hasEmailPasswordCredential(user)) return true;
+    return userHasStoredPasswordDigest(user.id);
   }
 
   function passwordSetupRedirectUrl(redirectTarget) {
@@ -791,7 +836,9 @@ const MatiSupabaseAuth = (() => {
     return {
       user: appUser,
       email: data.session.user.email || appUser?.email || null,
-      hasEmailPasswordCredential: hasEmailPasswordCredential(data.session.user),
+      hasEmailPasswordCredential: await resolveHasEmailPasswordCredential(
+        data.session.user,
+      ),
       redirectTarget: params.get("redirect") || "index.html",
     };
   }
@@ -822,7 +869,7 @@ const MatiSupabaseAuth = (() => {
     return {
       ok: true,
       email: user.email || null,
-      hasEmailPasswordCredential: hasEmailPasswordCredential(user),
+      hasEmailPasswordCredential: await resolveHasEmailPasswordCredential(user),
     };
   }
 
@@ -886,13 +933,17 @@ const MatiSupabaseAuth = (() => {
     }
 
     const sb = client();
-    const { error } = await sb.auth.updateUser({ password: newPassword });
+    const { error } = await sb.auth.updateUser({
+      password: newPassword,
+      data: { password_setup_complete: true },
+    });
     if (error) {
       // Gracefully handle the case where the user "resets" to the same password.
       // Supabase returns this specific error, but we can treat it as a success.
       if (
         error.message.toLowerCase().includes("different from the old password")
       ) {
+        await markPasswordCredentialSet();
         await sb.auth.signOut();
         return {
           ok: true,
@@ -925,13 +976,17 @@ const MatiSupabaseAuth = (() => {
     }
 
     const sb = client();
-    const { error } = await sb.auth.updateUser({ password: newPassword });
+    const { error } = await sb.auth.updateUser({
+      password: newPassword,
+      data: { password_setup_complete: true },
+    });
     if (error) {
       // Gracefully handle the case where the user "resets" to the same password.
       // Supabase returns this specific error, but we can treat it as a success.
       if (
         error.message.toLowerCase().includes("different from the old password")
       ) {
+        await markPasswordCredentialSet();
         await sb.auth.signOut();
         return {
           ok: true,
@@ -993,6 +1048,7 @@ const MatiSupabaseAuth = (() => {
 
     const { error: updateError } = await sb.auth.updateUser({
       password: newPassword,
+      data: { password_setup_complete: true },
     });
 
     if (updateError) {

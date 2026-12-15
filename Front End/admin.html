@@ -1159,7 +1159,7 @@
                     <div class="report-stat-card">
                       <div class="report-stat-card__top">
                         <span class="report-stat-card__label"
-                          >Leaderboard Records</span
+                          >Leaderboard Players</span
                         >
                       </div>
                       <strong
@@ -1308,39 +1308,6 @@
                   </div>
                 </section>
 
-                <section
-                  class="admin-reports__chart admin-reports__chart--leaderboard"
-                >
-                  <div class="admin-reports__chart-heading">
-                    <div>
-                      <h3 class="admin-reports__chart-title">
-                        Leaderboard Records
-                      </h3>
-                      <p class="admin-reports__chart-description">
-                        Top participants by heritage points
-                      </p>
-                    </div>
-                  </div>
-                  <div class="admin-reports__table-wrap">
-                    <table class="admin-reports__table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Rank</th>
-                          <th scope="col">Username</th>
-                          <th scope="col">Heritage points</th>
-                        </tr>
-                      </thead>
-                      <tbody id="report-leaderboard-rows"></tbody>
-                    </table>
-                    <p
-                      id="report-leaderboard-empty"
-                      class="admin-reports__table-empty"
-                      hidden
-                    >
-                      No leaderboard records are available yet.
-                    </p>
-                  </div>
-                </section>
               </div>
               </div>
 
@@ -2238,22 +2205,6 @@
                 </button>
               </div>
             </section>
-            <div class="admin-danger-zone" id="site-delete-zone" hidden>
-              <div class="admin-danger-zone__copy">
-                <h3 class="admin-danger-zone__title">Remove site</h3>
-                <p class="admin-danger-zone__description">
-                  Permanently remove this heritage site.
-                </p>
-              </div>
-              <button
-                type="button"
-                id="btn-delete-site"
-                class="admin-btn admin-btn--danger"
-              >
-                Remove site
-              </button>
-            </div>
-
             </div>
             <div class="admin-editor__panel" data-editor-panel="media" hidden>
 
@@ -2951,7 +2902,7 @@
     <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
     <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
     <script src="js/utils/media-chronology.js"></script>
-    <script src="_backend/supabase-auth.js?v=20261208-profile-picture"></script>
+    <script src="_backend/supabase-auth.js?v=20261215-password-digest"></script>
     <script src="js/utils/heritage/heritage-realtime.js"></script>
     <script src="assets/data/mati-city-boundary.js"></script>
     <script src="assets/data/mati-barangays.js"></script>
@@ -2961,7 +2912,7 @@
     <script src="js/pages/admin/admin-heritage-scope.js"></script>
     <script src="js/utils/heritage/heritage-map-sites.js"></script>
     <script src="js/utils/auth.js?v=20261208-profile-picture"></script>
-    <script src="js/utils/heritage/heritage-points.js"></script>
+    <script src="js/utils/heritage/heritage-points.js?v=20261215-points-cache"></script>
     <script src="js/utils/admin-auth.js"></script>
     <script src="js/pages/admin/admin-store.js"></script>
     <script src="js/pages/admin/admin-analytics.js"></script>

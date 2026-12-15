@@ -541,9 +541,9 @@
     <script src="_backend/supabase-config.js"></script>
     <script src="_backend/supabase-client.js?v=20261205-avatar-default"></script>
     <script src="_backend/supabase-api.js?v=20261205-avatar-default"></script>
-    <script src="_backend/supabase-auth.js?v=20261205-avatar-default"></script>
+    <script src="_backend/supabase-auth.js?v=20261215-password-digest"></script>
     <script src="js/utils/auth.js"></script>
-    <script src="js/utils/heritage/heritage-points.js"></script>
+    <script src="js/utils/heritage/heritage-points.js?v=20261215-points-cache"></script>
     <script src="js/utils/visitor-auth.js?v=20261208-admin-guest"></script>
     <script src="js/utils/auth-logout.js"></script>
     <script src="js/visitor-shell.js"></script>
@@ -630,7 +630,7 @@
           }),
           new Promise((resolve) => {
             const script = document.createElement("script");
-            script.src = "_backend/supabase-auth.js?v=20261205-avatar-default";
+            script.src = "_backend/supabase-auth.js?v=20261215-password-digest";
             script.onload = resolve;
             script.onerror = resolve;
             document.head.appendChild(script);
@@ -651,7 +651,7 @@
           }),
           new Promise((resolve) => {
             const script = document.createElement("script");
-            script.src = "js/utils/heritage/heritage-points.js";
+            script.src = "js/utils/heritage/heritage-points.js?v=20261215-points-cache";
             script.onload = resolve;
             script.onerror = resolve;
             document.head.appendChild(script);

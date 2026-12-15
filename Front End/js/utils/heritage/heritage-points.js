@@ -6,11 +6,42 @@ const MatiHeritagePoints = (() => {
   let cachedPoints = 0;
   let cacheUser = null;
 
+  const CACHE_KEY = "matiHeritagePointsCache";
+
   function normalizeUsername(username) {
     return String(username || "")
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9._-]/g, "");
+  }
+
+  // Last known total per user, persisted so a fresh page load never shows 0
+  // while the cloud read is in flight or fails.
+  function persistCache(username, total) {
+    try {
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({
+          username: normalizeUsername(username),
+          points: Math.max(0, Number(total) || 0),
+        }),
+      );
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  function readCache(username) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (!raw) return 0;
+      if (normalizeUsername(raw.username) !== normalizeUsername(username)) {
+        return 0;
+      }
+      return Math.max(0, Number(raw.points) || 0);
+    } catch {
+      return 0;
+    }
   }
 
   async function getPointsForUser(sb, table, username) {
@@ -81,6 +112,7 @@ const MatiHeritagePoints = (() => {
         Number(hasExplicitTotal ? total : cachedPoints) || 0,
       );
       cacheUser = playerKey;
+      persistCache(player.username, cachedPoints);
       updatePointsDisplay(cachedPoints);
       return result;
     } catch (error) {
@@ -122,6 +154,9 @@ const MatiHeritagePoints = (() => {
       }
 
       cachedPoints = Math.max(total, cachedPoints);
+      const persisted = readCache(player.username);
+      if (persisted > cachedPoints) cachedPoints = persisted;
+      persistCache(player.username, cachedPoints);
       updatePointsDisplay(cachedPoints);
       return cachedPoints;
     } catch (error) {
@@ -142,6 +177,7 @@ const MatiHeritagePoints = (() => {
     await hydrateFromCloud();
     const next = cachedPoints + gained;
     cachedPoints = next;
+    persistCache(player.username, next);
     updatePointsDisplay(next);
     const result = await syncToCloud(next);
     return result ? next : null;
@@ -153,6 +189,7 @@ const MatiHeritagePoints = (() => {
 
     const next = Math.max(0, Number(total) || 0);
     cachedPoints = next;
+    persistCache(player.username, next);
     updatePointsDisplay(next);
     await syncToCloud(next);
     return next;

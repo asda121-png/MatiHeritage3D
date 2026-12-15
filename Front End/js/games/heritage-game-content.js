@@ -982,21 +982,80 @@ const MatiHeritageGameContent = (() => {
   function buildWordScramble(pool, rng, { count = 10 } = {}) {
     const words = [];
 
+    // Normalize a phrase to uppercase letters/spaces only.
+    const cleanPhrase = (value) =>
+      String(value || "")
+        .toUpperCase()
+        .replace(/[^A-Z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
     // Extract words from heritage site names
     const siteNames = pool
       .filter((site) => site.name)
-      .map((site) => shortenName(site.name).toUpperCase());
+      .map((site) => cleanPhrase(shortenName(site.name)));
 
     // Extract words from locations
     const locations = pool
       .filter((site) => site.location)
-      .map((site) => site.location.toUpperCase());
+      .map((site) => cleanPhrase(site.location));
 
     // Extract words from category labels
     const categories = Object.values(CATEGORY_LABELS);
 
+    // Build extra multi-word phrases from every data field so longer
+    // difficulties (especially Hard's 3+ word phrases) have a deep pool.
+    const generatedPhrases = new Set();
+    const heritageCategories = new Set();
+    const properNouns = new Set();
+
+    pool.forEach((site) => {
+      const name = cleanPhrase(shortenName(site.name));
+      const barangay = cleanPhrase(site.barangay);
+      const location = cleanPhrase(site.location);
+      const catLabel = cleanPhrase(
+        site.categoryLabel || CATEGORY_LABELS[site.category],
+      );
+      const heritageCat = cleanPhrase(site.heritageCategory);
+
+      if (heritageCat) heritageCategories.add(heritageCat);
+
+      [
+        barangay && `${name} ${barangay}`,
+        location && `${name} ${location}`,
+        catLabel && `${name} ${catLabel}`,
+        heritageCat && `${name} ${heritageCat}`,
+        barangay && catLabel && `${barangay} ${catLabel}`,
+        location && catLabel && `${location} ${catLabel}`,
+      ].forEach((phrase) => {
+        if (phrase) generatedPhrases.add(phrase);
+      });
+
+      // Pull proper nouns (2-4 capitalized words) out of descriptions,
+      // e.g. "Mount Hamiguitan", "San Roque".
+      const desc = String(site.description || "");
+      const matches =
+        desc.match(/\b[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){1,3}\b/g) || [];
+      matches.forEach((match) => {
+        const cleaned = cleanPhrase(match);
+        const wordCount = cleaned.split(" ").length;
+        if (wordCount >= 2 && cleaned.length <= 30) {
+          properNouns.add(cleaned);
+        }
+      });
+    });
+
     // Combine all potential words
-    const allWords = [...new Set([...siteNames, ...locations, ...categories])];
+    const allWords = [
+      ...new Set([
+        ...siteNames,
+        ...locations,
+        ...categories,
+        ...generatedPhrases,
+        ...heritageCategories,
+        ...properNouns,
+      ]),
+    ];
 
     // Split multi-word phrases into individual words
     const splitWords = [];
@@ -1011,7 +1070,7 @@ const MatiHeritageGameContent = (() => {
     // Filter for valid words (letters only, at least 3 chars, must contain vowels)
     const validWords = combinedWords.filter((word) => {
       const cleaned = word.trim().toUpperCase();
-      if (cleaned.length < 3 || cleaned.length > 30 || !/^[A-Z\s]+$/.test(cleaned)) {
+      if (cleaned.length < 3 || cleaned.length > 40 || !/^[A-Z\s]+$/.test(cleaned)) {
         return false;
       }
 

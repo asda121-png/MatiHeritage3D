@@ -1679,24 +1679,12 @@ let mediaFormSnapshot = null;
       showEdit && !m.linked
         ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`
         : "";
-    const removableType = ["photo", "video", "link"].includes(m.type);
-    const removeLabel = "Remove";
-    const removeTypeLabel = m.type === "photo" ? "photograph" : "video";
-    const removeBtn =
-      showEdit && removableType
-        ? `<button
-            type="button"
-            class="admin-btn admin-btn--danger admin-btn--sm"
-            data-delete-media="${escapeAttr(m.id)}"
-            aria-label="Remove ${removeTypeLabel} ${escapeAttr(title)}"
-          >${removeLabel}</button>`
-        : "";
-    const actionsMenu = editBtn || removeBtn
+    const actionsMenu = editBtn
       ? `<div class="admin-media-list__menu">
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
         </div>`
       : "";
     const viewerAttributes =
@@ -4326,14 +4314,8 @@ let mediaFormSnapshot = null;
 
   function syncSiteFormSubmitLabel(siteId) {
     const resolvedId = siteId ?? $("#site-id")?.value?.trim() ?? "";
-    const submitBtn = $("#btn-save-site");
     const site = resolvedId ? MatiAdminStore.getSiteById(resolvedId) : null;
-    const deleteZone = $("#site-delete-zone");
-    if (deleteZone) {
-      deleteZone.hidden =
-        !site || MatiAdminStore.isDraftSiteId(resolvedId);
-    }
-
+    const submitBtn = $("#btn-save-site");
     if (submitBtn) {
       const labelEl = submitBtn.querySelector("#btn-save-site-label");
       const saveIcon = submitBtn.querySelector('[data-btn-icon="save"]');
@@ -5129,13 +5111,6 @@ let mediaFormSnapshot = null;
       : `<span class="admin-video-list__thumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`;
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
-    const removeBtn = `
-      <button
-        type="button"
-        class="admin-btn admin-btn--danger admin-btn--sm"
-        data-delete-media="${escapeAttr(m.id)}"
-        aria-label="Remove video ${escapeAttr(title)}"
-      >Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -5158,7 +5133,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
         </div>
       </li>`;
   }
@@ -5202,13 +5177,6 @@ let mediaFormSnapshot = null;
     const src = m.src ? adminMediaUrl(m.src) : "";
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
-    const removeBtn = `
-      <button
-        type="button"
-        class="admin-btn admin-btn--danger admin-btn--sm"
-        data-delete-media="${escapeAttr(m.id)}"
-        aria-label="Remove audio recording ${escapeAttr(title)}"
-      >Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -5243,7 +5211,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
         </div>
       </li>`;
   }
@@ -7922,7 +7890,7 @@ let mediaFormSnapshot = null;
     { key: "intangible", label: "Intangible Cultural Heritage" },
     { key: "natural", label: "Natural Heritage" },
     { key: "users", label: "Registered Users" },
-    { key: "leaderboard", label: "Leaderboard Records" },
+    { key: "leaderboard", label: "Leaderboard Players" },
   ];
 
   let generatedReport = null;
@@ -8077,7 +8045,6 @@ let reportLeaderboardChart = null;
     const history = monthlyRegistrationData(users, generatedAt);
     renderReportHeritageChart(counts);
     renderReportUsersChart(history);
-    renderReportLeaderboard(leaderboard);
     renderReportLeaderboardChart(leaderboard);
     renderReportHeritageInventory(heritageSites);
 
@@ -8232,25 +8199,8 @@ let reportLeaderboardChart = null;
     });
   }
 
-  function renderReportLeaderboard(leaderboard) {
-    const rows = $("#report-leaderboard-rows");
-    const empty = $("#report-leaderboard-empty");
-    const topEntries = leaderboard.slice(0, 10);
-    rows.innerHTML = topEntries
-      .map(
-        (entry, index) => `
-          <tr>
-            <td><span class="report-rank">${index + 1}</span></td>
-            <td>${escapeHtml(entry.username)}</td>
-            <td>${entry.points.toLocaleString()}</td>
-          </tr>
-        `,
-      )
-      .join("");
-    empty.hidden = topEntries.length > 0;
-  }
   function renderReportLeaderboardChart(leaderboard) {
-    const topEntries = leaderboard.slice(0, 10);
+    const topEntries = leaderboard;
     const hasRecords = topEntries.length > 0;
     const canvas = $("#report-leaderboard-chart");
     const empty = $("#report-leaderboard-chart-empty");
@@ -8262,6 +8212,11 @@ let reportLeaderboardChart = null;
       reportLeaderboardChart = null;
     }
     if (!hasRecords || !canvas) return;
+
+    const chartContainer = canvas.closest(".admin-reports__chart-container");
+    if (chartContainer) {
+      chartContainer.style.height = `${Math.max(420, topEntries.length * 30)}px`;
+    }
 
     const rankColors = [
       "#00296b",
@@ -8284,10 +8239,10 @@ let reportLeaderboardChart = null;
             label: "Heritage points",
             data: topEntries.map((entry) => entry.points),
             backgroundColor: topEntries.map(
-              (_, index) => rankColors[index] || "#4a7fd4",
+              (_, index) => rankColors[index % rankColors.length],
             ),
             hoverBackgroundColor: topEntries.map(
-              (_, index) => rankColors[index] || "#00296b",
+              (_, index) => rankColors[index % rankColors.length],
             ),
             borderRadius: 6,
             maxBarThickness: 24,
@@ -8419,7 +8374,7 @@ let reportLeaderboardChart = null;
           : "—",
       ]),
       [],
-      ["LEADERBOARD RECORDS"],
+      ["LEADERBOARD PLAYERS"],
       ["Rank", "Username", "Heritage points"],
       ...leaderboard.map((entry, index) => [
         index + 1,
@@ -9457,16 +9412,6 @@ let reportLeaderboardChart = null;
     $("#btn-add-site")?.addEventListener("click", () => openSiteModal(null));
 
     $("#site-form")?.addEventListener("submit", saveSiteForm);
-    $("#btn-delete-site")?.addEventListener("click", async () => {
-      const siteId = $("#site-id")?.value?.trim();
-      if (!siteId || MatiAdminStore.isDraftSiteId(siteId)) return;
-
-      const removed = await removeSiteFromGallery(siteId);
-      if (!removed) return;
-
-      editingSiteId = null;
-      closeAllModals();
-    });
 
     // Prevent Enter inside fields from implicitly submitting the form —
     // site info must only save via the Save and Update button.

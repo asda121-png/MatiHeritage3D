@@ -256,12 +256,12 @@
           0 4px 0px #ff9800,
           0 6px 12px rgba(0, 0, 0, 0.15);
         font-family: "Rajdhani", sans-serif;
-        font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+        font-size: var(--tile-font, clamp(1.25rem, 2.5vw, 1.75rem));
         font-weight: 700;
         transition: all 0.2s ease;
         flex-shrink: 0;
-        width: clamp(2.5rem, 5vw, 3rem);
-        height: clamp(2.75rem, 5.5vw, 3.25rem);
+        width: var(--tile-size, clamp(2.5rem, 5vw, 3rem));
+        height: var(--tile-height, clamp(2.75rem, 5.5vw, 3.25rem));
       }
 
       .letter-card:hover {
@@ -749,16 +749,33 @@
 
       /* Scrambled word container - ensure all letters stay together */
       #scrambled-word {
+        --tile-gap: 0.5rem;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 0.5rem;
+        column-gap: var(--tile-gap);
+        row-gap: calc(var(--tile-gap) * 1.5);
         width: 100%;
         max-width: 100%;
         min-height: 4rem;
         margin: 2rem 0;
         padding: 0.5rem;
+      }
+
+      /* Each word's letters stay on one line; wrapping only happens
+         between complete words. */
+      .scramble-word-group {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--tile-gap, 0.5rem);
+      }
+
+      /* Forces a wrap so each balanced row of words starts on a new line. */
+      .scramble-row-break {
+        flex-basis: 100%;
+        height: 0;
       }
 
       /* Responsive design for mobile */
@@ -782,7 +799,7 @@
         }
 
         #scrambled-word {
-          gap: 0.375rem;
+          --tile-gap: 0.375rem;
         }
       }
 
@@ -822,7 +839,7 @@
         }
 
         #scrambled-word {
-          gap: 0.25rem;
+          --tile-gap: 0.25rem;
           margin: 1.5rem 0;
         }
       }
@@ -1158,20 +1175,26 @@
       .scramble-game #scrambled-word {
         min-height: 4rem;
         margin: 1rem 0;
-        gap: 0.5rem;
+        column-gap: var(--tile-gap, 0.5rem);
+        row-gap: calc(var(--tile-gap, 0.5rem) * 1.5);
       }
 
       .scramble-game .letter-card {
-        width: clamp(2.5rem, 5vw, 3.25rem) !important;
-        height: clamp(2.75rem, 5.5vw, 3.5rem) !important;
+        width: var(--tile-size, clamp(2.5rem, 5vw, 3.25rem)) !important;
+        height: var(--tile-height, clamp(2.75rem, 5.5vw, 3.5rem)) !important;
         border: 1px solid #d2cec4 !important;
         border-radius: 0.55rem !important;
         background: #fffefa !important;
         box-shadow: 0 2px 0 #ded9ce !important;
         color: #252a2d !important;
         font-family: "Quicksand", sans-serif;
-        font-size: 1.35rem;
+        font-size: var(--tile-font, 1.35rem);
         font-weight: 700;
+      }
+
+      /* Space tiles are slimmer than letter tiles but stay clickable. */
+      .scramble-game .letter-card.space-indicator {
+        width: calc(var(--tile-size, 3rem) * 0.55) !important;
       }
 
       .scramble-game .letter-card.selected {
@@ -1560,14 +1583,14 @@
         }
 
         .scramble-game #scrambled-word {
-          gap: 0.3rem;
+          --tile-gap: 0.3rem;
           margin: 1rem 0;
         }
 
         .scramble-game .letter-card {
-          width: clamp(1.7rem, 8vw, 2.25rem) !important;
-          height: clamp(2rem, 9vw, 2.5rem) !important;
-          font-size: clamp(0.9rem, 4vw, 1.15rem);
+          width: var(--tile-size, clamp(1.7rem, 8vw, 2.25rem)) !important;
+          height: var(--tile-height, clamp(2rem, 9vw, 2.5rem)) !important;
+          font-size: var(--tile-font, clamp(0.9rem, 4vw, 1.15rem));
         }
 
         .scramble-game .word-input {
@@ -1854,8 +1877,8 @@
     <script src="js/utils/heritage/heritage-data.js"></script>
     <script src="js/pages/gallery-data.js"></script>
     <script src="js/games/heritage-game-content.js"></script>
-    <script src="js/utils/heritage/heritage-points.js"></script>
-    <script src="_backend/supabase-auth.js?v=20261205-avatar-default"></script>
+    <script src="js/utils/heritage/heritage-points.js?v=20261215-points-cache"></script>
+    <script src="_backend/supabase-auth.js?v=20261215-password-digest"></script>
     <script src="js/utils/auth.js"></script>
 
     <script>
@@ -2140,6 +2163,24 @@
         }
         skipBtn.addEventListener("click", skipWord);
 
+        // Time ran out on the current word: skip it and move to the next one
+        // instead of ending the whole round. loadWord() ends the game only
+        // when there are no words left.
+        function handleTimeUp() {
+          if (!gameState.gameActive) return;
+          // Ignore while the correct-answer pause is transitioning to the next
+          // word (buttons are disabled); loadWord() will reset the timer.
+          if (submitBtn.disabled) return;
+          gameState.currentWordIndex++;
+          loadWord();
+          if (!gameState.gameActive) return;
+          submitBtn.disabled = false;
+          shuffleBtn.disabled = false;
+          skipBtn.disabled = false;
+          wordInput.disabled = false;
+          wordInput.focus();
+        }
+
         playAgainBtn.addEventListener("click", () => {
           const difficulty = gameState.lastRoundDifficulty;
           gameState.difficulty = difficulty;
@@ -2393,6 +2434,12 @@
           gameState.selectedLetters = []; // Clear selected letters tracking
           scrambledWordEl.classList.remove("has-selection"); // Clear dimming effect
 
+          // Each word gets a fresh timer.
+          gameState.deadlineAt = Date.now() + gameState.maxTime * 1000;
+          gameState.timeLeft = gameState.maxTime;
+          timerEl.textContent = gameState.timeLeft;
+          timerEl?.classList.remove("is-low");
+
           // Hide correct answer display
           const correctAnswerDisplay = document.getElementById(
             "correct-answer-display",
@@ -2405,36 +2452,114 @@
 
         function displayScrambledWord() {
           scrambledWordEl.innerHTML = "";
+          let group = null;
+          let pendingSpacer = null;
+          const flushGroup = () => {
+            if (group && group.childElementCount) {
+              scrambledWordEl.appendChild(group);
+            }
+            group = null;
+          };
+
           gameState.scrambledWord.split("").forEach((letter, index) => {
             if (letter === " ") {
-              // Add an empty space indicator card
+              // Space tiles stay clickable and travel with the next word so
+              // they never start a wrapped row on their own.
+              flushGroup();
               const spacer = document.createElement("div");
               spacer.className =
                 "letter-card flex items-center justify-center rounded-lg border-2 transition-all cursor-pointer select-none -webkit-user-select-none space-indicator";
-              spacer.style.width = "clamp(2.5rem, 5vw, 3rem)";
-              spacer.style.height = "clamp(2.75rem, 5.5vw, 3.25rem)";
-              spacer.style.background = "#94a3b8 !important";
-              spacer.style.boxShadow =
-                "0 4px 0px #64748b, 0 6px 12px rgba(0, 0, 0, 0.15)";
-              spacer.textContent = "";
               spacer.dataset.index = index;
               spacer.dataset.isSpace = "true";
+              spacer.setAttribute("aria-hidden", "true");
               spacer.addEventListener("click", () =>
                 handleLetterClick(" ", spacer),
               );
-              scrambledWordEl.appendChild(spacer);
+              pendingSpacer = spacer;
+              return;
+            }
+
+            if (!group) {
+              group = document.createElement("div");
+              group.className = "scramble-word-group";
+              if (pendingSpacer) {
+                group.appendChild(pendingSpacer);
+                pendingSpacer = null;
+              }
+            }
+            const card = document.createElement("div");
+            card.className =
+              "letter-card flex items-center justify-center rounded-lg border-2 transition-all cursor-pointer select-none -webkit-user-select-none hover:-translate-y-1";
+            card.textContent = letter;
+            card.dataset.index = index;
+            card.addEventListener("click", () =>
+              handleLetterClick(letter, card),
+            );
+            group.appendChild(card);
+          });
+          flushGroup();
+          if (pendingSpacer) scrambledWordEl.appendChild(pendingSpacer);
+          balanceScrambleRows();
+        }
+
+        // Keep tiles at a comfortable, readable size and distribute complete
+        // words across as many centered rows as the container needs. Words are
+        // never split; rows break only at word boundaries.
+        function balanceScrambleRows() {
+          scrambledWordEl
+            .querySelectorAll(".scramble-row-break")
+            .forEach((el) => el.remove());
+
+          const containerWidth = scrambledWordEl.clientWidth;
+          if (!containerWidth) return;
+
+          const styles = window.getComputedStyle(scrambledWordEl);
+          const gap = parseFloat(styles.columnGap) || 8;
+          const paddingX =
+            (parseFloat(styles.paddingLeft) || 0) +
+            (parseFloat(styles.paddingRight) || 0);
+          const available = Math.max(0, containerWidth - paddingX);
+
+          const items = Array.from(scrambledWordEl.children).filter(
+            (el) => !el.classList.contains("scramble-row-break"),
+          );
+          if (items.length <= 1) return;
+
+          // Greedily pack whole words (and space tiles) into rows that fit.
+          const rows = [];
+          let current = [];
+          let currentWidth = 0;
+          items.forEach((item) => {
+            const w = item.offsetWidth || 0;
+            const extra = current.length ? w + gap : w;
+            if (current.length && currentWidth + extra > available) {
+              rows.push(current);
+              current = [item];
+              currentWidth = w;
             } else {
-              const card = document.createElement("div");
-              card.className =
-                "letter-card flex items-center justify-center rounded-lg border-2 transition-all cursor-pointer select-none -webkit-user-select-none hover:-translate-y-1";
-              card.textContent = letter;
-              card.dataset.index = index;
-              card.addEventListener("click", () =>
-                handleLetterClick(letter, card),
-              );
-              scrambledWordEl.appendChild(card);
+              current.push(item);
+              currentWidth += extra;
             }
           });
+          if (current.length) rows.push(current);
+
+          for (let i = 1; i < rows.length; i++) {
+            const br = document.createElement("div");
+            br.className = "scramble-row-break";
+            br.setAttribute("aria-hidden", "true");
+            rows[i][0].before(br);
+          }
+        }
+
+        let scrambleFitObserver = null;
+        function observeScrambleFit() {
+          if (scrambleFitObserver || typeof ResizeObserver === "undefined") {
+            return;
+          }
+          scrambleFitObserver = new ResizeObserver(() =>
+            balanceScrambleRows(),
+          );
+          scrambleFitObserver.observe(scrambledWordEl);
         }
 
         function handleLetterClick(letter, card) {
@@ -2581,7 +2706,7 @@
 
             if (gameState.timeLeft <= 0) {
               timerEl.classList.remove("is-low");
-              endGame();
+              handleTimeUp();
             }
           };
 
@@ -2662,7 +2787,9 @@
             const correctAnswerDisplay = document.getElementById(
               "correct-answer-display",
             );
-            correctAnswerDisplay.textContent = gameState.currentWord;
+            correctAnswerDisplay.textContent = String(
+              gameState.currentWord,
+            ).toUpperCase();
             correctAnswerDisplay.classList.remove("hidden");
 
             // Success animation
@@ -2771,6 +2898,7 @@
         }
 
         updatePreview();
+        observeScrambleFit();
 
         // Load header and footer
         if (typeof window.loadVisitorHeaderAndFooter === "function") {
