@@ -796,6 +796,15 @@
         padding-right: 0.25rem;
       }
 
+      /* Uneven padding (1.15rem left, 0.25rem right): pin the active
+         underline between the paddings so it centers under "Games". */
+      .site-nav-games__link.is-active::after {
+        left: 1.15rem;
+        right: 0.25rem;
+        margin-inline: auto;
+        transform: none;
+      }
+
       .site-nav-more__trigger {
         display: inline-flex;
         align-items: center;

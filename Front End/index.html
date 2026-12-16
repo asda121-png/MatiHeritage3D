@@ -3120,33 +3120,7 @@
         }
       }
 
-      .map-promo-boundary {
-        position: absolute;
-        z-index: 0;
-        top: 50%;
-        right: clamp(1rem, 3vw, 3rem);
-        width: clamp(8rem, 15vw, 12rem);
-        height: 84%;
-        opacity: 0.22;
-        mix-blend-mode: screen;
-        pointer-events: none;
-        transform: translateY(-50%);
-      }
-
-      .map-promo-boundary svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-
-      .map-promo-boundary path {
-        fill: rgba(255, 255, 255, 0.025);
-        stroke: rgba(255, 255, 255, 0.72);
-        stroke-width: 1.5;
-        vector-effect: non-scaling-stroke;
-      }
-
-      .map-promo-content > :not(.map-promo-compass):not(.map-promo-boundary) {
+      .map-promo-content > :not(.map-promo-compass) {
         position: relative;
         z-index: 1;
       }
@@ -3160,20 +3134,6 @@
         height: 48px;
         opacity: 0.6;
         color: rgba(255, 255, 255, 0.4);
-      }
-
-      .map-promo-map-attribution {
-        align-self: flex-end;
-        margin-top: -1.25rem;
-        color: rgba(255, 255, 255, 0.62);
-        font-family: "Source Sans 3", sans-serif;
-        font-size: 0.65rem;
-      }
-
-      .map-promo-map-attribution a {
-        color: inherit;
-        text-decoration: underline;
-        text-underline-offset: 0.15em;
       }
 
       .map-promo-heading {
@@ -6453,11 +6413,6 @@
             <path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z" />
             <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
           </svg>
-          <div
-            id="map-promo-boundary"
-            class="map-promo-boundary"
-            aria-hidden="true"
-          ></div>
           <h2 class="map-promo-heading display-font">
             Discover Mati City's Heritage on the Map
           </h2>
@@ -6486,15 +6441,6 @@
               <span class="map-promo-category-btn"> Natural Heritage </span>
             </div>
           </div>
-          <small class="map-promo-map-attribution">
-            City boundary:
-            <a
-              href="https://www.openstreetmap.org/relation/1507186"
-              target="_blank"
-              rel="noopener noreferrer"
-              >OpenStreetMap relation 1507186</a
-            >
-          </small>
         </div>
       </section>
 
@@ -6531,71 +6477,6 @@
       })();
     </script>
     <script src="js/utils/heritage/heritage-data.js"></script>
-    <script src="assets/data/mati-city-boundary.js"></script>
-    <script>
-      (() => {
-        const container = document.getElementById("map-promo-boundary");
-        const boundary = window.MATI_CITY_GEOJSON;
-        const polygons =
-          boundary?.type === "Polygon"
-            ? [boundary.coordinates]
-            : boundary?.type === "MultiPolygon"
-              ? boundary.coordinates
-              : [];
-        if (!container || !polygons.length) {
-          console.error("Unable to render the Mati City OSM boundary.");
-          return;
-        }
-
-        const points = polygons.flat(2);
-        const longitudes = points.map(([lng]) => lng);
-        const latitudes = points.map(([, lat]) => lat);
-        const minLng = Math.min(...longitudes);
-        const maxLng = Math.max(...longitudes);
-        const minLat = Math.min(...latitudes);
-        const maxLat = Math.max(...latitudes);
-        const longitudeScale =
-          Math.cos((((minLat + maxLat) / 2) * Math.PI) / 180);
-        const projectedWidth = (maxLng - minLng) * longitudeScale;
-        const projectedHeight = maxLat - minLat;
-        const unit = 1000 / Math.max(projectedWidth, projectedHeight);
-        const project = ([lng, lat]) => [
-          (lng - minLng) * longitudeScale * unit,
-          (maxLat - lat) * unit,
-        ];
-        const svg = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "svg",
-        );
-        svg.setAttribute(
-          "viewBox",
-          `0 0 ${projectedWidth * unit} ${projectedHeight * unit}`,
-        );
-        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-        svg.setAttribute("aria-hidden", "true");
-        svg.setAttribute("focusable", "false");
-        const path = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        const ringPath = (ring) =>
-          ring
-            .map(([lng, lat], index) => {
-              const [x, y] = project([lng, lat]);
-              return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
-            })
-            .join(" ") + " Z";
-        path.setAttribute(
-          "d",
-          polygons
-            .map((polygon) => polygon.map(ringPath).join(" "))
-            .join(" "),
-        );
-        path.setAttribute("fill-rule", "evenodd");
-        svg.appendChild(path);
-        container.replaceChildren(svg);
-      })();
-    </script>
     <script>
       // Populate map promo tags with real site names, fitting as many as possible per row
       (async function initMapPromoSites() {
@@ -7378,6 +7259,25 @@
             );
           };
 
+          // Play while at least half of the video itself is on screen. This
+          // watches the frame, not its section: the section is far taller
+          // than most screens, so a share of it was never visible on
+          // shorter windows and the paused player stayed black.
+          const featuredYouTubeObserver = new IntersectionObserver(
+            ([entry]) => {
+              featuredYouTubeVisible = entry.isIntersecting;
+              if (!featuredYouTubeReady) return;
+              if (featuredYouTubeVisible) {
+                featuredYouTubePlayer.mute();
+                featuredYouTubePlayer.playVideo();
+              } else {
+                featuredYouTubePlayer.pauseVideo();
+              }
+            },
+            { threshold: 0.5 },
+          );
+          featuredYouTubeObserver.observe(featuredYouTubeFrame.parentElement);
+
           if (window.YT && window.YT.Player) {
             initializeFeaturedYouTubePlayer();
           } else {
@@ -7406,15 +7306,6 @@
               if (entry.isIntersecting) {
                 entry.target.classList.add("is-visible");
 
-                if (
-                  featuredYouTubeFrame &&
-                  entry.target.contains(featuredYouTubeFrame)
-                ) {
-                  featuredYouTubeVisible = true;
-                  featuredYouTubePlayer?.mute();
-                  featuredYouTubePlayer?.playVideo();
-                }
-
                 // Handle video autoplay
                 const videoPlayer = entry.target.querySelector(
                   ".gallery-video-cinematic-player, .gallery-video",
@@ -7435,14 +7326,6 @@
                 );
                 if (videoPlayer) {
                   videoPlayer.pause();
-                }
-
-                if (
-                  featuredYouTubeFrame &&
-                  entry.target.contains(featuredYouTubeFrame)
-                ) {
-                  featuredYouTubeVisible = false;
-                  featuredYouTubePlayer?.pauseVideo();
                 }
               }
             });

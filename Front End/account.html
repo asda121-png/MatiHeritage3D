@@ -69,6 +69,13 @@
         user-select: none;
       }
 
+      /* The profile picture can still be changed during password setup. */
+      body.account-password-setup-required
+        .account-sidebar
+        .account-profile__avatar-wrapper {
+        pointer-events: auto;
+      }
+
       .account-shell {
         width: 100%;
         max-width: 1000px;
@@ -1136,9 +1143,9 @@
           const currentPasswordField = document.querySelector("label[for='account-edit-current-password']")?.closest(".account-field");
           if (currentPasswordField) currentPasswordField.style.display = "none";
 
-          document.querySelector(".account-sidebar")?.setAttribute("inert", "");
+          // The sidebar stays locked except the avatar picker, so the
+          // profile picture can still be changed during password setup.
           if (usernameInput) usernameInput.required = true;
-          if (avatarUpload) avatarUpload.disabled = true;
 
           // Update labels for first-time password setup
           const newPasswordLabel = document.querySelector("label[for='account-edit-new-password']");
@@ -1177,7 +1184,7 @@
 
           // Show setup message
           showProfileAlert(
-            "Welcome! Choose your username and create a password to also use email sign-in.",
+            "Welcome! Choose your username and create a password to also use email sign-in. You can change your profile picture now too.",
             "welcome",
           );
         }
@@ -1438,7 +1445,10 @@
             (event) => {
               if (
                 profileForm?.contains(event.target) ||
-                passwordSetupModal?.contains(event.target)
+                passwordSetupModal?.contains(event.target) ||
+                event.target.closest?.(
+                  ".account-profile__avatar-wrapper, .avatar-lightbox",
+                )
               ) {
                 return;
               }
