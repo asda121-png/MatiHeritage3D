@@ -223,11 +223,17 @@
   function mediaMetaLines(item) {
     const lines = [];
     const author = item.author || item.credit || "";
-    if (author)
-      lines.push([
-        item.type === "photo" ? "Photographer/Publisher" : "Author / Photographer",
-        author,
-      ]);
+    if (author) {
+      const authorLabel =
+        item.type === "photo"
+          ? "Photographer/Publisher"
+          : item.type === "video" || item.type === "link"
+            ? "Creator / Publisher"
+            : item.type === "audio"
+              ? "Composer / Creator"
+              : "Author";
+      lines.push([authorLabel, author]);
+    }
     const date = item.year || item.date || "";
     if (date) lines.push(["Date Taken / Published", date]);
     else if (item.type === "photo")

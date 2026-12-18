@@ -1679,12 +1679,15 @@ let mediaFormSnapshot = null;
       showEdit && !m.linked
         ? `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`
         : "";
-    const actionsMenu = editBtn
+    const removeBtn = m.linked
+      ? ""
+      : `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`;
+    const actionsMenu = editBtn || removeBtn
       ? `<div class="admin-media-list__menu">
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>`
       : "";
     const viewerAttributes =
@@ -5111,6 +5114,8 @@ let mediaFormSnapshot = null;
       : `<span class="admin-video-list__thumb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`;
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
+    const removeBtn =
+      `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -5133,7 +5138,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>
       </li>`;
   }
@@ -5177,6 +5182,8 @@ let mediaFormSnapshot = null;
     const src = m.src ? adminMediaUrl(m.src) : "";
     const editBtn =
       `<button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-edit-media="${escapeAttr(m.id)}">Edit</button>`;
+    const removeBtn =
+      `<button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-delete-media="${escapeAttr(m.id)}">Remove</button>`;
     const viewerAttrs =
       viewerIndex == null
         ? ""
@@ -5211,7 +5218,7 @@ let mediaFormSnapshot = null;
           <button type="button" class="admin-media-list__menu-trigger" aria-label="More actions for ${escapeAttr(title)}" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg>
           </button>
-          <div class="admin-media-list__menu-panel" hidden>${editBtn}</div>
+          <div class="admin-media-list__menu-panel" hidden>${editBtn}${removeBtn}</div>
         </div>
       </li>`;
   }
